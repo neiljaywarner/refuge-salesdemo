@@ -1,0 +1,25 @@
+# Types a valid early-access request. Called with runFlow; not part of maestro/flows.
+url: http://127.0.0.1:4174/contact/
+---
+- tapOn:
+    id: "contact-name"
+- inputText: "Ada Organizer"
+- tapOn:
+    id: "contact-role"
+- inputText: "Pastor"
+- scrollUntilVisible:
+    element:
+      id: "contact-community"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "contact-community"
+- inputText: "Test Community"
+- scrollUntilVisible:
+    element:
+      id: "contact-email"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "contact-email"
+- inputText: "ada@example.com"

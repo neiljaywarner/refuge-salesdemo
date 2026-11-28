@@ -4,3 +4,4 @@ src/contact.js.deps
 src/contact.js.map
 deploy/.env
 data/
+maestro/results/

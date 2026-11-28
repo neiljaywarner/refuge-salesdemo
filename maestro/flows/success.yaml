@@ -1,0 +1,23 @@
+url: http://127.0.0.1:4174/contact/
+tags:
+  - visitor
+---
+- launchApp
+- assertVisible: "Role or interest"
+- startRecording: success
+- runFlow: ../sub/fill-valid.yaml
+- scrollUntilVisible:
+    element:
+      id: "contact-submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "contact-submit"
+- assertVisible: "Request received"
+- assertVisible: "We have your early-access request and will reply to the email address you entered. Nothing was charged."
+- assertNotVisible: "Nothing was sent."
+- assertNotVisible: "ada@example.com"
+- assertNotVisible: "mailto:"
+- takeScreenshot:
+    path: success
+- stopRecording

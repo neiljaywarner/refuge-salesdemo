@@ -225,10 +225,6 @@ const earlyAccessPage = `
   <form id="contact-form" hidden class="card form-card contact-form" novalidate>
     <h2>Request early access</h2>
     <p>A proposed pilot is <strong>$49/mo</strong> per community. <span class="chip">Proposed</span> Nothing is for sale yet, and we do not collect a card.</p>
-    <div class="hp-field" aria-hidden="true">
-      <label for="contact-hp">Website</label>
-      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" value="">
-    </div>
     <label for="contact-name">Name</label>
     <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
     <label for="contact-role">Role or interest</label>
@@ -237,8 +233,12 @@ const earlyAccessPage = `
     <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
     <label for="contact-email">Reply email</label>
     <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
-    <button class="btn" type="submit">Request early access</button>
+    <button class="btn" id="contact-submit" type="submit">Request early access</button>
     <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+    <div class="hp-field">
+      <label for="contact-hp">Website</label>
+      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" value="">
+    </div>
   </form>
 </div></section>`;
 const contactPage = earlyAccessPage;

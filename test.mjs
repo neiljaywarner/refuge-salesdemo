@@ -107,6 +107,11 @@ const envExample = existsSync('deploy/.env.example') ? read('deploy/.env.example
 const dart = existsSync('contact/lib/main.dart') ? read('contact/lib/main.dart') : '';
 check(envExample.length > 0, 'deploy/.env.example is missing');
 check(/CONTACT_WEBHOOK_URL/.test(readme) && /CONTACT_TO/.test(readme), 'README does not document the delivery settings');
+check(readme.includes('docs/early-access-plain-language.md'), 'README does not link the plain-language early-access note');
+check(readme.includes('docs/early-access.md'), 'README does not link the technical early-access note');
+check(existsSync('docs/early-access-plain-language.md') && existsSync('docs/early-access.md'), 'early-access docs are missing');
+check(existsSync('maestro/flows/coming-soon.yaml') && existsSync('maestro/flows/success.yaml') && existsSync('maestro/flows/honeypot.yaml') && existsSync('maestro/flows/min-fill.yaml') && existsSync('maestro/flows/failure.yaml') && existsSync('maestro/run.sh'), 'Maestro visitor flows are missing');
+check(existsSync('.github/workflows/contact-form.yml'), 'contact form workflow is missing');
 check(/Coming soon/.test(readme), 'README drops the coming-soon fallback');
 check(/Request early access/.test(readme), 'README does not describe the early-access form');
 check(compose.includes('contact.mjs') && compose.includes('CONTACT_WEBHOOK_URL') && compose.includes('CONTACT_TO'), 'compose does not run the contact endpoint with env-configured delivery');
@@ -116,6 +121,20 @@ check(/force-recreate/.test(deploySh) && /--no-deps contact/.test(deploySh), 'de
 check(/CONTACT_WEBHOOK_URL/.test(envExample) && /CONTACT_TO/.test(envExample) && /RESEND_API_KEY/.test(envExample), '.env.example is missing delivery settings');
 check(dart.includes('contact-form'), 'Jaspr island can replace the static early-access form');
 check(read('.gitignore').includes('deploy/.env'), '.gitignore does not ignore the server env file');
+
+const extraSources = [];
+const walkText = (dir) => {
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    if (name === 'results' || name === 'node_modules') continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkText(p);
+    else if (/\.(md|yaml|yml|mjs|sh)$/.test(name)) extraSources.push(p);
+  }
+};
+walkText('docs');
+walkText('maestro');
+walkText('.github');
 
 const clientSources = [
   ...htmlFiles,
@@ -129,6 +148,7 @@ const clientSources = [
   'deploy/Caddyfile',
   'deploy/deploy.sh',
   'deploy/.env.example',
+  ...extraSources,
 ];
 for (const file of clientSources) {
   if (!existsSync(file)) {
@@ -136,7 +156,8 @@ for (const file of clientSources) {
     continue;
   }
   const text = read(file);
-  check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
+  const skipsMailtoScan = file.startsWith('maestro/') || file.endsWith('.test.mjs') || file === 'test.mjs';
+  if (!skipsMailtoScan) check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
   // Flag address-like emails. example.com is a fixture only; real inboxes stay in server env.
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
   const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com'));

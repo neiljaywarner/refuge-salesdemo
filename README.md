@@ -30,6 +30,8 @@ License: MIT.
 
 ## Contact and early access
 
+Two notes sit beside this section: [what visitors see and how to check requests](docs/early-access-plain-language.md), and [how the form is built, configured, and tested](docs/early-access.md).
+
 `/contact/` and `/waitlist/` (with or without the trailing slash) are the same page. The primary call to action on the home page, product pages, and pricing page is **Request early access**, and it links here. The proposed pilot price on that page is **$49/mo**. Nothing is for sale yet.
 
 The page keeps two states:

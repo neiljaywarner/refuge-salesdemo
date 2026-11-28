@@ -1,0 +1,17 @@
+url: http://127.0.0.1:4173/
+tags:
+  - visitor
+---
+- launchApp
+- assertVisible: "Request early access"
+- assertVisible: "Demo, not live yet."
+- assertVisible: "$49/mo"
+- assertNotVisible: "mailto:"
+- tapOn: "Request early access"
+- assertVisible: "Contact is coming soon"
+- assertVisible: "This deploy is not collecting messages yet. Nothing you submit will be sent, and no email address is listed here."
+- assertNotVisible: "Role or interest"
+- tapOn: "Coming soon"
+- assertVisible: "Contact is coming soon. Thanks for your interest!"
+- takeScreenshot:
+    path: coming-soon
