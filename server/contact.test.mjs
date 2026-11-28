@@ -1,0 +1,313 @@
+// Integration tests for the early-access contact endpoint.
+// Destination addresses and webhook URLs are fixtures; none are the founder's.
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { readConfig, startServer } from './contact.mjs';
+
+const REPLY = 'person@example.com';
+const DESTINATION = 'inbox@example.com';
+const FROM = 'Refuge Demo <early-access@example.com>';
+
+function listen(handler) {
+  const server = createServer(handler);
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function api(base, { method = 'GET', json, origin } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (json) headers['Content-Type'] = 'application/json';
+  if (origin) headers.Origin = origin;
+  const res = await fetch(`${base}/api/contact`, {
+    method,
+    headers,
+    body: json ? JSON.stringify(json) : undefined,
+  });
+  const text = await res.text();
+  let body = {};
+  try { body = text ? JSON.parse(text) : {}; } catch { body = { raw: text }; }
+  return { status: res.status, body, text };
+}
+
+const valid = (extra = {}) => ({
+  name: 'Ada Organizer',
+  role: 'Pastor',
+  community: 'Test Community',
+  email: REPLY,
+  contact_hp: '',
+  page: '/contact/',
+  shownAt: Date.now() - 10_000,
+  ...extra,
+});
+
+export async function runContactTests(check) {
+  const disabled = readConfig({});
+  check(disabled.enabled === false, 'endpoint is enabled with no delivery channel');
+  check(readConfig({ CONTACT_WEBHOOK_URL: 'http://example.com/hook' }).enabled === false, 'non-local http webhook is treated as configured');
+  check(readConfig({ CONTACT_WEBHOOK_URL: 'https://hooks.example/secret-token' }).enabled === true, 'https webhook does not enable the form');
+
+  const logs = [];
+  const log = (line) => logs.push(String(line));
+
+  // Unconfigured: stay closed, and never claim a delivery.
+  {
+    const started = await startServer({
+      config: readConfig({ CONTACT_MIN_FILL_MS: '0' }),
+      log,
+    });
+    try {
+      const status = await api(started.url);
+      check(status.status === 200 && status.body.enabled === false, 'unconfigured GET did not report enabled:false');
+      check(!('to' in status.body) && !('webhook' in status.body), 'unconfigured GET leaked config fields');
+      const posted = await api(started.url, { method: 'POST', json: valid(), origin: started.origin });
+      check(posted.status === 503 && posted.body.delivered !== true, 'unconfigured POST claimed delivery or used the wrong status');
+      check(/nothing was sent/i.test(posted.body.error || ''), 'unconfigured POST error is not honest');
+    } finally {
+      await started.close();
+    }
+  }
+
+  const received = [];
+  const webhook = await listen((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      received.push({ url: req.url, raw, headers: req.headers });
+      const fail = req.url.includes('/fail');
+      res.writeHead(fail ? 500 : 200, { 'Content-Type': 'text/plain' });
+      res.end(fail ? 'nope' : 'ok');
+    });
+  });
+  const webhookPort = webhook.address().port;
+  const secretPath = '/hook/topic-redacted-in-logs';
+  const webhookUrl = `http://127.0.0.1:${webhookPort}${secretPath}`;
+
+  const resendHits = [];
+  const resend = await listen((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      resendHits.push({
+        url: req.url,
+        auth: req.headers.authorization || '',
+        body: JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'),
+      });
+      const fail = req.url.includes('/fail');
+      res.writeHead(fail ? 500 : 200, { 'Content-Type': 'application/json' });
+      res.end(fail ? '{"message":"nope"}' : '{"id":"email_test"}');
+    });
+  });
+
+  const dir = await mkdtemp(join(tmpdir(), 'refuge-contact-'));
+  const storePath = join(dir, 'submissions.jsonl');
+
+  const started = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_WEBHOOK_FORMAT: 'text',
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_RATE_LIMIT: '20',
+      CONTACT_RATE_WINDOW_MS: '60000',
+      CONTACT_STORE: storePath,
+      TRUST_PROXY: '0',
+    }),
+    log,
+  });
+
+  try {
+    const status = await api(started.url);
+    check(status.status === 200 && status.body.enabled === true, 'configured GET did not report enabled:true');
+    const leaked = `${status.text} ${JSON.stringify(status.body)}`;
+    check(!leaked.includes(secretPath) && !leaked.includes(DESTINATION) && !leaked.includes('re_test'), 'status response contains a destination or webhook secret');
+    check(!leaked.includes(REPLY), 'status response contains a reply email');
+
+    const bad = await api(started.url, {
+      method: 'POST',
+      json: valid({ email: 'not-an-email' }),
+      origin: started.origin,
+    });
+    check(bad.status === 400 && bad.body.delivered !== true, 'invalid email was accepted');
+    check(received.length === 0, 'invalid email was delivered');
+
+    const missing = await api(started.url, {
+      method: 'POST',
+      json: valid({ community: '  ' }),
+      origin: started.origin,
+    });
+    check(missing.status === 400 && missing.body.delivered !== true, 'blank community was accepted');
+
+    const trap = await api(started.url, {
+      method: 'POST',
+      json: valid({ contact_hp: 'https://spam.example' }),
+      origin: started.origin,
+    });
+    check(trap.body.delivered !== true, 'honeypot submission was marked delivered');
+    check(received.length === 0, 'honeypot submission was delivered');
+
+    const cross = await api(started.url, {
+      method: 'POST',
+      json: valid(),
+      origin: 'https://evil.example',
+    });
+    check(cross.status === 403 && cross.body.delivered !== true, 'cross-origin POST was accepted');
+
+    const ok = await api(started.url, { method: 'POST', json: valid(), origin: started.origin });
+    check(ok.status === 200 && ok.body.delivered === true && ok.body.ok === true, 'valid submission was not delivered');
+    check(!JSON.stringify(ok.body).includes(REPLY), 'success response echoed the reply email');
+    check(received.length === 1, 'valid submission did not reach the webhook exactly once');
+    if (received[0]) {
+      const raw = received[0].raw;
+      check(raw.includes('Ada Organizer'), 'webhook is missing the name');
+      check(raw.includes('Pastor'), 'webhook is missing the role');
+      check(raw.includes('Test Community'), 'webhook is missing the community');
+      check(raw.includes(REPLY), 'webhook is missing the reply email');
+      check(!raw.includes(DESTINATION), 'webhook body contains the destination inbox');
+    }
+    const stored = await readFile(storePath, 'utf8');
+    check(stored.includes(REPLY) && stored.includes('Test Community'), 'submission was not stored');
+    check(logs.some((line) => line.includes('delivered=webhook')), 'server did not log a redacted delivery line');
+    check(!logs.join('\n').includes(secretPath), 'server log contains the webhook secret');
+    check(!logs.join('\n').includes(REPLY), 'server log contains the reply email');
+
+    received.length = 0;
+    const down = await api(started.url, {
+      method: 'POST',
+      json: valid({ name: 'Retry Person', community: 'Other' }),
+      origin: started.origin,
+    });
+    // Point the next call at the failing webhook via a second server instead.
+    check(down.status === 200, 'second valid submission failed before the outage test');
+  } finally {
+    await started.close();
+  }
+
+  const outage = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: `http://127.0.0.1:${webhookPort}/fail`,
+      CONTACT_WEBHOOK_FORMAT: 'json',
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_STORE: join(dir, 'outage.jsonl'),
+    }),
+    log,
+  });
+  try {
+    const failed = await api(outage.url, { method: 'POST', json: valid(), origin: outage.origin });
+    check(failed.status >= 500 && failed.body.delivered !== true, 'webhook failure was reported as sent');
+    check(/nothing was sent/i.test(failed.body.error || ''), 'webhook failure error is not honest');
+    let outageStored = false;
+    try {
+      await readFile(join(dir, 'outage.jsonl'), 'utf8');
+      outageStored = true;
+    } catch { /* expected */ }
+    check(!outageStored, 'a failed delivery was stored as if it succeeded');
+  } finally {
+    await outage.close();
+  }
+
+  const tooFast = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_MIN_FILL_MS: '5000',
+    }),
+    log,
+  });
+  try {
+    const before = received.length;
+    const rushed = await api(tooFast.url, {
+      method: 'POST',
+      json: valid({ shownAt: Date.now() }),
+      origin: tooFast.origin,
+    });
+    check(rushed.status === 400 && rushed.body.delivered !== true, 'instant submission bypassed the minimum fill time');
+    check(received.length === before, 'instant submission was delivered');
+  } finally {
+    await tooFast.close();
+  }
+
+  const limited = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_RATE_LIMIT: '2',
+      CONTACT_RATE_WINDOW_MS: '60000',
+    }),
+    log,
+  });
+  try {
+    const first = await api(limited.url, { method: 'POST', json: valid(), origin: limited.origin });
+    const second = await api(limited.url, { method: 'POST', json: valid(), origin: limited.origin });
+    const third = await api(limited.url, { method: 'POST', json: valid(), origin: limited.origin });
+    check(first.body.delivered === true && second.body.delivered === true, 'rate limit blocked requests under the cap');
+    check(third.status === 429 && third.body.delivered !== true, 'rate limit did not stop the extra request');
+  } finally {
+    await limited.close();
+  }
+
+  const mailed = await startServer({
+    config: readConfig({
+      RESEND_API_KEY: 're_test_key_redacted',
+      RESEND_API_URL: `http://127.0.0.1:${resend.address().port}`,
+      CONTACT_TO: DESTINATION,
+      CONTACT_FROM: FROM,
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_STORE: join(dir, 'mail.jsonl'),
+    }),
+    log,
+  });
+  try {
+    const status = await api(mailed.url);
+    const blob = status.text;
+    check(status.body.enabled === true, 'email channel did not enable the form');
+    check(!blob.includes(DESTINATION) && !blob.includes('re_test_key_redacted') && !blob.includes(FROM), 'email config leaked to the client');
+    const sent = await api(mailed.url, { method: 'POST', json: valid({ community: 'Mail Community' }), origin: mailed.origin });
+    check(sent.body.delivered === true, 'email channel did not report delivery');
+    check(resendHits.length === 1, 'Resend was not called exactly once');
+    if (resendHits[0]) {
+      check(resendHits[0].auth === 'Bearer re_test_key_redacted', 'Resend request did not send the API key server-side');
+      check(Array.isArray(resendHits[0].body.to) && resendHits[0].body.to[0] === DESTINATION, 'Resend did not use the server-side destination');
+      check(resendHits[0].body.reply_to === REPLY, 'Resend reply-to is not the visitor email');
+      check(!JSON.stringify(sent.body).includes(DESTINATION), 'email success response contains the destination');
+    }
+  } finally {
+    await mailed.close();
+  }
+
+  // A partial outage must not be reported as sent when email is the only failed channel.
+  const partialHits = [];
+  const partialHook = await listen((req, res) => {
+    req.on('data', () => {});
+    req.on('end', () => {
+      partialHits.push(req.url);
+      res.writeHead(200);
+      res.end('ok');
+    });
+  });
+  const partial = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: `http://127.0.0.1:${partialHook.address().port}/hook`,
+      RESEND_API_KEY: 're_test_key_redacted',
+      RESEND_API_URL: `http://127.0.0.1:${resend.address().port}/fail`,
+      CONTACT_TO: DESTINATION,
+      CONTACT_FROM: FROM,
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    log,
+  });
+  try {
+    const sent = await api(partial.url, { method: 'POST', json: valid(), origin: partial.origin });
+    check(sent.body.delivered !== true, 'partial delivery was reported as sent');
+  } finally {
+    await partial.close();
+    await new Promise((resolve) => partialHook.close(resolve));
+  }
+
+  console.log('contact test: valid submission delivered to a local webhook and a local email API; reply host=example.com; destination and webhook secret redacted');
+
+  await new Promise((resolve) => webhook.close(resolve));
+  await new Promise((resolve) => resend.close(resolve));
+  await rm(dir, { recursive: true, force: true });
+}

@@ -60,26 +60,89 @@ check(/Group video and guest links \(coming soon\)/.test(pricing), 'pricing Comm
 
 check(existsSync('public/waitlist/index.html'), 'public/waitlist/index.html was not built');
 for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
-  check(/Contact is coming soon/i.test(html), `${name} page is missing the coming-soon heading`);
-  check(/js-contact-soon/.test(html), `${name} page is missing the coming-soon CTA class`);
+  check(/Request early access/.test(html), `${name} page is missing the early-access heading`);
+  check(/\$49\/mo/.test(html), `${name} page does not show the proposed $49/mo pilot`);
+  check(/Nothing is for sale yet/i.test(html), `${name} page dropped "Nothing is for sale yet"`);
+  check(/id="contact-soon"/.test(html), `${name} page is missing the coming-soon fallback`);
+  check(/Contact is coming soon/i.test(html), `${name} page fallback is missing the coming-soon heading`);
+  check(/js-contact-soon/.test(html), `${name} page fallback is missing the coming-soon control`);
   check(/no email address is listed/i.test(html), `${name} page is missing the no-email note`);
-  check(!/Send \(demo\)/.test(html), `${name} page still has a Send (demo) button`);
-  check(!/nothing was sent or saved/i.test(html), `${name} page still implies a send was attempted`);
+  check(/id="contact-form" hidden/.test(html), `${name} form is missing or visible before the backend is confirmed`);
+  for (const field of ['name', 'role', 'community', 'email', 'contact_hp']) {
+    check(html.includes(`name="${field}"`), `${name} form is missing the ${field} field`);
+  }
+  check(!/credit card|card number|\bcvc\b|\bcvv\b/i.test(html), `${name} page asks for payment details`);
+  check(!/assets\/contact\.js/.test(html), `${name} page loads the Jaspr island on top of the static form`);
+  check(!/was sent|message sent|successfully sent/i.test(html), `${name} page claims a message was sent`);
 }
 
-check(sitejs.includes('Contact is coming soon. Thanks for your interest!'), 'site.js is missing the toast message');
-check(/js-contact-soon/.test(home), 'home is missing the coming-soon CTA class');
+check(sitejs.includes('Contact is coming soon. Thanks for your interest!'), 'site.js is missing the coming-soon toast');
+check(sitejs.includes('/api/contact'), 'site.js does not call the contact endpoint');
+check(/delivered\s*===\s*true/.test(sitejs), 'site.js can show success without delivered === true');
+check(sitejs.includes('Nothing was sent'), 'site.js is missing the honest failure message');
+check(/Request early access/.test(home), 'home is missing the early-access call to action');
+check(/href="\/contact\/"/.test(home), 'home early-access call to action does not open /contact/');
+check(/\$49\/mo/.test(home), 'home does not show the proposed $49/mo pilot');
 check(!/Join the waitlist/.test(home), 'home still has a Join the waitlist CTA');
-check(/href="\/waitlist\/"/.test(home), 'home coming-soon CTA does not point at /waitlist/');
+check(!/js-contact-soon/.test(home), 'home still intercepts the primary call to action with the coming-soon toast');
 check(/noindex/.test(home) && /Demo, not live yet/.test(home), 'home lost noindex or the demo banner');
 
-for (const file of htmlFiles) {
+const pricingCta = pricing.slice(pricing.lastIndexOf('class="center"'));
+check(/Request early access/.test(pricingCta) && /href="\/contact\/"/.test(pricingCta), 'pricing call to action is not the early-access form');
+for (const file of htmlFiles.filter((p) => p.includes('/products/') && p.endsWith('.html'))) {
+  if (file.endsWith('/products/index.html')) continue;
+  const html = read(file);
+  check(/Request early access/.test(html) && /href="\/contact\/"/.test(html), `${file} is missing the early-access call to action`);
+}
+
+const readme = existsSync('README.md') ? read('README.md') : '';
+const compose = existsSync('deploy/compose.yaml') ? read('deploy/compose.yaml') : '';
+const caddy = existsSync('deploy/Caddyfile') ? read('deploy/Caddyfile') : '';
+const deploySh = existsSync('deploy/deploy.sh') ? read('deploy/deploy.sh') : '';
+const envExample = existsSync('deploy/.env.example') ? read('deploy/.env.example') : '';
+const dart = existsSync('contact/lib/main.dart') ? read('contact/lib/main.dart') : '';
+check(envExample.length > 0, 'deploy/.env.example is missing');
+check(/CONTACT_WEBHOOK_URL/.test(readme) && /CONTACT_TO/.test(readme), 'README does not document the delivery settings');
+check(/Coming soon/.test(readme), 'README drops the coming-soon fallback');
+check(/Request early access/.test(readme), 'README does not describe the early-access form');
+check(compose.includes('contact.mjs') && compose.includes('CONTACT_WEBHOOK_URL') && compose.includes('CONTACT_TO'), 'compose does not run the contact endpoint with env-configured delivery');
+check(caddy.includes('/api'), 'Caddy does not route /api to the contact endpoint');
+check(deploySh.includes('contact.mjs'), 'deploy.sh does not upload the contact endpoint');
+check(/CONTACT_WEBHOOK_URL/.test(envExample) && /CONTACT_TO/.test(envExample) && /RESEND_API_KEY/.test(envExample), '.env.example is missing delivery settings');
+check(dart.includes('contact-form'), 'Jaspr island can replace the static early-access form');
+check(read('.gitignore').includes('deploy/.env'), '.gitignore does not ignore the server env file');
+
+const clientSources = [
+  ...htmlFiles,
+  'src/site.js',
+  'src/style.css',
+  'build.mjs',
+  'contact/lib/main.dart',
+  'server/contact.mjs',
+  'README.md',
+  'deploy/compose.yaml',
+  'deploy/Caddyfile',
+  'deploy/deploy.sh',
+  'deploy/.env.example',
+];
+for (const file of clientSources) {
+  if (!existsSync(file)) {
+    check(false, `${file} is missing`);
+    continue;
+  }
   const text = read(file);
   check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
-  // Ignore the $49/mo "per community" copy and GitHub issue URLs; flag obvious address-like emails.
+  // Flag address-like emails. example.com is a fixture only; real inboxes stay in server env.
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
   const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com'));
   check(publicEmails.length === 0, `${file} exposes a public email: ${publicEmails.join(', ')}`);
+}
+
+try {
+  const { runContactTests } = await import('./server/contact.test.mjs');
+  await runContactTests(check);
+} catch (error) {
+  check(false, `contact server tests did not run: ${error.message}`);
 }
 
 if (failures.length) {

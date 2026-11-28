@@ -1,10 +1,14 @@
-// Optional client-side Jaspr island for the salesdemo coming-soon contact CTA.
-// There is no backend and no public email. The button is a "Coming soon"
-// control; site.js shows the toast, and nothing is sent or stored.
+// Optional Jaspr island. The live early-access form is the static HTML in
+// #contact-root plus src/site.js. build.mjs does not load this island.
+// If the static form is already on the page, leave it alone.
+import 'dart:html' as html;
 import 'package:jaspr/client.dart';
 import 'package:jaspr/dom.dart';
 
 void main() {
+  final root = html.document.querySelector('#contact-root');
+  if (root == null) return;
+  if (root.querySelector('#contact-form') != null) return;
   runApp(const ContactSoon(), attachTo: '#contact-root');
 }
 
@@ -14,13 +18,13 @@ class ContactSoon extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return div(classes: 'coming-soon-card', [
-      h2([Component.text('Coming soon')]),
+      h2([Component.text('Contact is coming soon')]),
       p([
         Component.text(
-            'Contact and the waitlist are not open yet. No email address is listed here, and nothing you click will be sent.'),
+            'This deploy is not collecting messages yet. Nothing you click will be sent, and no email address is listed here.'),
       ]),
       a(
-        href: '/waitlist/',
+        href: '/contact/',
         classes: 'btn js-contact-soon',
         [Component.text('Coming soon')],
       ),

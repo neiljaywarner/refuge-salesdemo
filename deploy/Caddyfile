@@ -1,9 +1,11 @@
 {
 	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 :80 {
-	root * /srv
 	encode zstd gzip
 	header {
 		X-Content-Type-Options "nosniff"
@@ -13,11 +15,18 @@
 		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'self'; form-action 'none'"
 		-Server
 	}
-	@assets path /assets/*
-	header @assets Cache-Control "public, max-age=3600"
+	handle /api/* {
+		reverse_proxy contact:8787
+	}
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=3600"
+		file_server
+	}
 	handle_errors {
+		root * /srv
 		rewrite * /404.html
 		file_server
 	}
-	file_server
 }

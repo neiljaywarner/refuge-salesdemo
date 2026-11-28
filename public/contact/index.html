@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact (coming soon) | Refuge demo</title>
-<meta name="description" content="Contact is coming soon. Nothing is sent, and no email address is listed.">
+<title>Request early access | Refuge demo</title>
+<meta name="description" content="Request early access to the proposed Refuge pilot. Nothing is for sale yet, and no email address is listed.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,11 +19,31 @@
 </header>
 <main id="main">
 
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
-<section class="wrap block"><div class="card form-card coming-soon-card" id="contact-root">
-  <h2>Coming soon</h2>
-  <p>The waitlist and contact form are not open yet. When they are, this page will be the place to reach us.</p>
-  <a class="btn js-contact-soon" href="/waitlist/">Coming soon</a>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>$49/mo</strong> per community. Nothing is for sale yet, pricing may change, and no email address is listed here.</p></div></section>
+<section class="wrap block"><div id="contact-root">
+  <div class="card form-card coming-soon-card" id="contact-soon">
+    <h2>Contact is coming soon</h2>
+    <p>This deploy is not collecting messages yet. Nothing you submit will be sent, and no email address is listed here.</p>
+    <button type="button" class="btn js-contact-soon">Coming soon</button>
+  </div>
+  <form id="contact-form" hidden class="card form-card contact-form" novalidate>
+    <h2>Request early access</h2>
+    <p>A proposed pilot is <strong>$49/mo</strong> per community. <span class="chip">Proposed</span> Nothing is for sale yet, and we do not collect a card.</p>
+    <div class="hp-field" aria-hidden="true">
+      <label for="contact-hp">Website</label>
+      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" value="">
+    </div>
+    <label for="contact-name">Name</label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+    <label for="contact-role">Role or interest</label>
+    <input id="contact-role" name="role" type="text" autocomplete="organization-title" maxlength="120" required>
+    <label for="contact-community">Community name</label>
+    <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
+    <label for="contact-email">Reply email</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+    <button class="btn" type="submit">Request early access</button>
+    <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+  </form>
 </div></section>
 </main>
 <footer class="site-footer">
