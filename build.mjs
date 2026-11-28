@@ -130,7 +130,7 @@ ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/
 </div></section>
 
 <section class="wrap block"><h2>Explore</h2><div class="grid3">
-  <article class="card"><h3><a href="/use-cases/">Use cases</a></h3><p>Golf clubs, running clubs, and churches or groups.</p></article>
+  <article class="card"><h3><a href="/use-cases/">Use cases</a></h3><p>Golf clubs, running clubs, and churches or groups, with two clickable club demos.</p></article>
   <article class="card"><h3><a href="/compare/">Compare</a></h3><p>Refuge next to Circle, Discord, BAND, and GroupMe.</p></article>
   <article class="card"><h3><a href="/roadmap/">Roadmap</a></h3><p>What is available now, soon, and planned.</p></article>
 </div></section>
@@ -166,16 +166,16 @@ ${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="pri
 
 
 const useCases = [
-  { id: 'golf', name: 'Golf clubs', lead: 'A members-only home for a club, a league, or a weekly foursome.',
+  { id: 'golf', name: 'Golf clubs', demo: ['https://refuge-golfclub-demo.web.app', 'Try the golf tee-time sign-up demo', 'Sign up for a Saturday tee time, four players per group.'], lead: 'A members-only home for a club, a league, or a weekly foursome.',
     items: ['Announcements space for the committee: course notes, league news, and reminders.', 'Events for tournaments, league nights, and social gatherings, so members know what is next.', 'Direct messages to line up a game, plus a feed for photos and congratulations.', 'Group video for a winter rules night or a committee meeting, and guest links for a prospective member to say hello.'] },
-  { id: 'running', name: 'Running clubs', lead: 'A friendly place for the group that meets at 6 a.m.',
+  { id: 'running', name: 'Running clubs', demo: ['https://refuge-runclub-demo.web.app', 'Try the running club schedule demo', 'Pick a pace group for this week\'s runs and RSVP.'], lead: 'A friendly place for the group that meets at 6 a.m.',
     items: ['Spaces by pace or distance (beginners, 5K, long run) so everyone finds their group.', 'Event posts for weekly runs, race days, and social meetups.', 'A feed for race photos and encouragement, without an ad-driven timeline.', 'Group video for virtual coaching or a post-race debrief, and guest links for visitors.'] },
   { id: 'groups', name: 'Churches and groups', lead: 'The group Refuge was shaped by, and the one we know best.',
     items: ['Welcome, announcements, and small-group spaces, with an organizer message leaders can update without code.', 'Calm, sensory-friendly themes and digest-style notifications, so the space stays gentle.', 'Group video for studies and gatherings, and a course module for teaching in sequence.', 'Feedback and one-tap voting so members help decide what comes next.'] },
 ];
 const useCasesPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups that know each other by name.</h1><p class="lead">These are illustrations of how a community could use Refuge. They are not customer stories. We have no customers to quote yet.</p></div></section>
-${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map((i) => `<li>${i}</li>`).join('')}</ul></div></section>`).join('\n')}
+<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups that know each other by name.</h1><p class="lead">These are illustrations of how a community could use Refuge. They are not customer stories. We have no customers to quote yet.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a></p><p>Two small, clickable demos with made-up clubs and fake data.</p></div></section>
+${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Demo, fake data: nothing is saved or sent.</p>` : ''}</section>`).join('\n')}
 <section class="wrap block"><p class="note">Proposed scope. Features such as event posts and guest links come from what the Refuge project is building or exploring; see the <a href="/roadmap/">roadmap</a> for what is available now.</p>
 <p class="cta-dark"><a class="btn" href="/contact/">Contact us</a></p></section>`;
 
