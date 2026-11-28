@@ -1,0 +1,11 @@
+url: http://127.0.0.1:4174/waitlist/
+tags:
+  - visitor
+---
+- launchApp
+- assertVisible: "Role or interest"
+- assertVisible: "$49/mo"
+- assertVisible: "Proposed"
+- assertNotVisible: "Contact is coming soon"
+- takeScreenshot:
+    path: waitlist

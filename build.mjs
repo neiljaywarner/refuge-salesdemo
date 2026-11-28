@@ -100,6 +100,7 @@ ${body}
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
     <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
 <div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -116,7 +117,8 @@ const home = `
   <p class="eyebrow">A calm home for your community</p>
   <h1>A members-only community platform for groups that care about their people, with video and courses on the roadmap.</h1>
   <p class="lead">Refuge is a community and app platform for faith groups, small communities, and clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
-  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
+  <p class="cta"><a class="btn" href="/contact/">Request early access</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
+  <p>Proposed pilot: <strong>$49/mo</strong> per community. Nothing is for sale yet, and pricing may change.</p>
 </div></section>
 
 <section class="wrap block"><h2>Why Refuge</h2>
@@ -138,9 +140,11 @@ ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/
 </div></section>
 
 <section class="wrap block" id="coming-soon"><div class="soon">
-  <h2>Coming soon</h2>
-  <p class="big">Not live yet.</p>
-  <p>Refuge is in development. There is no sign-up form on this demo site and we do not collect any information here. In the meantime, open the <a href="https://demo.refugesite.com">live community demo</a> to see how it feels.</p>
+  <h2>Request early access</h2>
+  <p class="big">$49/mo</p>
+  <p><span class="chip">Proposed</span> pilot for ministries and communities. Nothing is for sale yet, and pricing may change.</p>
+  <p>The contact page asks for a name, role, community, and reply email when a delivery inbox is configured. Otherwise it stays on Coming soon and nothing is sent. You can also write to sales@refugesite.com about a pilot, or support@refugesite.com for help.</p>
+  <p><a class="btn" href="/contact/">Request early access</a></p>
 </div></section>`;
 
 const productsIndex = `
@@ -151,7 +155,7 @@ ${products.map((p) => `  <article class="card"><h2><a href="/products/${p.slug}/
 
 const productPage = (p) => `
 <section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
-<p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
+<p class="cta"><a class="btn" href="/contact/">Request early access</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
 ${p.features.map(([t, d]) => `  <article class="card"><h3>${t}</h3><p>${d}</p></article>`).join('\n')}
@@ -171,7 +175,7 @@ const pricing = `
 <div class="grid3" style="margin-top:2rem">
 ${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="muted">${t.who}</p><ul>${t.items.map((i) => `<li>${i}</li>`).join('')}</ul><p class="muted">${proposed} tier, contents may change.</p></article>`).join('\n')}
 </div>
-<p class="center"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a></p></section>`;
+<p class="center"><a class="btn" href="/contact/">Request early access</a></p></section>`;
 
 
 const useCases = [
@@ -211,15 +215,35 @@ const roadmapPage = `
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
 
-const contactSoonBody = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
-<section class="wrap block"><div class="card form-card coming-soon-card" id="contact-root">
-  <h2>Coming soon</h2>
-  <p>The waitlist and contact form are not open yet. When they are, this page will be the place to reach us.</p>
-  <a class="btn js-contact-soon" href="/waitlist/">Coming soon</a>
+const earlyAccessPage = `
+<section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>$49/mo</strong> per community. Nothing is for sale yet, and pricing may change.</p><p>For a pilot or pricing, write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a>. For help, write to <a href="mailto:support@refugesite.com">support@refugesite.com</a>.</p></div></section>
+<section class="wrap block"><div id="contact-root">
+  <div class="card form-card coming-soon-card" id="contact-soon">
+    <h2>Contact is coming soon</h2>
+    <p>This deploy is not collecting messages yet. Nothing you submit will be sent.</p>
+    <button type="button" class="btn js-contact-soon">Coming soon</button>
+  </div>
+  <form id="contact-form" hidden class="card form-card contact-form" novalidate>
+    <h2>Request early access</h2>
+    <p>A proposed pilot is <strong>$49/mo</strong> per community. <span class="chip">Proposed</span> Nothing is for sale yet, and we do not collect a card.</p>
+    <label for="contact-name">Name</label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+    <label for="contact-role">Role or interest</label>
+    <input id="contact-role" name="role" type="text" autocomplete="organization-title" maxlength="120" required>
+    <label for="contact-community">Community name</label>
+    <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
+    <label for="contact-email">Reply email</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+    <button class="btn" id="contact-submit" type="submit">Request early access</button>
+    <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+    <div class="hp-field">
+      <label for="contact-hp">Website</label>
+      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" value="">
+    </div>
+  </form>
 </div></section>`;
-const contactPage = contactSoonBody;
-const waitlistPage = contactSoonBody;
+const contactPage = earlyAccessPage;
+const waitlistPage = earlyAccessPage;
 
 const notFound = `<section class="hero small"><div class="wrap"><h1>Page not found</h1><p class="lead"><a href="/">Back to the home page</a></p></div></section>`;
 
@@ -231,8 +255,8 @@ out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: 'Proposed
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How golf clubs, running clubs, and churches or groups could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
-out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
+out('/contact/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet. sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.', body: contactPage, current: '/contact/' }));
+out('/waitlist/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet. sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
 copyFileSync('src/style.css', 'public/assets/style.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');
