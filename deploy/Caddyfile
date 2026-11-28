@@ -1,0 +1,23 @@
+{
+	auto_https off
+}
+
+:80 {
+	root * /srv
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'self'; form-action 'none'"
+		-Server
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=3600"
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+	file_server
+}

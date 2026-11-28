@@ -1,0 +1,19 @@
+# Static file server for salesdemo.refugesite.com.
+# Joins the shared Caddy's network (infra_web_net, created by refuge-demo's compose)
+# so the shared Caddy can reverse_proxy to it. No ports are published to the host.
+name: refuge-salesdemo
+services:
+  salesdemo:
+    image: caddy:2-alpine
+    container_name: refuge-salesdemo
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../public:/srv:ro
+    networks:
+      web_net:
+        aliases: [salesdemo]
+networks:
+  web_net:
+    external: true
+    name: infra_web_net
