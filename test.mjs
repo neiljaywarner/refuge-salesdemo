@@ -42,11 +42,21 @@ check(!!soonCol, 'could not find the Soon column');
 if (nowCol) {
   check(!/direct messages/i.test(nowCol[0]), 'Now column still mentions direct messages');
   check(!/\bevents\b/i.test(nowCol[0]), 'Now column still mentions events');
+  check(!/group video/i.test(nowCol[0]), 'Now column still mentions group video');
+  check(!/being tested with a real community/i.test(nowCol[0]), 'Now column still claims a real-community video test');
 }
 if (soonCol) {
   check(/direct messages/i.test(soonCol[0]), 'Soon column is missing direct messages');
   check(/\bevents\b/i.test(soonCol[0]), 'Soon column is missing events');
+  check(/group video/i.test(soonCol[0]), 'Soon column is missing group video');
+  check(!/being tested with a real community/i.test(soonCol[0]), 'Soon column still claims a real-community video test');
 }
+
+check(/messages, events, and group video are coming soon/i.test(home), 'home hero does not mark messages, events, and group video as coming soon');
+check(/Spaces and a feed are in the live demo now/i.test(home), 'home hero does not say spaces and a feed are in the live demo now');
+check(/Events \(coming soon\)/.test(pricing), 'pricing Starter tier does not mark events as coming soon');
+check(/Direct messages \(coming soon\)/.test(pricing), 'pricing Starter tier does not mark direct messages as coming soon');
+check(/Group video and guest links \(coming soon\)/.test(pricing), 'pricing Community tier does not mark group video as coming soon');
 
 check(existsSync('public/waitlist/index.html'), 'public/waitlist/index.html was not built');
 for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
