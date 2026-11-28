@@ -46,8 +46,8 @@ const products = [
     lead: 'A course module for communities that teach: lessons in order, video content, and a place to talk about what members are learning.',
     features: [
       ['Lessons in order', 'Organize material into courses and lessons so members can follow a path.'],
-      ['Video lessons', 'Host lesson video through a streaming provider, played right in the community.'],
-      ['Not tied to one customer', 'The course module is built to be reused by any community, not made for a single organization.'],
+      ['Video lessons', 'Lesson videos play right inside the community, so members do not have to go anywhere else.'],
+      ['Made for any group', 'Courses work for any community that teaches, from a Bible study to a beginner running program.'],
       ['Discussion alongside', 'Members can talk about a lesson in the same place they watch it.'],
     ],
   },
@@ -56,10 +56,10 @@ const products = [
     tag: 'A fit for faith groups, clubs, and small communities.',
     lead: 'Refuge started with a faith-based community and is built for the people who run groups like it: pastors, organizers, and volunteers.',
     features: [
-      ['Your branding', 'A white-label design so your community looks like your community.'],
+      ['Your branding', 'Your name, logo, and colors, so your community looks like your community.'],
       ['Gentle by default', 'Digest-style notifications and clear norms, so the community stays welcoming rather than noisy.'],
       ['Feedback and voting', 'Members can send feedback and vote on what to build next with one tap.'],
-      ['Your data stays yours', 'Each community runs in its own isolated backend and database.'],
+      ['Your data stays yours', 'Each community is kept fully separate from every other one. Your members and messages are never shared or sold.'],
     ],
   },
 ];
@@ -67,7 +67,7 @@ const products = [
 const tiers = [
   { name: 'Starter', who: 'For a small group getting started.', items: ['One community', 'Feed, spaces, and events', 'Direct messages'] },
   { name: 'Community', who: 'For a growing community or congregation.', items: ['Everything in Starter', 'Group video and guest links', 'Your branding'] },
-  { name: 'Organization', who: 'For several groups or custom needs.', items: ['Everything in Community', 'Courses module', 'Dedicated backend and support'] },
+  { name: 'Organization', who: 'For several groups or custom needs.', items: ['Everything in Community', 'Courses module', 'Priority help getting set up'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -99,7 +99,7 @@ ${body}
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo (demo.refugesite.com)</a> &middot; <a href="https://github.com/neiljaywarner/refuge-demo">Open-source refuge-demo</a> &middot; <a href="https://github.com/neiljaywarner/refuge-salesdemo">This site on GitHub</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
   </div>
 </footer>
 ${script ? `<script defer src="${script}"></script>\n` : ''}</body>
@@ -121,7 +121,7 @@ const home = `
 <div class="grid3">
   <article class="card"><h3>Members-only</h3><p>A private door for your people. Organizers decide who comes in.</p></article>
   <article class="card"><h3>Calm technology</h3><p>Sensory-friendly themes, readable type, and no surprise pop-ups or auto-playing media.</p></article>
-  <article class="card"><h3>Yours to run</h3><p>Open-source foundations, a white-label design, and an isolated backend and database for each community.</p></article>
+  <article class="card"><h3>Yours to run</h3><p>Your name, your colors, and your members. Your community is kept separate from everyone else's, with no ads and no selling of your data.</p></article>
 </div></section>
 
 <section class="wrap block"><h2>What is in the box ${proposed}</h2>
@@ -179,9 +179,9 @@ ${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h
 <section class="wrap block"><p class="note">Proposed scope. Features such as event posts and guest links come from what the Refuge project is building or exploring; see the <a href="/roadmap/">roadmap</a> for what is available now.</p>
 <p class="cta-dark"><a class="btn" href="/contact/">Contact us</a></p></section>`;
 
-const refugeFocus = ['Members-only: a private door for one community, with organizers deciding who is in.', 'Privacy: each community runs in its own isolated backend and database.', 'No ads: Refuge is not built around advertising.', 'Community and faith: shaped by a faith-based community, and friendly to clubs and small groups.', 'Video calls: group calls and guest links.', 'Courses: a course module for teaching in sequence (proposed).'];
+const refugeFocus = ['Members-only: a private door for one community, with organizers deciding who is in.', 'Privacy: each community is kept separate from every other one, and member data is never sold.', 'No ads: Refuge is not built around advertising.', 'Community and faith: shaped by a faith-based community, and friendly to clubs and small groups.', 'Video calls: group calls and guest links.', 'Courses: a course module for teaching in sequence (proposed).'];
 const rivals = [
-  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Refuge is aimed at members-only groups rather than paid creator businesses, is open source, and gives each community its own isolated backend. It is also not live yet.' },
+  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Refuge is aimed at members-only groups rather than paid creator businesses, keeps each community separate and private, and is built so you are never locked in. It is also not live yet.' },
   { id: 'discord', name: 'Discord', src: 'https://discord.com/', says: ['Its home page describes group chat for playing games and hanging out with friends, or building a worldwide community.', 'It highlights voice, video, and text chat in customizable spaces.'], pick: 'Discord is where many people already are, and it is built for fast, casual chat and voice.', diff: 'Refuge is built for a single members-only community with a calmer, organizer-led feel, rather than a general chat network.' },
   { id: 'band', name: 'BAND', src: 'https://www.band.us/about/intro', says: ['Its site describes an app for groups with posts, shared calendars, messages, files, polls, and sign-ups.', 'It says the service is free and supported by non-intrusive ads, and that it never sells your data.', 'It lists admin controls over who can post, comment, or chat.'], pick: 'BAND is a good fit for teams and clubs that need scheduling, RSVPs, and announcements today, at no cost.', diff: 'Refuge is not ad-supported by design, and adds group video and a course module on the roadmap. Refuge is not live yet, so BAND wins on availability.' },
   { id: 'groupme', name: 'GroupMe', src: 'https://www.groupme.com/en-US/', says: ['Its site presents group chat, with use cases listed for campus, high school, non-profit, and friends.', 'The site footer shows it is a Microsoft product.'], pick: 'GroupMe is quick for informal group texting, such as a team, a class, or a friend group.', diff: 'Refuge is a fuller community space (feed, spaces, events, video) rather than a single group chat.' },
@@ -193,17 +193,17 @@ const comparePage = `
 ${rivals.map((r) => `<section class="wrap block" id="${r.id}"><h2>Refuge vs ${r.name}</h2><div class="grid2"><article class="card"><h3>What ${r.name} says on its site</h3><ul>${r.says.map((x) => `<li>${x}</li>`).join('')}</ul><p class="muted">Source: <a href="${r.src}" rel="noopener">${r.src.replace('https://', '')}</a></p></article><article class="card"><h3>Where each fits</h3><p><strong>Choose ${r.name} if:</strong> ${r.pick}</p><p><strong>Where Refuge differs:</strong> ${r.diff}</p></article></div></section>`).join('\n')}`;
 
 const roadmap = {
-  Now: ['demo.refugesite.com and bemademo.refugesite.com are live over HTTPS.', 'Each demo runs on its own Serverpod 4 backend and its own PostgreSQL 16 database login.', 'Open-source repo with CI, docs, and decision records.', 'Refuge powers Belong on the Spectrum, a real faith-based community (Flutter app with spaces, feed, messages, and sensory themes).', 'Group video with guest links, tested on a development preview.'],
-  Soon: ['Nightly off-box backups with a tested restore.', 'Seeded demo personas and a nightly demo reset.', 'A protected token endpoint for demo video calls.', 'Guided walkthroughs, a clearer landing page, and a leader view in the demo.', 'Mobile-first and accessibility polish.'],
-  Planned: ['Course module, built to be reused by any community.', 'Offline sync using PowerSync (a proof of concept is open).', 'A private package registry for shared code.', 'White-label themes per community.', 'Pricing and pilots, once the product is ready. Nothing is for sale today.'],
+  Now: ['A live community demo you can open in your browser at demo.refugesite.com.', 'Spaces, a feed, direct messages, and events for members.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Group video calls with guest links, being tested with a real community.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
+  Soon: ['Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
+  Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Taken from the real state of the Refuge repositories and issue trackers on Nov 28, 2026. Plans can change.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Where things stand as of Nov 28, 2026. Plans can change.</p></div></section>
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
-<p class="note">Follow along in the open: <a href="https://github.com/neiljaywarner/refuge-demo/issues">refuge-demo issues</a>.</p></section>`;
+<p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
 
 const contactPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact us</p><h1>Tell us about your group.</h1><p class="lead">This is a demo form. It has no backend, so nothing is sent or saved. Refuge is not live yet.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Contact us</p><h1>Tell us about your group.</h1><p class="lead">This is a demo form, so nothing is sent or saved. Refuge is not live yet.</p></div></section>
 <section class="wrap block"><div class="card form-card"><div id="contact-root"><p>The contact form needs JavaScript. This is a demo, so there is nothing to send yet; Refuge is coming soon.</p></div></div></section>`;
 
 const notFound = `<section class="hero small"><div class="wrap"><h1>Page not found</h1><p class="lead"><a href="/">Back to the home page</a></p></div></section>`;
@@ -216,7 +216,7 @@ out('/pricing/', page({ title: 'Pricing (TBD) | Refuge demo', desc: 'Refuge pric
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How golf clubs, running clubs, and churches or groups could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/contact/', page({ title: 'Contact us (demo) | Refuge demo', desc: 'Demo contact form. No backend; nothing is sent.', body: contactPage, current: '/contact/', script: '/assets/contact.js' }));
+out('/contact/', page({ title: 'Contact us (demo) | Refuge demo', desc: 'Demo contact form. Nothing is sent.', body: contactPage, current: '/contact/', script: '/assets/contact.js' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
 copyFileSync('src/style.css', 'public/assets/style.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');
