@@ -21,7 +21,7 @@ class ContactSoon extends StatelessComponent {
       h2([Component.text('Contact is coming soon')]),
       p([
         Component.text(
-            'This deploy is not collecting messages yet. Nothing you click will be sent, and no email address is listed here.'),
+            'This deploy is not collecting messages yet. Nothing you click will be sent.'),
       ]),
       a(
         href: '/contact/',

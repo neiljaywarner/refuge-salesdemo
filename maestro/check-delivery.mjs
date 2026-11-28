@@ -39,6 +39,7 @@ check(stored.includes('webhook') && stored.includes('resend'), 'submissions.json
 check(!stored.includes(destination), 'submissions.jsonl contains the destination inbox');
 check(!stored.includes(topic), 'submissions.jsonl contains the topic secret');
 
+const roleAddresses = new Set(['sales@refugesite.com', 'support@refugesite.com']);
 const pages = ['/contact/', '/waitlist/', '/assets/site.js', '/api/contact'];
 for (const path of pages) {
   const res = await fetch(`http://127.0.0.1:4174${path}`);
@@ -46,8 +47,16 @@ for (const path of pages) {
   check(res.ok, `${path} was not served`);
   check(!text.includes(destination), `${path} contains the destination inbox`);
   check(!text.includes(topic), `${path} contains the topic secret`);
-  check(!/mailto:/i.test(text), `${path} contains a mailto link`);
   check(!text.includes('re_test_key'), `${path} contains the email API key`);
+  const mailtos = [...text.matchAll(/mailto:([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi)].map((match) => match[1].toLowerCase());
+  if (path.endsWith('.js') || path.startsWith('/api/')) {
+    check(mailtos.length === 0, `${path} contains a mailto link`);
+  } else {
+    check(text.includes('mailto:sales@refugesite.com'), `${path} is missing the sales address`);
+    check(text.includes('mailto:support@refugesite.com'), `${path} is missing the support address`);
+    const unexpected = mailtos.filter((addr) => !roleAddresses.has(addr));
+    check(unexpected.length === 0, `${path} has a mailto that is not a role address: ${unexpected.join(', ')}`);
+  }
 }
 
 const redactedHook = hookBody

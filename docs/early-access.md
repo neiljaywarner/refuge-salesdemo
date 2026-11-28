@@ -4,6 +4,15 @@ Plain-language version: [early-access-plain-language.md](early-access-plain-lang
 
 The sales demo is static HTML from `build.mjs`, served by Caddy. A small Node process, `server/contact.mjs`, accepts submissions. The visitor's browser never receives the destination inbox or the webhook URL.
 
+The contact page, the waitlist page, and the site footer show two public role addresses as `mailto` links:
+
+| Address | Use |
+| --- | --- |
+| sales@refugesite.com | Pilots and pricing |
+| support@refugesite.com | Help |
+
+Porkbun forwards both to Neil's Gmail. That personal address is not written here or on the site. These links are separate from the form. The form still posts to `/api/contact`, and a successful submit is still appended to `submissions.jsonl`. Resend is optional and is not configured.
+
 ```
 browser  -- GET/POST /api/contact -->  Caddy  -->  contact.mjs
                                               |-- webhook (ntfy, Slack, or Discord)
@@ -21,7 +30,7 @@ Set these in `/opt/refuge-salesdemo/deploy/.env` on the server. Names are listed
 | --- | --- |
 | `CONTACT_WEBHOOK_URL` | HTTPS endpoint you control. `ntfy.sh` topics are sent as plain text. Slack and Discord use JSON (`text` and `content`). |
 | `CONTACT_WEBHOOK_FORMAT` | `json` (default), `text`, `discord`, or `ntfy`. |
-| `RESEND_API_KEY` | Resend API key. Stays on the server. |
+| `RESEND_API_KEY` | Optional. Resend API key. Stays on the server. Not configured. |
 | `CONTACT_FROM` | Sender Resend has verified. |
 | `CONTACT_TO` | Inbox that receives mail. Stays on the server. |
 | `CONTACT_MIN_FILL_MS` | Rejects submits faster than this. Default 2000. The browser sends elapsed time from a monotonic clock, not the device's wall clock. |
@@ -88,4 +97,4 @@ GitHub Actions runs both `node test.mjs` and `bash maestro/run.sh` on pull reque
 
 ## Privacy
 
-No personal or public email address belongs in `build.mjs`, the generated HTML, CSS, client JavaScript, or these docs. `CONTACT_TO` and `CONTACT_WEBHOOK_URL` are server environment only. `submissions.jsonl` holds reply addresses; it is on a Docker volume, not in the web root. Do not commit `deploy/.env` or `maestro/results/`.
+The only addresses on the site are sales@refugesite.com and support@refugesite.com. A personal inbox does not belong in `build.mjs`, the generated HTML, CSS, client JavaScript, or these docs. `CONTACT_TO` and `CONTACT_WEBHOOK_URL` are server environment only. `submissions.jsonl` holds reply addresses; it is on a Docker volume, not in the web root. Do not commit `deploy/.env` or `maestro/results/`.

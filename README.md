@@ -2,7 +2,7 @@
 
 Static marketing **demo** site for [Refuge](https://github.com/neiljaywarner/refuge-demo), served at <https://salesdemo.refugesite.com>.
 
-> **Demo, not live yet.** Products are *proposed*, the proposed price is **$49/mo** for ministries and communities (nothing is for sale yet; pricing may change), and the site is `noindex`. It contains no customers, testimonials, metrics, trackers, public email addresses, or secrets. Contact and the waitlist share an early-access form that stays on **Coming soon** until a server-side delivery inbox is configured.
+> **Demo, not live yet.** Products are *proposed*, the proposed price is **$49/mo** for ministries and communities (nothing is for sale yet; pricing may change), and the site is `noindex`. It contains no customers, testimonials, metrics, trackers, or secrets. The public role addresses are [sales@refugesite.com](mailto:sales@refugesite.com) for pilots and pricing and [support@refugesite.com](mailto:support@refugesite.com) for help. Contact and the waitlist share an early-access form that stays on **Coming soon** until a server-side delivery inbox is configured.
 
 ## Pages
 
@@ -39,7 +39,7 @@ The page keeps two states:
 - **Coming soon** (the default). Shown when `/api/contact` is missing, errors, or returns `{ "enabled": false }`. The button only shows a toast: "Contact is coming soon. Thanks for your interest!" Nothing is stored or delivered.
 - **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page says the request was received only when the response is `{ "delivered": true }`. A response that establishes the request was not delivered says that nothing was sent. If the browser loses the connection, the page says delivery could not be confirmed. If one channel accepts the request and another fails, the page says the request was received and not to send it again.
 
-No email address is written into the HTML, CSS, or client JavaScript. The destination is read from the server environment.
+The pages list sales@refugesite.com and support@refugesite.com. Those are role addresses. The form's destination inbox stays in the server environment and is not written into the HTML, CSS, or client JavaScript. Resend is optional and is not configured.
 
 ### What you configure
 

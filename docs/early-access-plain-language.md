@@ -15,6 +15,13 @@ The form asks for four things:
 - their community's name
 - an email address where we can reply
 
+They can also write directly:
+
+- **sales@refugesite.com** for a pilot or for pricing
+- **support@refugesite.com** for help
+
+Those two addresses are on the contact page, the waitlist page, and the footer of every page. They are role addresses, not a personal inbox. Porkbun forwards them to Neil's Gmail. This note does not name that Gmail address.
+
 ## What the visitor sees
 
 **If you have not turned the form on,** the page says contact is coming soon. A button only shows a short note: "Contact is coming soon. Thanks for your interest!" Nothing is saved and nothing is sent.
@@ -29,14 +36,14 @@ The form asks for four things:
 
 ## Where the request goes
 
-The website never shows an email address, and it never contains a link that opens someone's mail program.
+Mail sent to sales@refugesite.com or support@refugesite.com is forwarded by Porkbun to Neil's Gmail. The form does not send to those addresses by itself.
 
-You choose one place to receive requests, and you keep that choice on the server:
+You choose one place to receive form requests, and you keep that choice on the server:
 
 - a private notification, such as the ntfy app, Slack, or Discord, or
 - an email inbox, sent through Resend
 
-The address or the notification link stays in a file on the server. It is not in the website.
+Resend is optional and is not set up. The private destination stays in a file on the server. It is not on the website.
 
 A private copy is also kept on the server so a request is not lost. That copy includes the visitor's reply address. Do not publish it.
 
@@ -55,4 +62,4 @@ The form stays on Coming soon until the server has a place to send requests.
 
 If it is already on and you want Coming soon again, remove the delivery settings from the server file and deploy again. Leaving that file in place keeps the form on.
 
-Do not put your email address in the website, and do not commit the server file to git.
+Do not put a personal email address on the website, and do not commit the server file to git. sales@refugesite.com and support@refugesite.com are the only addresses the site should show.

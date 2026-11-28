@@ -66,7 +66,10 @@ for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
   check(/id="contact-soon"/.test(html), `${name} page is missing the coming-soon fallback`);
   check(/Contact is coming soon/i.test(html), `${name} page fallback is missing the coming-soon heading`);
   check(/js-contact-soon/.test(html), `${name} page fallback is missing the coming-soon control`);
-  check(/no email address is listed/i.test(html), `${name} page is missing the no-email note`);
+  check(/mailto:sales@refugesite.com/.test(html), `${name} page is missing the sales address`);
+  check(/mailto:support@refugesite.com/.test(html), `${name} page is missing the support address`);
+  check(/for a pilot or pricing/i.test(html), `${name} page does not say sales@ is for a pilot or pricing`);
+  check(/for help/i.test(html), `${name} page does not say support@ is for help`);
   check(/id="contact-form" hidden/.test(html), `${name} form is missing or visible before the backend is confirmed`);
   for (const field of ['name', 'role', 'community', 'email', 'contact_hp']) {
     check(html.includes(`name="${field}"`), `${name} form is missing the ${field} field`);
@@ -90,6 +93,7 @@ check(/\$49\/mo/.test(home), 'home does not show the proposed $49/mo pilot');
 check(!/Join the waitlist/.test(home), 'home still has a Join the waitlist CTA');
 check(!/js-contact-soon/.test(home), 'home still intercepts the primary call to action with the coming-soon toast');
 check(/noindex/.test(home) && /Demo, not live yet/.test(home), 'home lost noindex or the demo banner');
+check(/mailto:sales@refugesite.com/.test(home) && /mailto:support@refugesite.com/.test(home), 'home footer is missing the role addresses');
 
 const pricingCta = pricing.slice(pricing.lastIndexOf('class="center"'));
 check(/Request early access/.test(pricingCta) && /href="\/contact\/"/.test(pricingCta), 'pricing call to action is not the early-access form');
@@ -156,12 +160,18 @@ for (const file of clientSources) {
     continue;
   }
   const text = read(file);
+  const roleAddresses = new Set(['sales@refugesite.com', 'support@refugesite.com']);
   const skipsMailtoScan = file.startsWith('maestro/') || file.endsWith('.test.mjs') || file === 'test.mjs';
-  if (!skipsMailtoScan) check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
-  // Flag address-like emails. example.com is a fixture only; real inboxes stay in server env.
+  if (!skipsMailtoScan) {
+    const mailtos = text.match(/mailto:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+    const unexpected = mailtos.filter((link) => !roleAddresses.has(link.slice('mailto:'.length).toLowerCase()));
+    check(unexpected.length === 0, `${file} has a mailto link that is not a role address: ${unexpected.join(', ')}`);
+  }
+  // example.com is a test fixture. sales@ and support@ are public role addresses.
+  // Any other address, including a personal inbox, is not allowed.
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
-  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com'));
-  check(publicEmails.length === 0, `${file} exposes a public email: ${publicEmails.join(', ')}`);
+  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com') && !roleAddresses.has(e.toLowerCase()));
+  check(publicEmails.length === 0, `${file} exposes an address that is not a role address: ${publicEmails.join(', ')}`);
 }
 
 try {

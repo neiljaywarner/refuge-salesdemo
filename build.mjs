@@ -100,6 +100,7 @@ ${body}
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
     <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
 <div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -142,7 +143,7 @@ ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/
   <h2>Request early access</h2>
   <p class="big">$49/mo</p>
   <p><span class="chip">Proposed</span> pilot for ministries and communities. Nothing is for sale yet, and pricing may change.</p>
-  <p>The contact page asks for a name, role, community, and reply email when a delivery inbox is configured. Otherwise it stays on Coming soon and nothing is sent. No email address is listed on this site.</p>
+  <p>The contact page asks for a name, role, community, and reply email when a delivery inbox is configured. Otherwise it stays on Coming soon and nothing is sent. You can also write to sales@refugesite.com about a pilot, or support@refugesite.com for help.</p>
   <p><a class="btn" href="/contact/">Request early access</a></p>
 </div></section>`;
 
@@ -215,11 +216,11 @@ const roadmapPage = `
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
 
 const earlyAccessPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>$49/mo</strong> per community. Nothing is for sale yet, pricing may change, and no email address is listed here.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>$49/mo</strong> per community. Nothing is for sale yet, and pricing may change.</p><p>For a pilot or pricing, write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a>. For help, write to <a href="mailto:support@refugesite.com">support@refugesite.com</a>.</p></div></section>
 <section class="wrap block"><div id="contact-root">
   <div class="card form-card coming-soon-card" id="contact-soon">
     <h2>Contact is coming soon</h2>
-    <p>This deploy is not collecting messages yet. Nothing you submit will be sent, and no email address is listed here.</p>
+    <p>This deploy is not collecting messages yet. Nothing you submit will be sent.</p>
     <button type="button" class="btn js-contact-soon">Coming soon</button>
   </div>
   <form id="contact-form" hidden class="card form-card contact-form" novalidate>
@@ -254,8 +255,8 @@ out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: 'Proposed
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How golf clubs, running clubs, and churches or groups could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/contact/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet, and no email address is listed.', body: contactPage, current: '/contact/' }));
-out('/waitlist/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
+out('/contact/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet. sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.', body: contactPage, current: '/contact/' }));
+out('/waitlist/', page({ title: 'Request early access | Refuge demo', desc: 'Request early access to the proposed Refuge pilot. Nothing is for sale yet. sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
 copyFileSync('src/style.css', 'public/assets/style.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');

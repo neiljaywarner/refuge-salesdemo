@@ -17,7 +17,8 @@ tags:
 - assertVisible: "We have your early-access request and will reply to the email address you entered. Nothing was charged."
 - assertNotVisible: "Nothing was sent."
 - assertNotVisible: "ada@example.com"
-- assertNotVisible: "mailto:"
+- assertVisible: "sales@refugesite.com"
+- assertVisible: "support@refugesite.com"
 - takeScreenshot:
     path: success
 - stopRecording
