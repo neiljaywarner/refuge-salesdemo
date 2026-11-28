@@ -1,5 +1,5 @@
 name: salesdemo_contact
-description: Client-side Jaspr island for the salesdemo contact form (no backend).
+description: Client-side Jaspr island for the salesdemo coming-soon contact CTA (no backend, no public email).
 publish_to: none
 environment:
   sdk: ^3.5.0

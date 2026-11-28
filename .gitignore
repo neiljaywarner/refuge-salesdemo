@@ -1,2 +1,4 @@
 .dart_tool/
 node_modules/
+src/contact.js.deps
+src/contact.js.map

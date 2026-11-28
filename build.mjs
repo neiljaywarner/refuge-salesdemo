@@ -102,7 +102,9 @@ ${body}
     <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
   </div>
 </footer>
-${script ? `<script defer src="${script}"></script>\n` : ''}</body>
+<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+${script ? `<script defer src="${script}"></script>\n` : ''}<script defer src="/assets/site.js"></script>
+</body>
 </html>
 `;
 }
@@ -114,7 +116,7 @@ const home = `
   <p class="eyebrow">A calm home for your community</p>
   <h1>Members-only community, video, and courses, built for groups that care about their people.</h1>
   <p class="lead">Refuge is a community and app platform for faith groups, small communities, and clubs. Spaces, a feed, messages, events, and group video, in one place that feels quiet and safe.</p>
-  <p class="cta"><a class="btn" href="#coming-soon">Join the waitlist</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
+  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
 </div></section>
 
 <section class="wrap block"><h2>Why Refuge</h2>
@@ -149,7 +151,7 @@ ${products.map((p) => `  <article class="card"><h2><a href="/products/${p.slug}/
 
 const productPage = (p) => `
 <section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
-<p class="cta"><a class="btn" href="/#coming-soon">Join the waitlist</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
+<p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
 ${p.features.map(([t, d]) => `  <article class="card"><h3>${t}</h3><p>${d}</p></article>`).join('\n')}
@@ -158,11 +160,18 @@ ${p.features.map(([t, d]) => `  <article class="card"><h3>${t}</h3><p>${d}</p></
 <p><a href="/products/">&larr; All products</a></p></section>`;
 
 const pricing = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Pricing</p><h1>Pricing TBD.</h1><p class="lead">We have not set prices. The proposed tiers below show how we expect to group things, and nothing can be purchased yet.</p></div></section>
-<section class="wrap block"><div class="grid3">
-${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="price" aria-label="Price: coming soon">Coming soon</p><p class="muted">${t.who}</p><ul>${t.items.map((i) => `<li>${i}</li>`).join('')}</ul><p class="muted">${proposed} tier, contents may change.</p></article>`).join('\n')}
+<section class="hero small"><div class="wrap"><p class="eyebrow">Proposed pricing</p><h1>A proposed price for ministries and communities.</h1><p class="lead">The proposed price is <strong>$49/mo</strong> per community, for ministries and communities first. It is also a fit for clubs and other groups.</p></div></section>
+<section class="wrap block">
+<div class="soon coming-soon-card">
+  <p class="eyebrow">${proposed} price</p>
+  <p class="price" aria-label="Proposed price: $49 per month">$49/mo</p>
+  <p>per community, for ministries and communities.</p>
+  <p class="note"><strong>Nothing is for sale yet.</strong> This is a proposed price, not an offer to buy, and pricing may change.</p>
 </div>
-<p class="center"><a class="btn" href="/#coming-soon">Join the waitlist</a></p></section>`;
+<div class="grid3" style="margin-top:2rem">
+${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="muted">${t.who}</p><ul>${t.items.map((i) => `<li>${i}</li>`).join('')}</ul><p class="muted">${proposed} tier, contents may change.</p></article>`).join('\n')}
+</div>
+<p class="center"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a></p></section>`;
 
 
 const useCases = [
@@ -193,8 +202,8 @@ const comparePage = `
 ${rivals.map((r) => `<section class="wrap block" id="${r.id}"><h2>Refuge vs ${r.name}</h2><div class="grid2"><article class="card"><h3>What ${r.name} says on its site</h3><ul>${r.says.map((x) => `<li>${x}</li>`).join('')}</ul><p class="muted">Source: <a href="${r.src}" rel="noopener">${r.src.replace('https://', '')}</a></p></article><article class="card"><h3>Where each fits</h3><p><strong>Choose ${r.name} if:</strong> ${r.pick}</p><p><strong>Where Refuge differs:</strong> ${r.diff}</p></article></div></section>`).join('\n')}`;
 
 const roadmap = {
-  Now: ['A live community demo you can open in your browser at demo.refugesite.com.', 'Spaces, a feed, direct messages, and events for members.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Group video calls with guest links, being tested with a real community.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
-  Soon: ['Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
+  Now: ['A live community demo you can open in your browser at demo.refugesite.com.', 'Spaces and a feed for members.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Group video calls with guest links, being tested with a real community.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
+  Soon: ['Direct messages and events in the live demo, so members can message each other and see upcoming gatherings.', 'Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
   Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
@@ -202,9 +211,15 @@ const roadmapPage = `
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
 
-const contactPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact us</p><h1>Tell us about your group.</h1><p class="lead">This is a demo form, so nothing is sent or saved. Refuge is not live yet.</p></div></section>
-<section class="wrap block"><div class="card form-card"><div id="contact-root"><p>The contact form needs JavaScript. This is a demo, so there is nothing to send yet; Refuge is coming soon.</p></div></div></section>`;
+const contactSoonBody = `
+<section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
+<section class="wrap block"><div class="card form-card coming-soon-card" id="contact-root">
+  <h2>Coming soon</h2>
+  <p>The waitlist and contact form are not open yet. When they are, this page will be the place to reach us.</p>
+  <a class="btn js-contact-soon" href="/waitlist/">Coming soon</a>
+</div></section>`;
+const contactPage = contactSoonBody;
+const waitlistPage = contactSoonBody;
 
 const notFound = `<section class="hero small"><div class="wrap"><h1>Page not found</h1><p class="lead"><a href="/">Back to the home page</a></p></div></section>`;
 
@@ -212,14 +227,16 @@ const out = (path, html) => { mkdirSync(`public${path}`, { recursive: true }); w
 out('/', page({ title: 'Refuge (demo): community, video, and courses', desc: 'Demo site for Refuge, a members-only community platform for faith groups, small communities, and clubs. Not live yet.', body: home, current: '/' }));
 out('/products/', page({ title: 'Products (proposed) | Refuge demo', desc: 'Proposed Refuge products: Communities, Video, Courses, and Churches and Groups.', body: productsIndex, current: '/products/' }));
 for (const p of products) out(`/products/${p.slug}/`, page({ title: `${p.name} (proposed) | Refuge demo`, desc: p.lead, body: productPage(p), current: '/products/' }));
-out('/pricing/', page({ title: 'Pricing (TBD) | Refuge demo', desc: 'Refuge pricing is to be determined. Proposed tiers, all coming soon.', body: pricing, current: '/pricing/' }));
+out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: 'Proposed price of $49/mo for ministries and communities. Nothing is for sale yet, and pricing may change.', body: pricing, current: '/pricing/' }));
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How golf clubs, running clubs, and churches or groups could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/contact/', page({ title: 'Contact us (demo) | Refuge demo', desc: 'Demo contact form. Nothing is sent.', body: contactPage, current: '/contact/', script: '/assets/contact.js' }));
+out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
+out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
 copyFileSync('src/style.css', 'public/assets/style.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');
+copyFileSync('src/site.js', 'public/assets/site.js');
 copyFileSync('src/favicon.svg', 'public/assets/favicon.svg');
 writeFileSync('public/robots.txt', 'User-agent: *\nDisallow: /\n');
 console.log('built');
