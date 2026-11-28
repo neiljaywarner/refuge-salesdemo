@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Usage: ./deploy/deploy.sh   (needs `ssh refuge-vps`; run `node build.mjs` first)
+# Usage: ./deploy/deploy.sh   (needs `ssh refuge-vps`)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node build.mjs
-ssh refuge-vps 'mkdir -p /opt/refuge-salesdemo/public /opt/refuge-salesdemo/deploy'
-rsync -a --delete public/ refuge-vps:/opt/refuge-salesdemo/public/
-rsync -a deploy/compose.yaml deploy/Caddyfile refuge-vps:/opt/refuge-salesdemo/deploy/
-ssh refuge-vps 'cd /opt/refuge-salesdemo/deploy && docker compose up -d'
+ssh refuge-vps 'mkdir -p /opt/refuge-salesdemo/deploy && rm -rf /opt/refuge-salesdemo/public.new && mkdir /opt/refuge-salesdemo/public.new'
+tar -C public -cf - . | ssh refuge-vps 'tar -C /opt/refuge-salesdemo/public.new -xf -'
+tar -C deploy -cf - compose.yaml Caddyfile | ssh refuge-vps 'tar -C /opt/refuge-salesdemo/deploy -xf -'
+# swap contents in place (keep the same directory inode so the bind mount stays valid)
+ssh refuge-vps 'cd /opt/refuge-salesdemo && mkdir -p public && find public -mindepth 1 -delete && cp -a public.new/. public/ && rm -rf public.new && cd deploy && docker compose up -d'

@@ -24,6 +24,6 @@ Edit copy in `build.mjs` and styles in `src/style.css`, then rebuild.
 ./deploy/deploy.sh
 ```
 
-This rsyncs `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-server container (`refuge-salesdemo`) on the shared `infra_web_net` network. The shared Caddy from `refuge-demo` terminates TLS and proxies to it with the block in [`deploy/shared-caddy-vhost.snippet`](deploy/shared-caddy-vhost.snippet).
+This copies `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-server container (`refuge-salesdemo`) on the shared `infra_web_net` network. The shared Caddy from `refuge-demo` terminates TLS and proxies to it with the block in [`deploy/shared-caddy-vhost.snippet`](deploy/shared-caddy-vhost.snippet).
 
 License: MIT.
