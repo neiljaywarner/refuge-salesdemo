@@ -65,8 +65,8 @@ const products = [
 ];
 
 const tiers = [
-  { name: 'Starter', who: 'For a small group getting started.', items: ['One community', 'Feed, spaces, and events', 'Direct messages'] },
-  { name: 'Community', who: 'For a growing community or congregation.', items: ['Everything in Starter', 'Group video and guest links', 'Your branding'] },
+  { name: 'Starter', who: 'For a small group getting started.', items: ['One community', 'Feed and spaces', 'Events (coming soon)', 'Direct messages (coming soon)'] },
+  { name: 'Community', who: 'For a growing community or congregation.', items: ['Everything in Starter', 'Group video and guest links (coming soon)', 'Your branding'] },
   { name: 'Organization', who: 'For several groups or custom needs.', items: ['Everything in Community', 'Courses module', 'Priority help getting set up'] },
 ];
 
@@ -114,8 +114,8 @@ const proposed = '<span class="chip">Proposed</span>';
 const home = `
 <section class="hero"><div class="wrap">
   <p class="eyebrow">A calm home for your community</p>
-  <h1>Members-only community, video, and courses, built for groups that care about their people.</h1>
-  <p class="lead">Refuge is a community and app platform for faith groups, small communities, and clubs. Spaces, a feed, messages, events, and group video, in one place that feels quiet and safe.</p>
+  <h1>A members-only community platform for groups that care about their people, with video and courses on the roadmap.</h1>
+  <p class="lead">Refuge is a community and app platform for faith groups, small communities, and clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
   <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Coming soon</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
 </div></section>
 
@@ -202,8 +202,8 @@ const comparePage = `
 ${rivals.map((r) => `<section class="wrap block" id="${r.id}"><h2>Refuge vs ${r.name}</h2><div class="grid2"><article class="card"><h3>What ${r.name} says on its site</h3><ul>${r.says.map((x) => `<li>${x}</li>`).join('')}</ul><p class="muted">Source: <a href="${r.src}" rel="noopener">${r.src.replace('https://', '')}</a></p></article><article class="card"><h3>Where each fits</h3><p><strong>Choose ${r.name} if:</strong> ${r.pick}</p><p><strong>Where Refuge differs:</strong> ${r.diff}</p></article></div></section>`).join('\n')}`;
 
 const roadmap = {
-  Now: ['A live community demo you can open in your browser at demo.refugesite.com.', 'Spaces and a feed for members.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Group video calls with guest links, being tested with a real community.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
-  Soon: ['Direct messages and events in the live demo, so members can message each other and see upcoming gatherings.', 'Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
+  Now: ['A live community demo you can open in your browser at demo.refugesite.com.', 'Spaces and a feed for members.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
+  Soon: ['Direct messages and events in the live demo, so members can message each other and see upcoming gatherings.', 'Group video calls with guest links.', 'Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
   Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
