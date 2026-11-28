@@ -35,7 +35,7 @@ License: MIT.
 The page keeps two states:
 
 - **Coming soon** (the default). Shown when `/api/contact` is missing, errors, or returns `{ "enabled": false }`. The button only shows a toast: "Contact is coming soon. Thanks for your interest!" Nothing is stored or delivered.
-- **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page says the request was received only when the response is `{ "delivered": true }`. Any failure says that nothing was sent.
+- **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page says the request was received only when the response is `{ "delivered": true }`. A response that establishes the request was not delivered says that nothing was sent. If the browser loses the connection, the page says delivery could not be confirmed. If one channel accepts the request and another fails, the page says the request was received and not to send it again.
 
 No email address is written into the HTML, CSS, or client JavaScript. The destination is read from the server environment.
 
@@ -48,7 +48,7 @@ Pick **one** channel and put it in `/opt/refuge-salesdemo/deploy/.env` on the VP
 - **ntfy:** install the ntfy app, subscribe to a long random topic (not a real word), and set the URL to that topic. Hosts on `ntfy.sh` are notified in plain text. Treat the topic name as a password.
 - **Slack or Discord:** use an incoming webhook URL. The default `CONTACT_WEBHOOK_FORMAT=json` sends both `text` (Slack) and `content` (Discord).
 
-**Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request, so prefer one channel.
+**Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
 
 The form stays on Coming soon until at least one channel is set. Requests are also appended on the server to `/data/submissions.jsonl` inside the `refuge-salesdemo-contact` container (Docker volume `contact_data`). That file contains reply addresses. It is not on the website.
 
@@ -68,14 +68,14 @@ node server/dev.mjs
 
 Do this only when you want the change on the server. This repository does not deploy itself.
 
-1. Create `/opt/refuge-salesdemo/deploy/.env` over SSH (`ssh refuge-vps`) using [`deploy/.env.example`](deploy/.env.example). Skip this step to leave the live site on Coming soon.
+1. Create `/opt/refuge-salesdemo/deploy/.env` over SSH (`ssh refuge-vps`) using [`deploy/.env.example`](deploy/.env.example). A new server with no `.env` stays on Coming soon. If that file already has a channel configured and you want Coming soon, remove `CONTACT_WEBHOOK_URL`, `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO` from it, then deploy again. Leaving an existing file untouched keeps the form enabled.
 2. From a checkout of the branch you intend to ship:
 
 ```bash
 ./deploy/deploy.sh
 ```
 
-The script runs `node build.mjs`, copies `public/`, `deploy/compose.yaml`, `deploy/Caddyfile`, and `server/contact.mjs` to `/opt/refuge-salesdemo`, and runs `docker compose up -d`. The first run pulls `node:22-alpine`. It does not upload `.env`. After you change `.env`, run the script again (or `ssh refuge-vps 'cd /opt/refuge-salesdemo/deploy && docker compose up -d'`) so the contact container picks up the new values.
+The script runs `node build.mjs`, copies `public/`, `deploy/compose.yaml`, `deploy/Caddyfile`, and `server/contact.mjs` to `/opt/refuge-salesdemo`, runs `docker compose up -d`, and recreates the contact container so Node loads the updated `contact.mjs`. The first run pulls `node:22-alpine`. It does not upload `.env`. After you change `.env` or the contact module, run the script again (or `ssh refuge-vps 'cd /opt/refuge-salesdemo/deploy && docker compose up -d --force-recreate --no-deps contact'`) so the contact container picks up the new values.
 
 3. Open `https://salesdemo.refugesite.com/contact/`. Coming soon means the channel is unset or the container is down. Submit one request and confirm it arrived in the webhook or inbox. The success message appears only after that delivery.
 4. To see how many requests were stored, without printing them: `ssh refuge-vps 'docker exec refuge-salesdemo-contact wc -l /data/submissions.jsonl'`.

@@ -1,8 +1,10 @@
 // Integration tests for the early-access contact endpoint.
 // Destination addresses and webhook URLs are fixtures; none are the founder's.
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readConfig, startServer } from './contact.mjs';
 
@@ -39,7 +41,7 @@ const valid = (extra = {}) => ({
   email: REPLY,
   contact_hp: '',
   page: '/contact/',
-  shownAt: Date.now() - 10_000,
+  filledMs: 10_000,
   ...extra,
 });
 
@@ -219,10 +221,16 @@ export async function runContactTests(check) {
     const before = received.length;
     const rushed = await api(tooFast.url, {
       method: 'POST',
-      json: valid({ shownAt: Date.now() }),
+      json: valid({ filledMs: 10 }),
       origin: tooFast.origin,
     });
     check(rushed.status === 400 && rushed.body.delivered !== true, 'instant submission bypassed the minimum fill time');
+    const stale = await api(tooFast.url, {
+      method: 'POST',
+      json: valid({ filledMs: 25 * 60 * 60 * 1000 }),
+      origin: tooFast.origin,
+    });
+    check(stale.status === 400 && stale.body.delivered !== true, 'an absurd fill time was accepted');
     check(received.length === before, 'instant submission was delivered');
   } finally {
     await tooFast.close();
@@ -294,15 +302,110 @@ export async function runContactTests(check) {
       CONTACT_TO: DESTINATION,
       CONTACT_FROM: FROM,
       CONTACT_MIN_FILL_MS: '0',
+      CONTACT_STORE: join(dir, 'partial.jsonl'),
     }),
     log,
   });
   try {
     const sent = await api(partial.url, { method: 'POST', json: valid(), origin: partial.origin });
     check(sent.body.delivered !== true, 'partial delivery was reported as sent');
+    check(sent.body.partial === true, 'partial delivery was not marked partial');
+    check(!/nothing was sent/i.test(sent.body.error || ''), 'partial delivery claimed nothing was sent');
+    check(/do not send it again/i.test(sent.body.error || ''), 'partial delivery does not tell the visitor to stop');
+    check(partialHits.length === 1, 'partial delivery called the webhook more than once');
+    const stored = await readFile(join(dir, 'partial.jsonl'), 'utf8');
+    check(stored.includes('"webhook"') && !stored.includes('resend'), 'partial record did not keep only the accepted channel');
   } finally {
     await partial.close();
     await new Promise((resolve) => partialHook.close(resolve));
+  }
+
+  const resendBeforeEarlyFailure = resendHits.length;
+  const webhookFirst = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: `http://127.0.0.1:${webhookPort}/fail`,
+      RESEND_API_KEY: 're_test_key_redacted',
+      RESEND_API_URL: `http://127.0.0.1:${resend.address().port}`,
+      CONTACT_TO: DESTINATION,
+      CONTACT_FROM: FROM,
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    log,
+  });
+  try {
+    const failed = await api(webhookFirst.url, { method: 'POST', json: valid(), origin: webhookFirst.origin });
+    check(failed.body.delivered !== true && failed.body.partial !== true, 'a webhook failure before email was treated as delivered');
+    check(/nothing was sent/i.test(failed.body.error || ''), 'a webhook failure before email did not say nothing was sent');
+    check(resendHits.length === resendBeforeEarlyFailure, 'email ran after the webhook had already failed');
+  } finally {
+    await webhookFirst.close();
+  }
+
+  let overrideUsed = false;
+  const overridden = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: 'https://hooks.example/not-called',
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    fetchImpl: async () => {
+      overrideUsed = true;
+      return { ok: true };
+    },
+    log,
+  });
+  try {
+    const sent = await api(overridden.url, { method: 'POST', json: valid(), origin: overridden.origin });
+    check(overrideUsed && sent.body.delivered === true, 'startServer ignored the fetch override');
+  } finally {
+    await overridden.close();
+  }
+
+  const dev = spawn(process.execPath, ['server/dev.mjs'], {
+    cwd: new URL('..', import.meta.url).pathname,
+    env: {
+      ...process.env,
+      PORT: '0',
+      CONTACT_WEBHOOK_URL: '',
+      CONTACT_WEBHOOK_FORMAT: 'json',
+      RESEND_API_KEY: '',
+      CONTACT_TO: '',
+      CONTACT_FROM: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    const devPort = await new Promise((resolve, reject) => {
+      let buf = '';
+      const timer = setTimeout(() => reject(new Error('dev preview did not start')), 4000);
+      dev.stdout.on('data', (chunk) => {
+        buf += chunk;
+        const match = buf.match(/127\.0\.0\.1:(\d+)/);
+        if (match) {
+          clearTimeout(timer);
+          resolve(match[1]);
+        }
+      });
+      dev.on('exit', () => {
+        clearTimeout(timer);
+        reject(new Error('dev preview exited'));
+      });
+    });
+    const statusOf = (path) => new Promise((resolve, reject) => {
+      const req = httpRequest({ hostname: '127.0.0.1', port: devPort, path, method: 'GET' }, (res) => {
+        res.resume();
+        resolve({ status: res.statusCode, location: res.headers.location || '' });
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    const slashless = await statusOf('/waitlist');
+    check(slashless.status === 308 && slashless.location === '/waitlist/', 'slashless /waitlist did not redirect to the form');
+    const slashed = await statusOf('/waitlist/');
+    check(slashed.status === 200, 'slash /waitlist/ did not serve the form');
+    const bad = await statusOf('/%');
+    check(bad.status === 400, 'a bad percent-encoding crashed or was not rejected');
+  } finally {
+    dev.kill('SIGTERM');
   }
 
   console.log('contact test: valid submission delivered to a local webhook and a local email API; reply host=example.com; destination and webhook secret redacted');

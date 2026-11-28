@@ -72,7 +72,7 @@ function clean(value, max) {
   return value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max + 1);
 }
 
-function validate(input, config, now) {
+function validate(input, config) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { error: 'That request could not be read. Nothing was sent.' };
   }
@@ -92,9 +92,8 @@ function validate(input, config, now) {
   if (page && !PAGE.test(page)) return { error: 'That request could not be read. Nothing was sent.' };
 
   if (config.minFillMs > 0) {
-    const shownAt = Number(input.shownAt);
-    const elapsed = now - shownAt;
-    if (!Number.isFinite(shownAt) || elapsed < config.minFillMs || elapsed > 24 * 60 * 60 * 1000) {
+    const filledMs = Number(input.filledMs);
+    if (!Number.isFinite(filledMs) || filledMs < config.minFillMs || filledMs > 24 * 60 * 60 * 1000) {
       return { error: 'Please wait a moment and try again. Nothing was sent.' };
     }
   }
@@ -282,7 +281,7 @@ export function createHandler(config, deps = {}) {
       return;
     }
 
-    const result = validate(input, config, now());
+    const result = validate(input, config);
     if (result.honeypot) {
       send(res, 200, { ok: false, delivered: false });
       return;
@@ -303,14 +302,36 @@ export function createHandler(config, deps = {}) {
       channels: config.channels.slice(),
     };
 
+    const accepted = [];
     try {
-      if (config.channels.includes('webhook')) await deliverWebhook(config, entry, fetchImpl);
-      if (config.channels.includes('resend')) await deliverResend(config, entry, fetchImpl);
+      if (config.channels.includes('webhook')) {
+        await deliverWebhook(config, entry, fetchImpl);
+        accepted.push('webhook');
+      }
+      if (config.channels.includes('resend')) {
+        await deliverResend(config, entry, fetchImpl);
+        accepted.push('resend');
+      }
     } catch (error) {
       const channel = error.channel || 'delivery';
       const status = error.status ? ` status=${error.status}` : '';
-      log(`contact delivery failed channel=${channel}${status}`);
-      send(res, 502, { ok: false, delivered: false, error: 'We could not deliver that request. Nothing was sent.' });
+      log(`contact delivery failed channel=${channel}${status} accepted=${accepted.join('+') || 'none'}`);
+      if (accepted.length === 0) {
+        send(res, 502, { ok: false, delivered: false, error: 'We could not deliver that request. Nothing was sent.' });
+        return;
+      }
+      entry.channels = accepted.slice();
+      try {
+        await persist(config, entry);
+      } catch {
+        log(`contact ${entry.id} store=failed`);
+      }
+      send(res, 502, {
+        ok: false,
+        delivered: false,
+        partial: true,
+        error: 'We received your request, but one delivery step did not finish. Please do not send it again.',
+      });
       return;
     }
 
@@ -325,7 +346,7 @@ export function createHandler(config, deps = {}) {
 }
 
 export function startServer({ config = readConfig(), port = 0, host = '127.0.0.1', fetchImpl, log } = {}) {
-  const handler = createHandler(config, { fetchImpl, log });
+  const handler = createHandler(config, { fetch: fetchImpl, log });
   const server = createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) {

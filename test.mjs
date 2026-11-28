@@ -79,6 +79,10 @@ for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
 check(sitejs.includes('Contact is coming soon. Thanks for your interest!'), 'site.js is missing the coming-soon toast');
 check(sitejs.includes('/api/contact'), 'site.js does not call the contact endpoint');
 check(/delivered\s*===\s*true/.test(sitejs), 'site.js can show success without delivered === true');
+check(/partial\s*===\s*true/.test(sitejs), 'site.js ignores a partial delivery');
+check(sitejs.includes('filledMs'), 'site.js still measures fill time with the visitor clock');
+check(!/shownAt/.test(sitejs), 'site.js still sends a wall-clock timestamp');
+check(sitejs.includes('could not confirm whether that request was delivered'), 'site.js treats a lost response as proof that nothing was sent');
 check(sitejs.includes('Nothing was sent'), 'site.js is missing the honest failure message');
 check(/Request early access/.test(home), 'home is missing the early-access call to action');
 check(/href="\/contact\/"/.test(home), 'home early-access call to action does not open /contact/');
@@ -108,6 +112,7 @@ check(/Request early access/.test(readme), 'README does not describe the early-a
 check(compose.includes('contact.mjs') && compose.includes('CONTACT_WEBHOOK_URL') && compose.includes('CONTACT_TO'), 'compose does not run the contact endpoint with env-configured delivery');
 check(caddy.includes('/api'), 'Caddy does not route /api to the contact endpoint');
 check(deploySh.includes('contact.mjs'), 'deploy.sh does not upload the contact endpoint');
+check(/force-recreate/.test(deploySh) && /--no-deps contact/.test(deploySh), 'deploy.sh does not reload the contact process after updating contact.mjs');
 check(/CONTACT_WEBHOOK_URL/.test(envExample) && /CONTACT_TO/.test(envExample) && /RESEND_API_KEY/.test(envExample), '.env.example is missing delivery settings');
 check(dart.includes('contact-form'), 'Jaspr island can replace the static early-access form');
 check(read('.gitignore').includes('deploy/.env'), '.gitignore does not ignore the server env file');

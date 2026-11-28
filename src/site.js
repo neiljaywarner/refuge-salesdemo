@@ -58,8 +58,27 @@
     setStatus(/nothing was sent/i.test(text) ? text : text + ' Nothing was sent.', true);
   }
 
+  function finish(headingText, noteText) {
+    for (const input of form.querySelectorAll('input')) input.value = '';
+    form.hidden = true;
+    const done = document.createElement('div');
+    done.className = 'card form-card thanks';
+    done.setAttribute('role', 'status');
+    done.tabIndex = -1;
+    const heading = document.createElement('h2');
+    heading.textContent = headingText;
+    const note = document.createElement('p');
+    note.textContent = noteText;
+    done.appendChild(heading);
+    done.appendChild(note);
+    form.insertAdjacentElement('afterend', done);
+    done.focus();
+  }
+
+  let shownMark = 0;
+
   function revealForm() {
-    form.dataset.shownAt = String(Date.now());
+    shownMark = window.performance && typeof performance.now === 'function' ? performance.now() : 0;
     form.hidden = false;
     soon.hidden = true;
     const first = form.querySelector('input[name="name"]');
@@ -103,7 +122,7 @@
         email: fields.email,
         contact_hp: '',
         page: window.location.pathname,
-        shownAt: Number(form.dataset.shownAt || 0),
+        filledMs: shownMark ? Math.max(0, Math.round(performance.now() - shownMark)) : 0,
       }),
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
@@ -112,25 +131,16 @@
     }).then(function (result) {
       const delivered = result.body && result.body.delivered === true;
       if (result.res.ok && delivered) {
-        for (const input of form.querySelectorAll('input')) input.value = '';
-        form.hidden = true;
-        const done = document.createElement('div');
-        done.className = 'card form-card thanks';
-        done.setAttribute('role', 'status');
-        done.tabIndex = -1;
-        const heading = document.createElement('h2');
-        heading.textContent = 'Request received';
-        const note = document.createElement('p');
-        note.textContent = 'We have your early-access request and will reply to the email address you entered. Nothing was charged.';
-        done.appendChild(heading);
-        done.appendChild(note);
-        form.insertAdjacentElement('afterend', done);
-        done.focus();
+        finish('Request received', 'We have your early-access request and will reply to the email address you entered. Nothing was charged.');
+        return;
+      }
+      if (result.body && result.body.partial === true) {
+        finish('Please do not send this again', (result.body.error) || 'We received your request, but one delivery step did not finish.');
         return;
       }
       showFailure((result.body && result.body.error) || FAIL_MESSAGE);
     }).catch(function () {
-      showFailure('We could not reach the server.');
+      setStatus('We could not confirm whether that request was delivered. Please wait before trying again.', true);
     }).then(function () {
       if (button && !form.hidden) button.disabled = false;
     });
