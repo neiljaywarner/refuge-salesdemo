@@ -2,11 +2,11 @@
 
 Static marketing **demo** site for [Refuge](https://github.com/neiljaywarner/refuge-demo), served at <https://salesdemo.refugesite.com>.
 
-> **Demo, not live yet.** Products are *proposed*, pricing is *coming soon*, and the site is `noindex`. It contains no customers, testimonials, metrics, trackers, forms, or secrets.
+> **Demo, not live yet.** Products are *proposed*, the proposed price is **$49/mo** for ministries and communities (nothing is for sale yet; pricing may change), and the site is `noindex`. It contains no customers, testimonials, metrics, trackers, public email addresses, or secrets. Contact and the waitlist are coming soon.
 
 ## Pages
 
-`/` home, `/products/` plus `communities`, `video`, `courses`, `groups`, and `/pricing/`.
+`/` home, `/products/` plus `communities`, `video`, `courses`, `groups`, `/pricing/`, `/contact/`, `/waitlist/`, `/use-cases/`, `/compare/`, and `/roadmap/`.
 
 ## Build
 
@@ -28,12 +28,20 @@ This copies `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-s
 
 License: MIT.
 
-## Contact form (Jaspr)
+## Contact and waitlist
 
-`/contact/` embeds a small client-side [Jaspr](https://jaspr.site) island from [`contact/`](contact/). It has **no backend**: submitting only shows a "Thanks, coming soon" state; nothing is sent or stored. Rebuild the JS with:
+`/contact/` and `/waitlist/` show a **Coming soon** state. There is no public email address and no backend: the "Coming soon" buttons and former waitlist calls to action show a toast ("Contact is coming soon. Thanks for your interest!") and never imply that anything was sent. The toast lives in [`src/site.js`](src/site.js), which is included on every page.
+
+An optional [Jaspr](https://jaspr.site) island in [`contact/`](contact/) can render the same coming-soon card. Rebuild it with:
 
 ```bash
 cd contact && dart pub get && dart compile js -O2 -o ../src/contact.js lib/main.dart
 ```
 
-Pages added: `/use-cases/` (golf, running, churches/groups), `/compare/` (Circle, Discord, BAND, GroupMe, sourced from their public sites), `/roadmap/` (now/soon/planned).
+The live pages do not load that island; static HTML plus `site.js` is enough.
+
+## Tests
+
+```bash
+node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, and no public email
+```

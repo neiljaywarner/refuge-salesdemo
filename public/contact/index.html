@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact us (demo) | Refuge demo</title>
-<meta name="description" content="Demo contact form. Nothing is sent.">
+<title>Contact (coming soon) | Refuge demo</title>
+<meta name="description" content="Contact is coming soon. Nothing is sent, and no email address is listed.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,8 +19,12 @@
 </header>
 <main id="main">
 
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact us</p><h1>Tell us about your group.</h1><p class="lead">This is a demo form, so nothing is sent or saved. Refuge is not live yet.</p></div></section>
-<section class="wrap block"><div class="card form-card"><div id="contact-root"><p>The contact form needs JavaScript. This is a demo, so there is nothing to send yet; Refuge is coming soon.</p></div></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
+<section class="wrap block"><div class="card form-card coming-soon-card" id="contact-root">
+  <h2>Coming soon</h2>
+  <p>The waitlist and contact form are not open yet. When they are, this page will be the place to reach us.</p>
+  <a class="btn js-contact-soon" href="/waitlist/">Coming soon</a>
+</div></section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -28,6 +32,7 @@
     <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
   </div>
 </footer>
-<script defer src="/assets/contact.js"></script>
+<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script defer src="/assets/site.js"></script>
 </body>
 </html>
