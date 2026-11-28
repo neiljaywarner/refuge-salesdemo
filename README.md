@@ -27,3 +27,13 @@ Edit copy in `build.mjs` and styles in `src/style.css`, then rebuild.
 This copies `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-server container (`refuge-salesdemo`) on the shared `infra_web_net` network. The shared Caddy from `refuge-demo` terminates TLS and proxies to it with the block in [`deploy/shared-caddy-vhost.snippet`](deploy/shared-caddy-vhost.snippet).
 
 License: MIT.
+
+## Contact form (Jaspr)
+
+`/contact/` embeds a small client-side [Jaspr](https://jaspr.site) island from [`contact/`](contact/). It has **no backend**: submitting only shows a "Thanks, coming soon" state; nothing is sent or stored. Rebuild the JS with:
+
+```bash
+cd contact && dart pub get && dart compile js -O2 -o ../src/contact.js lib/main.dart
+```
+
+Pages added: `/use-cases/` (golf, running, churches/groups), `/compare/` (Circle, Discord, BAND, GroupMe, sourced from their public sites), `/roadmap/` (now/soon/planned).

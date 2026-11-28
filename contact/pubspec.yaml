@@ -1,0 +1,7 @@
+name: salesdemo_contact
+description: Client-side Jaspr island for the salesdemo contact form (no backend).
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  jaspr: ^0.23.0
