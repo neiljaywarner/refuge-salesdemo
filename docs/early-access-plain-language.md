@@ -28,11 +28,11 @@ Those two addresses are on the contact page, the waitlist page, and the footer o
 
 **If the form is on and the request arrives,** the page says the request was received, and that nothing was charged. It does not show your inbox address.
 
-**If the request does not arrive,** the page says nothing was sent. The visitor can try again.
+**If the form stops the request before sending,** the page says nothing was sent. The visitor can fix the problem and try again.
 
-**If the browser loses the connection,** the page says it could not confirm delivery. It does not pretend the request failed to leave their computer when we are not sure.
+**If the browser or the delivery service loses the connection,** the page says it could not confirm delivery. Check the inbox before asking the visitor to try again.
 
-**If one place received the request and another did not,** the page tells them not to send it again.
+**If two channels are configured and only one confirms receipt,** the page asks the visitor to avoid sending a duplicate.
 
 ## Where the request goes
 

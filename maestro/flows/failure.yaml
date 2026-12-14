@@ -12,7 +12,8 @@ tags:
     timeout: 15000
 - tapOn:
     id: "contact-submit"
-- assertVisible: "We could not deliver that request. Nothing was sent."
+- assertVisible: "We could not confirm whether that request was delivered. Please wait before trying again."
+- assertNotVisible: "Nothing was sent."
 - assertNotVisible: "Request received"
 - takeScreenshot:
     path: failure

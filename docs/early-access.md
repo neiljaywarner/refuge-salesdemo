@@ -91,9 +91,9 @@ GitHub Actions runs both `node test.mjs` and `bash maestro/run.sh` on pull reque
 | --- | --- |
 | Coming soon on the live site | `.env` has no webhook and no complete Resend trio, or the contact container is down. An existing `.env` keeps the form on until those values are removed and you deploy again. |
 | Form works locally and not on the server | Run deploy again so the contact container is recreated. A copied `contact.mjs` does not reload a process that is already running. |
-| Visitor says nothing was sent | The webhook or Resend returned an error before any channel accepted. Check `docker logs refuge-salesdemo-contact`. Logs name the channel and status, not the reply address or the webhook URL. |
+| Visitor says nothing was sent | Check the form fields or whether delivery is enabled. The request stopped before contacting a delivery channel. |
 | Visitor is told not to send again | One channel accepted and the other failed. Read the channel that succeeded. Do not expect a second webhook call for that attempt. |
-| Page says delivery could not be confirmed | The browser lost the response. The request may already have arrived. Check the inbox before asking them to retry. |
+| Page says delivery could not be confirmed | The browser or server may have missed the acknowledgement. Check the inbox before asking the visitor to retry. See `docker logs refuge-salesdemo-contact` for the channel and status. |
 
 ## Privacy
 

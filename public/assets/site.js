@@ -3,6 +3,7 @@
 (function () {
   const SOON_MESSAGE = 'Contact is coming soon. Thanks for your interest!';
   const FAIL_MESSAGE = 'Nothing was sent.';
+  const UNCONFIRMED_MESSAGE = 'We could not confirm whether that request was delivered. Please wait before trying again.';
   const toast = document.getElementById('site-toast');
   let timer = 0;
 
@@ -138,9 +139,9 @@
         finish('Please do not send this again', (result.body.error) || 'We received your request, but one delivery step did not finish.');
         return;
       }
-      showFailure((result.body && result.body.error) || FAIL_MESSAGE);
+      setStatus((result.body && result.body.error) || UNCONFIRMED_MESSAGE, true);
     }).catch(function () {
-      setStatus('We could not confirm whether that request was delivered. Please wait before trying again.', true);
+      setStatus(UNCONFIRMED_MESSAGE, true);
     }).then(function () {
       if (button && !form.hidden) button.disabled = false;
     });

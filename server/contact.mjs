@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const EMAIL = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const PAGE = /^\/[a-z0-9/_-]{0,80}$/i;
+const UNCONFIRMED_MESSAGE = 'We could not confirm whether that request was delivered. Please wait before trying again.';
 
 function emailAddress(value) {
   const match = String(value).match(/<([^>]+)>/);
@@ -317,7 +318,7 @@ export function createHandler(config, deps = {}) {
       const status = error.status ? ` status=${error.status}` : '';
       log(`contact delivery failed channel=${channel}${status} accepted=${accepted.join('+') || 'none'}`);
       if (accepted.length === 0) {
-        send(res, 502, { ok: false, delivered: false, error: 'We could not deliver that request. Nothing was sent.' });
+        send(res, 502, { ok: false, delivered: false, error: UNCONFIRMED_MESSAGE });
         return;
       }
       entry.channels = accepted.slice();
@@ -350,7 +351,7 @@ export function startServer({ config = readConfig(), port = 0, host = '127.0.0.1
   const server = createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) {
-        send(res, 500, { ok: false, delivered: false, error: 'Something went wrong. Nothing was sent.' });
+        send(res, 500, { ok: false, delivered: false, error: UNCONFIRMED_MESSAGE });
       }
     });
   });

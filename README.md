@@ -37,7 +37,7 @@ Two notes sit beside this section: [what visitors see and how to check requests]
 The page keeps two states:
 
 - **Coming soon** (the default). Shown when `/api/contact` is missing, errors, or returns `{ "enabled": false }`. The button only shows a toast: "Contact is coming soon. Thanks for your interest!" Nothing is stored or delivered.
-- **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page says the request was received only when the response is `{ "delivered": true }`. A response that establishes the request was not delivered says that nothing was sent. If the browser loses the connection, the page says delivery could not be confirmed. If one channel accepts the request and another fails, the page says the request was received and not to send it again.
+- **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page confirms receipt when the response is `{ "delivered": true }`. Validation and configuration errors before sending say that nothing was sent. If the browser or server cannot confirm delivery, the page asks the visitor to wait. If two channels are configured and only one confirms receipt, the page asks the visitor to avoid sending a duplicate.
 
 The pages list sales@refugesite.com and support@refugesite.com. Those are role addresses. The form's destination inbox stays in the server environment and is not written into the HTML, CSS, or client JavaScript. Resend is optional and is not configured.
 
