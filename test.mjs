@@ -133,7 +133,7 @@ check(/Powered by GIPHY/.test(home) && /still preview/i.test(home) && /animated 
 check(/BEMA/.test(useCases) && /Running clubs/i.test(useCases) && /rhythm/i.test(useCases), 'use-cases is missing BEMA/running rhythm coverage');
 check(/chip-soon/.test(useCases), 'use-cases is missing Soon badges (#7)');
 for (const upcoming of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
-  const re = new RegExp(`<li>[^<]*${upcoming}(?:(?!</li>)[\\s\\S])*chip-soon`, 'i');
+  const re = new RegExp(`<li>[^<]*${upcoming}(?:(?!</li>)[\\s\\S])*chip-soon[^>]*>[^<]*Soon`, 'i');
   check(re.test(useCases), `use-cases does not mark "${upcoming}" as Soon (#7)`);
 }
 
@@ -165,7 +165,7 @@ for (const file of publicFiles) {
   const text = read(file);
   check(!/\bbelong\b/i.test(text), `${file} exposes private/production community name "Belong"`);
   check(!/\bauxano\b/i.test(text), `${file} exposes private partner name "Auxano"`);
-  check(!/github\.com\/neiljaywarner\/refuge["'/]/i.test(text), `${file} links directly to the production repo`);
+  check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
   check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
   check(!/BEGIN [A-Z ]*PRIVATE KEY/.test(text), `${file} contains a private key`);
