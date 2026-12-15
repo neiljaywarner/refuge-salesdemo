@@ -87,6 +87,114 @@ const tiers = [
   { name: 'Organization', who: 'For several groups or custom needs.', items: ['Everything in Community', 'Courses module', 'Priority help getting set up'] },
 ];
 
+const statusBadge = {
+  live: '<span class="chip chip-live">In demo now</span>',
+  built: '<span class="chip chip-built">Working in core app</span>',
+  soon: '<span class="chip chip-soon">Soon</span>',
+};
+
+const rhythmCards = [
+  {
+    chrome: 'Study Group Home',
+    badgeClass: 'chip-soon',
+    badgeText: 'Prototype pattern',
+    kicker: 'This week for BEMA & Bible groups',
+    title: 'This Week: Episode 184',
+    summary: 'Open straight to this week\'s listening link, discussion questions, and Thursday call button before scrolling chat.',
+    rows: [
+      ['Study notes & reflection prompt', 'Pinned', 'open'],
+      ['Thursday 7:30 p.m. group call', '1-tap link', 'open'],
+      ['Member notes (separate from prompts)', 'Calm feed', ''],
+    ],
+    footer: 'Built in our study-group layout; coming to shared packs next.',
+  },
+  {
+    chrome: 'Running Club Schedule',
+    badgeClass: 'chip-live',
+    badgeText: 'Clickable demo',
+    kicker: 'This week at 6:00 a.m.',
+    title: 'Saturday Long Run',
+    summary: 'Runners see this week\'s distance and pick a pace group in one tap, instead of hunting through 80 text messages.',
+    rows: [
+      ['8:30 /mi steady group', '4 going', 'open'],
+      ['10:00 /mi conversational', '6 going', 'open'],
+      ['11:00+ /mi run-walk', 'Be first', 'open'],
+    ],
+    footer: 'Try the sample pace board at the Running club demo.',
+  },
+  {
+    chrome: 'Saturday Tee Sheet',
+    badgeClass: 'chip-live',
+    badgeText: 'Clickable demo',
+    kicker: 'This Saturday morning',
+    title: 'Four-Player Foursomes',
+    summary: 'Golf captains post open times with a strict four-player cap and clear Full labels, so nobody double-books.',
+    rows: [
+      ['7:30 a.m. Group A', '4 of 4', 'full'],
+      ['7:40 a.m. Group B', '3 of 4 open', 'open'],
+      ['7:50 a.m. Group C', '1 of 4 open', 'open'],
+    ],
+    footer: 'Try the sample tee sheet at the Golf club demo.',
+  },
+];
+
+const renderRhythmCard = (c) => `
+  <article class="rhythm-card">
+    <div class="rhythm-chrome"><span>${c.chrome}</span><span class="chip ${c.badgeClass}">${c.badgeText}</span></div>
+    <div class="rhythm-body">
+      <p class="rhythm-kicker">${c.kicker}</p>
+      <h3 class="rhythm-title">${c.title}</h3>
+      <p class="text-small muted">${c.summary}</p>
+      ${c.rows.map(([label, pill, tone]) => `<div class="rhythm-row"><span>${label}</span><span class="rhythm-pill ${tone}">${pill}</span></div>`).join('')}
+      <p class="muted mb-0">${c.footer}</p>
+    </div>
+  </article>`;
+
+const progressStages = [
+  {
+    cls: 'stage-done',
+    chip: 'chip-live',
+    label: 'Proven live',
+    title: 'Running weekly in our own home community',
+    text: 'The core community app runs every week for the faith-based community it was built with, including four calm reading palettes, gentle intent tags, care buttons, and spreadsheet import for past posts.',
+  },
+  {
+    cls: 'stage-code',
+    chip: 'chip-built',
+    label: 'Built & tested',
+    title: 'Core pieces verified in our open codebase',
+    text: 'Separate private database box per community (automatically verified in tests), per-group feature switches, shared club sign-ups, drag-and-drop course lessons in proof-of-concept, and calm GIPHY tools.',
+  },
+  {
+    cls: 'stage-next',
+    chip: 'chip-soon',
+    label: 'Finishing next',
+    title: 'Wiring live sync, video audio, and hosted demos',
+    text: 'Deploying refreshed club sign-up servers, finishing two-way audio polish on 10-person guest video rooms (no 40-minute limit), and wiring offline catch-up.',
+  },
+  {
+    cls: 'stage-plan',
+    chip: 'chip-planned',
+    label: 'Planned for pilots',
+    title: 'White-glove onboarding & billing',
+    text: 'Turning on early-access request delivery, self-serve billing, and 20-minute guided setups at a proposed ' + offer.priceLabel + ' per community. Nothing is for sale yet.',
+  },
+];
+
+const renderStageCard = (s) => `
+  <article class="card ${s.cls}">
+    <p><span class="chip ${s.chip}">${s.label}</span></p>
+    <h3>${s.title}</h3>
+    <p>${s.text}</p>
+  </article>`;
+
+const pilotSteps = [
+  { num: '1', title: 'Share your group\'s rhythm', text: 'Once early access opens, you tell us your group name, how often you gather, and what feels frustrating about your current chat app.' },
+  { num: '2', title: '20-minute friendly call', text: 'We walk through a live sample community configured with your kind of group so you can click around before committing to anything.' },
+  { num: '3', title: 'White-glove setup by us', text: 'We set up your community name, colors, starting spaces, optional past-post spreadsheet import, and this-week rhythm card so you do not wrestle with settings.' },
+  { num: '4', title: 'Calm trial with your leaders', text: 'Invite a handful of trusted leaders or volunteers first, test weekly calls and reflections together, and adjust anything before your wider group arrives.' },
+];
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 
@@ -130,29 +238,97 @@ ${script ? `<script defer src="${script}"></script>\n` : ''}<script defer src="/
 const proposed = offer.isProposed ? '<span class="chip">Proposed</span>' : '';
 
 const home = `
-<section class="hero"><div class="wrap">
-  <p class="eyebrow">A calm home for your community</p>
-  <h1>A members-only community platform for groups that care about their people, with video and courses on the roadmap.</h1>
-  <p class="lead">Refuge is a community and app platform for faith groups, small communities, and clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
-  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="https://demo.refugesite.com">See the live demo</a></p>
+<section class="hero"><div class="wrap hero-split">
+  <div>
+    <p class="eyebrow">A calm home for your community</p>
+    <h1>A quiet, members-only home built around your group's weekly rhythm.</h1>
+    <p class="lead">Refuge is a community and app platform in active development for faith groups, study circles, running clubs, and local clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
+    <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
+    <p class="hero-note"><strong>Honest status:</strong> Proposed ${esc(offer.priceLabel)} per community. Not open for sale yet. Zero paid customers or made-up metrics.</p>
+  </div>
+  <aside class="hero-card" aria-label="Example of a rhythm-first community home">
+    <div class="hero-card-head"><span class="hero-card-title">Calm Community Preview</span><span class="chip chip-built">Core app design</span></div>
+    <p class="rhythm-kicker">1. Weekly Rhythm Comes First</p>
+    <div class="rhythm-row"><span><strong>This Week:</strong> Group Study &amp; Call Link</span><span class="rhythm-pill open">1 tap</span></div>
+    <p class="rhythm-kicker mt-1">2. Personal Comfort Controls</p>
+    <div class="pill-row"><span class="tag-pill">Clean Slate</span><span class="tag-pill">Sage</span><span class="tag-pill">Monastic Dark</span><span class="tag-pill">High Contrast</span></div>
+    <p class="rhythm-kicker mt-1">3. Gentle Replies &amp; No Red Anxiety</p>
+    <p class="muted mb-0">Intent tags like Comfort Only or Prayer Request, zero autoplay ads, and your own private community box.</p>
+  </aside>
 </div></section>
 
-<section class="wrap block"><h2>Why Refuge</h2>
-<div class="grid3">
-  <article class="card"><h3>Members-only</h3><p>A private door for your people. Organizers decide who comes in.</p></article>
-  <article class="card"><h3>Calm technology</h3><p>Sensory-friendly themes, readable type, and no surprise pop-ups or auto-playing media.</p></article>
-  <article class="card"><h3>Yours to run</h3><p>Your name, your colors, and your members. Your community is kept separate from everyone else's, with no ads and no selling of your data.</p></article>
-</div></section>
+<section class="wrap block">
+  <h2>Rhythm first, not an endless chat scroll</h2>
+  <p class="lead dark">Chat feeds bury Tuesday's workout or this week's podcast notes. Refuge puts what your group is doing this week right at the top, tailored to your kind of community.</p>
+  <div class="grid3">
+    ${rhythmCards.map(renderRhythmCard).join('\n')}
+  </div>
+  <p class="cta-dark"><a class="btn" href="/use-cases/">See BEMA, running &amp; golf examples</a> <a class="btn ghost-dark" href="/pilot/">Read the pilot walkthrough</a></p>
+</section>
+
+<section class="wrap block">
+  <h2>Quality calm design, including family-safe GIPHY tools</h2>
+  <div class="grid2">
+    <article class="card">
+      <h3>Respectful visual comfort</h3>
+      <p>Built from the ground up with four calming reading looks, larger text comfort, zero red unread-count pressure, and no loud surprises.</p>
+      <ul>
+        <li><strong>Works from one link on any phone:</strong> Members save your community straight to their home screen without app-store passwords, and optional native phone apps add extra media perks.</li>
+        <li><strong>Calm GIPHY vs. standard chat tools:</strong> Circle already has a standard GIF button in its editor. Refuge's core community app goes further for sensitive groups: every GIF shows a calm still preview until you tap, enforces a strict <strong>PG family-safe</strong> ceiling, lets members turn their own words into <strong>animated text</strong>, and includes GIPHY Clips in the phone picker without autoplaying audio in the feed.</li>
+      </ul>
+      <p class="muted mb-0"><span class="chip chip-built">Working in our core app</span> Planned for the shared white-label platform.</p>
+    </article>
+    <article class="calm-gif-card">
+      <p class="rhythm-kicker">Interactive Preview (HTML/CSS Only)</p>
+      <h3>Calm tap-to-play GIPHY &amp; Animated Text</h3>
+      <p class="muted">GIFs and custom text stickers stay still in the reading feed so sensitive readers never get startled by flashing motion.</p>
+      <details class="calm-gif-demo">
+        <summary>Tap to preview animated text</summary>
+        <div class="gif-stage">
+          <span class="gif-phrase">Way to finish your first 5K!</span>
+          <p class="gif-meta">Playing gently after your tap. Zero surprise sound in the feed.</p>
+        </div>
+      </details>
+      <p class="gif-meta"><strong>PG family-safe ceiling enforced</strong> &middot; Custom phrases on web &amp; phone &middot; <strong>Powered by GIPHY</strong></p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2>How much is already accomplished (honest snapshot)</h2>
+  <p class="lead dark">We want organizers, partners, and investors to see both our real momentum and what is still under construction.</p>
+  <div class="grid4">
+    ${progressStages.map(renderStageCard).join('\n')}
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2>Built for the people who keep groups alive</h2>
+  <div class="grid3">
+    <article class="card card-warm">
+      <p><span class="chip chip-live">For Community Organizers</span></p>
+      <h3>Simple setup, zero tech headache</h3>
+      <p>20-minute friendly onboarding where we set up your colors, spaces, past-post spreadsheet import, and custom weekly rhythm card.</p>
+      <p><a href="/pilot/#how-pilots-work">See how a pilot works</a></p>
+    </article>
+    <article class="card">
+      <p><span class="chip chip-built">For Salespeople, Partners &amp; Helpers</span></p>
+      <h3>High-trust white-glove partnerships</h3>
+      <p>Clear positioning against Circle, Discord, BAND, and GroupMe, plus fast custom modules for ministries, coaching guilds, and clubs.</p>
+      <p><a href="/pilot/#partners">Partner &amp; helper guide</a></p>
+    </article>
+    <article class="card card-navy">
+      <p><span class="chip chip-planned">For Investors &amp; Early Backers</span></p>
+      <h3>Half the cost, low overhead, real proof</h3>
+      <p>Proposed ${esc(offer.priceLabel)} vs. $89 to $199/mo creator tools, backed by separate private databases and one shared web and mobile foundation.</p>
+      <p><a href="/pilot/#investors">Candid investor view</a></p>
+    </article>
+  </div>
+</section>
 
 <section class="wrap block"><h2>What is in the box ${proposed}</h2>
 <div class="grid2">
 ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/">${p.name}</a></h3><p>${p.tag}</p><p><a href="/products/${p.slug}/">Learn more</a></p></article>`).join('\n')}
-</div></section>
-
-<section class="wrap block"><h2>Explore</h2><div class="grid3">
-  <article class="card"><h3><a href="/use-cases/">Use cases</a></h3><p>Golf clubs, running clubs, and churches or groups, with two clickable club demos.</p></article>
-  <article class="card"><h3><a href="/compare/">Compare</a></h3><p>Refuge next to Circle, Discord, BAND, and GroupMe.</p></article>
-  <article class="card"><h3><a href="/roadmap/">Roadmap</a></h3><p>What is available now, soon, and planned.</p></article>
 </div></section>
 
 <section class="wrap block" id="coming-soon"><div class="soon">
@@ -186,48 +362,211 @@ const pricing = `
   <p class="price" aria-label="${escAttr(`Proposed price: ${offer.priceLabel}`)}">${esc(offer.priceLabel)}</p>
   <p class="note">${esc(offer.disclaimer)}</p>
 </div>
-<div class="grid3" style="margin-top:2rem">
+<div class="grid3 mt-2">
 ${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="muted">${t.who}</p><ul>${t.items.map((i) => `<li>${i}</li>`).join('')}</ul><p class="muted">${proposed} tier, contents may change.</p></article>`).join('\n')}
+</div>
+<div class="card card-warm mt-2">
+  <h2>White-glove onboarding &amp; agile custom group touches</h2>
+  <p>Busy leaders should not have to fight settings pages. When pilots open, we plan to offer optional hands-on setup (name, colors, spaces, past-post import, and custom weekly rhythm cards for clubs or study groups) without enterprise agency bills.</p>
+  <p class="mb-0"><a href="/pilot/">Read the 4-step pilot walkthrough &amp; partner guide</a></p>
 </div>
 <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p></section>`;
 
-
 const useCases = [
-  { id: 'golf', name: 'Golf clubs', demo: ['https://refuge-golfclub-demo.web.app', 'Try the golf tee-time sign-up demo', 'Sign up for a Saturday tee time, four players per group.'], lead: 'A members-only home for a club, a league, or a weekly foursome.',
-    items: ['Announcements space for the committee: course notes, league news, and reminders.', 'Events for tournaments, league nights, and social gatherings, so members know what is next.', 'Direct messages to line up a game, plus a feed for photos and congratulations.', 'Group video for a winter rules night or a committee meeting, and guest links for a prospective member to say hello.'] },
-  { id: 'running', name: 'Running clubs', demo: ['https://refuge-runclub-demo.web.app', 'Try the running club schedule demo', 'Pick a pace group for this week\'s runs and RSVP.'], lead: 'A friendly place for the group that meets at 6 a.m.',
-    items: ['Spaces by pace or distance (beginners, 5K, long run) so everyone finds their group.', 'Event posts for weekly runs, race days, and social meetups.', 'A feed for race photos and encouragement, without an ad-driven timeline.', 'Group video for virtual coaching or a post-race debrief, and guest links for visitors.'] },
-  { id: 'groups', name: 'Churches and groups', lead: 'The group Refuge was shaped by, and the one we know best.',
-    items: ['Welcome, announcements, and small-group spaces, with an organizer message leaders can update without code.', 'Calm, sensory-friendly themes and digest-style notifications, so the space stays gentle.', 'Group video for studies and gatherings, and a course module for teaching in sequence.', 'Feedback and one-tap voting so members help decide what comes next.'] },
+  {
+    id: 'study',
+    name: 'Weekly study & BEMA discussion groups',
+    lead: 'Built for groups gathered around a shared weekly teaching rhythm, podcast episode, or Scripture reading.',
+    items: [
+      ['Weekly study rhythm card pinning this week\'s episode, reading notes, and prompt right at the top', 'built'],
+      ['Spaces and a feed keeping weekly reflections separate from casual fellowship chat', 'live'],
+      ['Optional private reflections visible only between a learner and their group leader', 'soon'],
+      ['Courses module where non-technical leaders drop video lessons and discussion prompts in order', 'soon'],
+      ['Group video for weekly calls with guest links so visitors join by name with mic muted first', 'soon'],
+    ],
+  },
+  {
+    id: 'running',
+    name: 'Running clubs',
+    demo: ['https://refuge-runclub-demo.web.app', 'Try the running club schedule demo', 'Pick a pace group for this week\'s runs and RSVP (8:30 /mi, 10:00 /mi, or 11:00+ /mi).'],
+    lead: 'A friendly place for the group that meets at 6 a.m., organized by weekly rhythm and pace.',
+    items: [
+      ['Spaces by pace or distance (beginners, 5K, long run) and a feed for encouragement', 'live'],
+      ['Calm GIPHY celebrations with still previews, PG safety, and custom animated text ("Way to finish your 5K!")', 'built'],
+      ['Events for weekly runs, race mornings, and pace-group RSVPs', 'soon'],
+      ['Direct messages for carpools and run partners', 'soon'],
+      ['Group video for coaching Q&As and guest links for first-time runners', 'soon'],
+    ],
+  },
+  {
+    id: 'golf',
+    name: 'Golf clubs and leagues',
+    demo: ['https://refuge-golfclub-demo.web.app', 'Try the golf tee-time sign-up demo', 'Sign up for a Saturday tee time, four players per group.'],
+    lead: 'A members-only home for a club, a league, or a weekly foursome.',
+    items: [
+      ['Announcements space and a calm feed for course notes, league news, and photos', 'live'],
+      ['Events for tournaments, Saturday tee sheets, and league pairings', 'soon'],
+      ['Direct messages to line up a weekday nine', 'soon'],
+      ['Group video for rules nights and guest links for prospective members', 'soon'],
+    ],
+  },
+  {
+    id: 'groups',
+    name: 'Churches and small communities',
+    lead: 'Shaped alongside a real faith community that wanted calm connection all week long.',
+    items: [
+      ['Calm, sensory-friendly themes and spaces with an organizer welcome message', 'live'],
+      ['Gentle intent tags, care responses, and PG-safe calm GIPHY support', 'built'],
+      ['Direct messages, events, and digest notifications built to stay quiet', 'soon'],
+      ['Group video calls with guest links and Courses for sequential teaching', 'soon'],
+    ],
+  },
 ];
+
 const useCasesPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups that know each other by name.</h1><p class="lead">These are illustrations of how a community could use Refuge. They are not customer stories. We have no customers to quote yet.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a></p><p>Two small, clickable demos with made-up clubs and fake data.</p></div></section>
-${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Demo, fake data: nothing is saved or sent.</p>` : ''}</section>`).join('\n')}
-<section class="wrap block"><p class="note">Proposed scope. Features such as event posts and guest links come from what the Refuge project is building or exploring; see the <a href="/roadmap/">roadmap</a> for what is available now.</p>
+<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups shaped by a weekly rhythm.</h1><p class="lead">These are honest illustrations of how different groups can use Refuge. Each line shows what is in the live demo today, what works in our core codebase, and what is coming soon.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a> <a class="btn ghost" href="/pilot/">How white-glove setup works</a></p><p>Two clickable club demos using fictional clubs and sample data.</p></div></section>
+${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map(([text, st]) => `<li>${text} ${statusBadge[st]}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Demo, fake data: local preview until server deploy finishes.</p>` : ''}</section>`).join('\n')}
+<section class="wrap block"><p class="note">Proposed scope. Every badge above reflects what is live in the web demo today vs. built in our core app or coming soon; see the <a href="/roadmap/">roadmap</a> or <a href="/pilot/">pilot overview</a> for details.</p>
 <p class="cta-dark"><a class="btn" href="/contact/">Contact us</a></p></section>`;
 
-const refugeFocus = ['Members-only: a private door for one community, with organizers deciding who is in.', 'Privacy: each community is kept separate from every other one, and member data is never sold.', 'No ads: Refuge is not built around advertising.', 'Community and faith: shaped by a faith-based community, and friendly to clubs and small groups.', 'Video calls: group calls and guest links.', 'Courses: a course module for teaching in sequence (proposed).'];
+const refugeFocus = [
+  'Rhythm-first home: your group\'s weekly study, run schedule, or tee sheet sits front and center instead of getting buried in chat.',
+  'Calm, PG-safe GIPHY tools: while standard tools only drop looping GIFs, Refuge\'s core app keeps still previews calm until tapped, filters to PG, supports custom Animated Text phrases, and includes mobile GIPHY Clips with Powered by GIPHY attribution.',
+  'Members-only privacy: each community is kept in its own separate private data box, never mixed with other groups and never sold.',
+  'Proposed ' + offer.priceLabel + ' community pricing: roughly half the price of creator suites ($89 to $199/mo), built for churches, study groups, and clubs rather than ad funnels.',
+  'White-glove setup & agile custom modules: friendly 20-minute onboarding plus fast custom rhythm cards without enterprise prices.',
+];
 const rivals = [
-  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Refuge is aimed at members-only groups rather than paid creator businesses, keeps each community separate and private, and is built so you are never locked in. It is also not live yet.' },
-  { id: 'discord', name: 'Discord', src: 'https://discord.com/', says: ['Its home page describes group chat for playing games and hanging out with friends, or building a worldwide community.', 'It highlights voice, video, and text chat in customizable spaces.'], pick: 'Discord is where many people already are, and it is built for fast, casual chat and voice.', diff: 'Refuge is built for a single members-only community with a calmer, organizer-led feel, rather than a general chat network.' },
-  { id: 'band', name: 'BAND', src: 'https://www.band.us/about/intro', says: ['Its site describes an app for groups with posts, shared calendars, messages, files, polls, and sign-ups.', 'It says the service is free and supported by non-intrusive ads, and that it never sells your data.', 'It lists admin controls over who can post, comment, or chat.'], pick: 'BAND is a good fit for teams and clubs that need scheduling, RSVPs, and announcements today, at no cost.', diff: 'Refuge is not ad-supported by design, and adds group video and a course module on the roadmap. Refuge is not live yet, so BAND wins on availability.' },
-  { id: 'groupme', name: 'GroupMe', src: 'https://www.groupme.com/en-US/', says: ['Its site presents group chat, with use cases listed for campus, high school, non-profit, and friends.', 'The site footer shows it is a Microsoft product.'], pick: 'GroupMe is quick for informal group texting, such as a team, a class, or a friend group.', diff: 'Refuge is a fuller community space (feed, spaces, events, video) rather than a single group chat.' },
+  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, a standard GIF picker inside its text editor, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Circle starts around $89/mo and focuses on paid creator businesses. Circle includes a standard GIF search in its editor, whereas Refuge\'s core app adds calm still previews (no surprise flashing), an automatic PG rating ceiling, custom Animated Text phrases, and phone GIPHY Clips with Powered by GIPHY attribution. Refuge also puts your weekly rhythm first and offers white-glove custom group touches at a proposed ' + offer.priceLabel + '. Refuge is not live for purchase yet, so Circle wins today if you need an immediate live platform.' },
+  { id: 'discord', name: 'Discord', src: 'https://discord.com/', says: ['Its home page describes group chat for playing games and hanging out with friends, or building a worldwide community.', 'It highlights voice, video, and text chat in customizable spaces.'], pick: 'Discord is where many people already are, and it is built for fast, casual chat and voice.', diff: 'Refuge is built for a single members-only community with a calmer, rhythm-first layout for study groups and clubs, rather than a fast-moving chat network.' },
+  { id: 'band', name: 'BAND', src: 'https://www.band.us/about/intro', says: ['Its site describes an app for groups with posts, shared calendars, messages, files, polls, and sign-ups.', 'It says the service is free and supported by non-intrusive ads, and that it never sells your data.', 'It lists admin controls over who can post, comment, or chat.'], pick: 'BAND is a good fit for teams and clubs that need scheduling, RSVPs, and announcements today, at no cost.', diff: 'Refuge is not ad-supported by design, highlights weekly rhythm cards alongside calm reading themes, and adds group video calls and courses on the roadmap. Refuge is not live yet, so BAND wins on availability today.' },
+  { id: 'groupme', name: 'GroupMe', src: 'https://www.groupme.com/en-US/', says: ['Its site presents group chat, with use cases listed for campus, high school, non-profit, and friends.', 'The site footer shows it is a Microsoft product.'], pick: 'GroupMe is quick for informal group texting, such as a team, a class, or a friend group.', diff: 'Refuge keeps your weekly schedule, study notes, calm discussions, and upcoming group calls organized so important details never vanish in a long text thread.' },
 ];
 const comparePage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Comparisons</p><h1>How Refuge compares, fairly.</h1><p class="lead">Each tool below is good at something. Refuge is not live yet, so for many needs today the right answer is one of them.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Comparisons</p><h1>How Refuge compares, fairly.</h1><p class="lead">Each tool below is good at something. Refuge is not live for public sign-ups yet, so for many groups today the right choice is one of them.</p></div></section>
 <section class="wrap block"><h2>What Refuge focuses on</h2><div class="card"><ul>${refugeFocus.map((f) => `<li>${f}</li>`).join('')}</ul></div>
-<p class="note">Competitor details below come from each company's public website, read on Nov 28, 2026, and may have changed since. Check their sites for current information. We include no statistics or rankings.</p></section>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table"><table class="compare-table">
+  <thead><tr><th>What organizers care about</th><th>Typical chat &amp; creator tools</th><th>Refuge direction</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Weekly group rhythm</strong></td><td>Buried under chat messages or general activity feeds</td><td>Pinned this-week card at the top for studies, runs, and golf</td></tr>
+    <tr><td><strong>GIFs &amp; fun expression</strong></td><td>Circle offers standard editor GIFs; chat apps autoplay loops</td><td>Still previews until tapped, strict PG filter, custom animated text, phone Clips (Powered by GIPHY)</td></tr>
+    <tr><td><strong>Sensory &amp; notification calm</strong></td><td>Unread badges, noisy pings, bright feeds</td><td>Four soothing themes, zero red unread stress, gentle care tags</td></tr>
+    <tr><td><strong>Cost &amp; onboarding</strong></td><td>$89 to $199+/mo creator suites plus video bills, or ad-supported free chat</td><td>Proposed ${esc(offer.priceLabel)} per community with 20-minute white-glove setup</td></tr>
+  </tbody>
+</table></div>
+<p class="note">Competitor details below come from each company's public website, checked in November and December 2026, and may change. We include no invented statistics or rankings.</p></section>
 ${rivals.map((r) => `<section class="wrap block" id="${r.id}"><h2>Refuge vs ${r.name}</h2><div class="grid2"><article class="card"><h3>What ${r.name} says on its site</h3><ul>${r.says.map((x) => `<li>${x}</li>`).join('')}</ul><p class="muted">Source: <a href="${r.src}" rel="noopener">${r.src.replace('https://', '')}</a></p></article><article class="card"><h3>Where each fits</h3><p><strong>Choose ${r.name} if:</strong> ${r.pick}</p><p><strong>Where Refuge differs:</strong> ${r.diff}</p></article></div></section>`).join('\n')}`;
 
 const roadmap = {
-  Now: [...offer.roadmapNow, 'A live community demo you can open in your browser at demo.refugesite.com.', 'Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
+  Now: [...offer.roadmapNow, 'A live community demo you can open in your browser at demo.refugesite.com.', 'Core community app foundation already running every week for a real faith-based community with calm, sensory-friendly themes.', 'Small club demos: a running club schedule and a golf tee-time sheet.'],
   Soon: [...offer.roadmapSoon, 'Group video calls with guest links.', 'Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.'],
   Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Where things stand as of Nov 28, 2026. Plans can change.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 14, 2026. Plans may change.</p></div></section>
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
+<div class="card card-navy mt-2">
+  <h2>Already built behind the scenes (in open platform code)</h2>
+  <p>Even where public demos are still being connected, major engineering milestones are already built and verified by automated checks:</p>
+  <ul>
+    <li><strong>Separate private data boxes:</strong> Automated tests prove two demo communities cannot read each other's spaces or messages.</li>
+    <li><strong>Per-group switches:</strong> Organizers can turn rooms, messaging, video, or courses on or off per community.</li>
+    <li><strong>Shared club sign-up server:</strong> Real database-backed tee-time caps and running pace-group RSVPs are merged in code and awaiting final server refresh.</li>
+    <li><strong>One shared codebase:</strong> Web, iPhone, and Android share one calm design system, plus an offline weak-signal sync lab in progress.</li>
+  </ul>
+  <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
+</div>
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
+
+const pilotPage = `
+<section class="hero small"><div class="wrap">
+  <p class="eyebrow">Proposed pilots &amp; where we are going</p>
+  <h1>Plain answers for organizers, partners, and investors.</h1>
+  <p class="lead">${esc(offer.headline)} ${esc(offer.disclaimer)} Here is how pilots would work once open, what is already built, and where Refuge is headed.</p>
+  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#investors">Investor view</a></p>
+</div></section>
+
+<section class="wrap block" id="how-pilots-work">
+  <h2>How a proposed white-glove pilot works</h2>
+  <p class="lead dark">No long tech checklist. When pilots open, you bring your people and your weekly rhythm, and we do the setup work for you.</p>
+  <div class="step-grid">
+    ${pilotSteps.map((s) => `<article class="step-card"><span class="step-num">${s.num}</span><h3>${s.title}</h3><p class="mb-0">${s.text}</p></article>`).join('\n')}
+  </div>
+  <div class="grid2 mt-2">
+    <article class="card card-warm">
+      <h3>What you bring</h3>
+      <ul>
+        <li>Your community name, logo, and preferred colors</li>
+        <li>Your 3 to 6 starting spaces and group guidelines</li>
+        <li>Optional spreadsheet export of past introductions to preserve community memory</li>
+        <li>Your weekly rhythm (study episode link, run schedule, or Saturday tee sheet)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Agile custom possibilities</h3>
+      <p>Because Refuge is built from snap-together community modules, we can tailor a custom rhythm card or workflow quickly for early groups without heavy agency retainers.</p>
+      <ul>
+        <li>Weekly study companion cards with optional private reflections</li>
+        <li>Pace-group RSVPs or capped four-player sign-up sheets</li>
+        <li>Sequential video lessons with downloadable guides</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="wrap block" id="where-we-are-going">
+  <h2>Where we are going (December 14, 2026)</h2>
+  <p class="lead dark">Transparency matters more than hype. Refuge is not ready for self-serve sign-ups today. Here is what is already real vs. still ahead.</p>
+  <div class="grid4">
+    ${progressStages.map(renderStageCard).join('\n')}
+  </div>
+</section>
+
+<section class="wrap block" id="partners">
+  <h2>For salespeople, partners &amp; helpers</h2>
+  <div class="grid2">
+    <article class="card">
+      <h3>Who Refuge helps most</h3>
+      <p>Churches, weekly study circles, running and golf clubs, care groups, and neurodivergent communities who feel pushed out by ad-driven social feeds or priced out of $89 to $199/mo creator platforms.</p>
+      <ul>
+        <li><strong>What to demo today:</strong> Walk leaders through <a href="https://demo.refugesite.com">the live community demo</a> and the <a href="/use-cases/">running &amp; golf club demos</a>, while clearly noting which pieces are still sample data or coming soon.</li>
+        <li><strong>When to recommend another tool:</strong> If a group needs live payments, complex marketing automations, or 100% turnkey production today, recommend <a href="/compare/#circle">Circle</a> or <a href="/compare/#band">BAND</a> honestly.</li>
+      </ul>
+    </article>
+    <article class="card card-warm">
+      <h3>How partners &amp; helpers plug in</h3>
+      <p>Technology cannot replace trusted relationships with pastors, club captains, and community organizers. Partners can contribute in a non-technical lane:</p>
+      <ul>
+        <li>Introduce founding organizers who want a calmer weekly home</li>
+        <li>Help shape white-glove onboarding and turnkey starter study templates</li>
+        <li>Spot vertical rhythms where one custom card unlocks dozens of local chapters</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="wrap block" id="investors">
+  <h2>For investors &amp; early backers (candid view)</h2>
+  <div class="grid2">
+    <article class="card card-navy">
+      <h3>Honest stage &amp; unit economics thesis</h3>
+      <ul>
+        <li><strong>Current stage:</strong> Pre-revenue product build. Zero paying pilot customers yet; proposed ${esc(offer.priceLabel)} pricing is not final and nothing is for sale today.</li>
+        <li><strong>The gap in the market:</strong> Groups sit stuck between noisy free ad-supported chats and $1,000 to $2,400+/yr creator-funnel subscriptions plus separate video call bills.</li>
+        <li><strong>Lean hosting economics:</strong> Self-owned open database and web-first delivery avoid per-member subscription markups and 30% app-store fees on web sign-ups, keeping baseline cost per small community in single-digit dollars per month.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Why the technical risk is already falling</h3>
+      <ul>
+        <li><strong>Running in our own home community:</strong> Our core community platform runs weekly for the community it was built with. It has no outside paying customers yet.</li>
+        <li><strong>One shared foundation:</strong> Web, iPhone, and Android share the same codebase, so new rhythm modules ship across every group at once.</li>
+        <li><strong>Verified boundaries:</strong> Automated tests prove strict data separation per community, giving partners a clear path to white-label groups safely.</li>
+      </ul>
+    </article>
+  </div>
+  <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
+</section>`;
 
 const contactSoonBody = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
@@ -242,13 +581,14 @@ const waitlistPage = contactSoonBody;
 const notFound = `<section class="hero small"><div class="wrap"><h1>Page not found</h1><p class="lead"><a href="/">Back to the home page</a></p></div></section>`;
 
 const out = (path, html) => { mkdirSync(`public${path}`, { recursive: true }); writeFileSync(`public${path}index.html`, html); };
-out('/', page({ title: 'Refuge (demo): community, video, and courses', desc: 'Demo site for Refuge, a members-only community platform for faith groups, small communities, and clubs. Not live yet.', body: home, current: '/' }));
+out('/', page({ title: 'Refuge (demo): calm, rhythm-first home for your community', desc: 'Demo site for Refuge, a calm members-only community platform built around weekly rhythms for faith groups, study circles, and clubs. Not live yet.', body: home, current: '/' }));
 out('/products/', page({ title: 'Products (proposed) | Refuge demo', desc: 'Proposed Refuge products: Communities, Video, Courses, and Churches and Groups.', body: productsIndex, current: '/products/' }));
 for (const p of products) out(`/products/${p.slug}/`, page({ title: `${p.name} (proposed) | Refuge demo`, desc: p.lead, body: productPage(p), current: '/products/' }));
 out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: `${offer.headline} ${offer.disclaimer}`, body: pricing, current: '/pricing/' }));
-out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How golf clubs, running clubs, and churches or groups could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
+out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How weekly study groups, running clubs, golf clubs, and churches could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
+out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage }));
 out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
 out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));

@@ -1,4 +1,4 @@
-// Rebuilds public/ and checks the pricing, contact, and roadmap guarantees.
+// Rebuilds public/ and checks pricing, honesty, roadmap, and clarity guarantees.
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,9 +24,12 @@ const roadmap = read('public/roadmap/index.html');
 const contact = read('public/contact/index.html');
 const waitlist = read('public/waitlist/index.html');
 const home = read('public/index.html');
+const useCases = read('public/use-cases/index.html');
+const compare = read('public/compare/index.html');
 const sitejs = read('public/assets/site.js');
 const build = read('build.mjs');
-const htmlFiles = walk('public').filter((p) => p.endsWith('.html') || p.endsWith('.js') || p.endsWith('.css') || p.endsWith('.txt'));
+const publicFiles = walk('public').filter((p) => p.endsWith('.html') || p.endsWith('.js') || p.endsWith('.css') || p.endsWith('.txt'));
+const htmlOnlyFiles = walk('public').filter((p) => p.endsWith('.html'));
 
 check(offer.monthlyPriceUsd === 49 && offer.priceLabel === '$49/mo', 'proposed_offer.json price is not $49/mo');
 check(offer.isProposed === true, 'proposed_offer.json is not marked proposed');
@@ -121,13 +124,52 @@ for (const slug of ['communities', 'video', 'courses', 'groups']) {
   check(!/Join the waitlist/.test(product), `${slug} page still has a Join the waitlist CTA`);
 }
 
-for (const file of htmlFiles) {
+// New organizer, partner, and investor clarity checks (#17, #7, #14).
+check(/rhythm-card/.test(home), 'home is missing visual rhythm-first preview cards');
+check(/calm-gif-demo/.test(home), 'home is missing interactive calm GIPHY demo card');
+check(/href="\/pilot\/"/.test(home), 'home does not link to /pilot/');
+check(/Powered by GIPHY/.test(home) && /still preview/i.test(home) && /animated text/i.test(home) && /\bPG\b/.test(home), 'home is missing calm GIPHY details');
+
+check(/BEMA/.test(useCases) && /Running clubs/i.test(useCases) && /rhythm/i.test(useCases), 'use-cases is missing BEMA/running rhythm coverage');
+check(/chip-soon/.test(useCases), 'use-cases is missing Soon badges (#7)');
+for (const upcoming of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
+  const re = new RegExp(`<li>[^<]*${upcoming}(?:(?!</li>)[\\s\\S])*chip-soon[^>]*>[^<]*Soon`, 'i');
+  check(re.test(useCases), `use-cases does not mark "${upcoming}" as Soon (#7)`);
+}
+
+check(/Powered by GIPHY/.test(compare) && /animated text/i.test(compare) && /still preview/i.test(compare) && /\bPG\b/.test(compare), 'compare is missing calm GIPHY differentiators');
+check(/Circle[\s\S]{0,600}GIF/i.test(compare), 'compare should fairly note Circle editor GIF support');
+
+check(existsSync('public/pilot/index.html'), 'public/pilot/index.html was not built (#14)');
+if (existsSync('public/pilot/index.html')) {
+  const pilot = read('public/pilot/index.html');
+  check(/noindex/.test(pilot) && /Demo, not live yet/.test(pilot), 'pilot page lost noindex or demo banner');
+  check(pilot.includes(offer.priceLabel) && pilot.includes(offer.disclaimer), 'pilot page missing proposed offer copy');
+  check(pilot.includes(offer.pilotCtaLabel) && pilot.includes(toastAttr), 'pilot page missing coming-soon CTA/toast');
+  check(/20-minute/i.test(pilot) && /white-glove/i.test(pilot), 'pilot page missing 20-minute white-glove guide');
+  for (const id of ['how-pilots-work', 'where-we-are-going', 'partners', 'investors']) {
+    check(pilot.includes(`id="${id}"`), `pilot page missing #${id} section`);
+  }
+}
+
+const jargonRe = /\b(synergy|leverage|utilize|paradigm|flywheel|seamless|cutting-edge|game-changer|next-gen|revolutionary|directus|mux|getstream|supabase|appwrite|firestore|serverpod|powersync|postgres|postgresql|docker|caddy|forgejo|jwks|wasm|multi-tenant|saas)\b/i;
+
+for (const file of htmlOnlyFiles) {
   const text = read(file);
+  check(!/\sstyle="/i.test(text), `${file} contains an inline style attribute (violates style-src 'self')`);
+  const jargonMatch = text.match(jargonRe);
+  check(!jargonMatch, `${file} contains non-friendly jargon or buzzword: ${jargonMatch?.[0]}`);
+}
+
+for (const file of publicFiles) {
+  const text = read(file);
+  check(!/\bbelong\b/i.test(text), `${file} exposes private/production community name "Belong"`);
+  check(!/\bauxano\b/i.test(text), `${file} exposes private partner name "Auxano"`);
+  check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
   check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
   check(!/BEGIN [A-Z ]*PRIVATE KEY/.test(text), `${file} contains a private key`);
   check(!/\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]+)\b/.test(text), `${file} contains a secret-like token`);
-  // Ignore the $49/mo "per community" copy and GitHub issue URLs; flag obvious address-like emails.
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
   const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com'));
   check(publicEmails.length === 0, `${file} exposes a public email: ${publicEmails.join(', ')}`);
@@ -138,4 +180,4 @@ if (failures.length) {
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log('ok: pricing, roadmap, waitlist, toast, noindex, and no public email');
+console.log('ok: pricing, honesty, rhythm-first, calm GIPHY, pilot/investor clarity, zero partner leaks, zero buzzwords');
