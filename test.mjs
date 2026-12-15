@@ -148,9 +148,37 @@ if (existsSync('public/pilot/index.html')) {
   check(pilot.includes(offer.priceLabel) && pilot.includes(offer.disclaimer), 'pilot page missing proposed offer copy');
   check(pilot.includes(offer.pilotCtaLabel) && pilot.includes(toastAttr), 'pilot page missing coming-soon CTA/toast');
   check(/20-minute/i.test(pilot) && /white-glove/i.test(pilot), 'pilot page missing 20-minute white-glove guide');
-  for (const id of ['how-pilots-work', 'where-we-are-going', 'partners', 'investors', 'share']) {
+  for (const id of ['how-pilots-work', 'organizer-faq', 'where-we-are-going', 'partners', 'partner-chapters', 'demo-script', 'investors', 'investor-milestones', 'share']) {
     check(pilot.includes(`id="${id}"`), `pilot page missing #${id} section`);
   }
+  const faqMatch = pilot.match(/<section[^>]*id="organizer-faq"[\s\S]*?<\/section>/);
+  check(!!faqMatch, 'pilot page missing #organizer-faq section (#28)');
+  if (faqMatch) {
+    check((faqMatch[0].match(/class="faq-item"/g) || []).length >= 3, 'pilot #organizer-faq needs at least 3 .faq-item accordions (#28)');
+    check(/home screen/i.test(faqMatch[0]) && /app-store passwords/i.test(faqMatch[0]), 'pilot #organizer-faq missing home-screen no-password note (#28)');
+    check(/spreadsheet import/i.test(faqMatch[0]), 'pilot #organizer-faq missing spreadsheet import note (#28)');
+    for (const tool of ['Circle', 'Discord', 'GroupMe', 'BAND']) {
+      check(faqMatch[0].includes(tool), `pilot #organizer-faq missing migration guidance for ${tool} (#28)`);
+    }
+  }
+  const partnersMatch = pilot.match(/<section[^>]*id="partners"[\s\S]*?<\/section>/);
+  check(!!partnersMatch, 'pilot page missing #partners section');
+  if (partnersMatch) {
+    check((partnersMatch[0].match(/class="[^"]*\bchapter-card\b/g) || []).length >= 3, 'pilot #partner-chapters needs at least 3 sample chapter cards (#29)');
+    check(partnersMatch[0].includes('time-badge') && /demo\.refugesite\.com/.test(partnersMatch[0]) && /\/use-cases\//.test(partnersMatch[0]), 'pilot #demo-script missing timed live demo path (#30)');
+    for (const soonWord of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
+      check(partnersMatch[0].includes(soonWord), `pilot #demo-script missing explicit Soon guardrail for ${soonWord} (#30)`);
+    }
+    check(partnersMatch[0].includes(offer.priceLabel) && partnersMatch[0].includes('Circle') && partnersMatch[0].includes('BAND'), 'pilot #demo-script missing honest Circle/BAND objection note (#30)');
+  }
+  const investorsMatch = pilot.match(/<section[^>]*id="investors"[\s\S]*?<\/section>/);
+  check(!!investorsMatch, 'pilot page missing #investors section');
+  if (investorsMatch) {
+    check(/Pre-revenue/i.test(investorsMatch[0]) && /illustrative/i.test(investorsMatch[0]) && /zero paying customers/i.test(investorsMatch[0]), 'pilot #investor-milestones missing pre-revenue illustrative disclaimer (#31)');
+    check(/single-digit/i.test(investorsMatch[0]) && /30%/.test(investorsMatch[0]) && /vendor lock-in/i.test(investorsMatch[0]) && /open-source database/i.test(investorsMatch[0]), 'pilot #investor-milestones missing unit economics & zero lock-in thesis (#31)');
+    check(/Built in code/i.test(investorsMatch[0]) && /In progress/i.test(investorsMatch[0]) && /Pending owner deploy/i.test(investorsMatch[0]), 'pilot #investor-milestones missing honest 3-tier forecast separation (#31)');
+  }
+  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap), 'roadmap missing zero lock-in & honest forecast separation');
   check(/<a href="\/pilot\/" aria-current="page">Pilots<\/a>/.test(pilot), 'pilot page top nav does not mark Pilots as current (#22)');
   const shareMatch = pilot.match(/<section[^>]*id="share"[\s\S]*?<\/section>/);
   check(!!shareMatch, 'pilot page missing share section (#23)');
@@ -170,6 +198,9 @@ for (const themeClass of ['theme-clean-slate', 'theme-sage', 'theme-monastic-dar
   check(!!themeBlock && themeBlock[0].includes('--pg-bg:') && themeBlock[0].includes('--pg-ink:'), `style.css missing custom properties for .${themeClass} (#21)`);
 }
 check(styleCss.includes('@media print') && styleCss.includes('print-summary-only') && styleCss.includes('has-share-page') && styleCss.includes('html:not(.js) .js-print-summary'), 'style.css missing @media print / no-JS print fallback rules (#23)');
+for (const cls of ['.faq-item', '.chapter-card', '.time-badge', '.milestone-list']) {
+  check(styleCss.includes(cls), `style.css missing ${cls} styling (#28-#31)`);
+}
 
 check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
 for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {

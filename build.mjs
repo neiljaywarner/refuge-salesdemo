@@ -536,17 +536,88 @@ const roadmapPage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 14, 2026. Plans may change.</p></div></section>
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
 <div class="card card-navy mt-2">
-  <h2>Already built behind the scenes (in open platform code)</h2>
-  <p>Even where public demos are still being connected, major engineering milestones are already built and verified by automated checks:</p>
+  <h2>Already built behind the scenes vs. in progress (honest engineering snapshot)</h2>
+  <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
   <ul>
-    <li><strong>Separate private data boxes:</strong> Automated tests prove two demo communities cannot read each other's spaces or messages.</li>
-    <li><strong>Per-group switches:</strong> Organizers can turn rooms, messaging, video, or courses on or off per community.</li>
-    <li><strong>Shared club sign-up server:</strong> Real database-backed tee-time caps and running pace-group RSVPs are merged in code and awaiting final server refresh.</li>
-    <li><strong>One shared codebase:</strong> Web, iPhone, and Android share one calm design system, plus an offline weak-signal sync lab in progress.</li>
+    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, and per-group feature switches.</li>
+    <li><strong>In progress (pending verification):</strong> Automated two-device offline weak-signal catch-up tests, config-only multi-chapter starter packs (zero separate code branches), calm reading themes, and member profiles in the shared codebase.</li>
+    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout for the shared club sign-up sheets, phone emulator test videos, real screenshots (<a href="/pilot/#investor-milestones">details on Pilots</a>), and opening early white-glove onboarding.</li>
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
 </div>
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
+
+const organizerFaqs = [
+  {
+    q: 'Do my members have to download an app or remember app-store passwords?',
+    a: 'No. Every group works from one web link on any phone, so members can save your community straight to their phone home screen with zero app-store passwords or gatekeepers.',
+    open: true,
+  },
+  {
+    q: 'Can we keep our past introductions or weekly notes?',
+    a: 'Yes. During a proposed 20-minute white-glove setup, our optional spreadsheet import tool brings over past introductions, reading prompts, or key group notes so your community keeps its memory.',
+    open: false,
+  },
+  {
+    q: 'What does switching from Circle, Discord, GroupMe, or BAND look like?',
+    a: 'Instead of wrestling with settings pages, we set up your colors, 3 to 6 starting spaces, and your weekly rhythm card with you on a 20-minute call. If you rely on live paid subscriptions today, Circle remains a solid live option while Refuge is in development.',
+    open: false,
+  },
+  {
+    q: 'Can leaders stay in control of who joins and what gets emailed?',
+    a: 'Yes. Communities are invite-only and members-only, kept in separate private data boxes, with calm digest notifications instead of noisy pings.',
+    open: false,
+  },
+];
+
+const partnerChapters = [
+  {
+    tag: 'Sample study chapter',
+    title: 'Northside Study Circle',
+    detail: 'Weekly podcast & reading card pinned at top; private leader reflection option queued.',
+    isolation: 'Separate private data box #1',
+  },
+  {
+    tag: 'Sample running chapter',
+    title: 'Oak Park Running Chapter',
+    detail: 'Saturday 6:00 a.m. pace sign-ups + calm tap-to-play celebration notes.',
+    isolation: 'Separate private data box #2',
+  },
+  {
+    tag: 'Sample league chapter',
+    title: 'Westside Golf League',
+    detail: 'Capped four-player Saturday tee sheet with clear Full labels.',
+    isolation: 'Separate private data box #3',
+  },
+];
+
+const demoScriptSteps = [
+  { time: '0:00-0:45', label: 'Start on / (Home)', note: 'Let leaders click the 4 calm themes, try Comfort Only vs. Prayer Request, and scan the 60-second Before/After card.' },
+  { time: '0:45-1:30', label: 'Open demo.refugesite.com', note: 'Show real Spaces and a live calm Feed in the browser demo while noting it uses sample demo content.' },
+  { time: '1:30-2:15', label: 'Visit /use-cases/', note: 'Walk through the Running and Golf club examples and point clearly to every Soon badge.' },
+  { time: '2:15-3:00', label: 'Close on /pilot/#how-pilots-work', note: 'Explain the proposed 20-minute white-glove setup and confirm nothing is for sale or collecting emails yet.' },
+];
+
+const investorMilestones = [
+  {
+    cls: 'ms-code',
+    badge: 'chip-built',
+    label: 'Built in code & automated tests (not live production yet)',
+    text: 'Self-owned open-source database and offline sync foundation with zero third-party vendor lock-in, secure sign-in token exchange, atomic group writes that block cross-community leaks, and a shared web/iPhone/Android shell.',
+  },
+  {
+    cls: 'ms-wip',
+    badge: 'chip-soon',
+    label: 'In progress (pending verification)',
+    text: 'Automated two-device offline catch-up tests, config-only starter packs for new chapters (zero separate code copies), calm sensory themes, and member profile directory polish.',
+  },
+  {
+    cls: 'ms-gated',
+    badge: 'chip-planned',
+    label: 'Pending owner deploy & device QA',
+    text: 'Server rollout for hosted club sign-ups, phone emulator test recordings, real product screenshots on this site, and opening the first guided white-glove pilot groups.',
+  },
+];
 
 const pilotPage = `
 <section class="hero small"><div class="wrap">
@@ -584,6 +655,14 @@ const pilotPage = `
   </div>
 </section>
 
+<section class="wrap block" id="organizer-faq">
+  <h2>Organizer FAQ &amp; migration checklist</h2>
+  <p class="lead dark">Plain answers for pastors, study hosts, and club captains considering a calmer move from Circle, Discord, GroupMe, or BAND.</p>
+  <div class="faq-list">
+    ${organizerFaqs.map((f) => `<details class="faq-item"${f.open ? ' open' : ''}><summary>${f.q}</summary><p class="mb-0">${f.a}</p></details>`).join('\n')}
+  </div>
+</section>
+
 <section class="wrap block" id="where-we-are-going">
   <h2>Where we are going (December 14, 2026)</h2>
   <p class="lead dark">Transparency matters more than hype. Refuge is not ready for self-serve sign-ups today. Here is what is already real vs. still ahead.</p>
@@ -613,6 +692,32 @@ const pilotPage = `
       </ul>
     </article>
   </div>
+
+  <div class="card mt-2" id="partner-chapters">
+    <h3>Partner co-branding &amp; multi-chapter preview</h3>
+    <p>One shared starter template can give multiple local chapters their own colors and weekly rhythm card from simple configuration settings while keeping every chapter in its own separate private data box (fictional examples):</p>
+    <div class="chapter-grid">
+      ${partnerChapters.map((c) => `<article class="chapter-card"><span class="chip chip-built">${c.tag}</span><h4>${c.title}</h4><p class="text-small">${c.detail}</p><p class="muted mb-0"><strong>Isolation:</strong> ${c.isolation}</p></article>`).join('\n')}
+    </div>
+  </div>
+
+  <div class="grid2 mt-2" id="demo-script">
+    <article class="card">
+      <h3>3-minute live demo walkthrough</h3>
+      <p class="muted">Keep demos focused, calm, and honest with zero exaggerated claims:</p>
+      <ol class="script-list">
+        ${demoScriptSteps.map((s) => `<li><span class="time-badge">${s.time}</span><strong>${s.label}:</strong> ${s.note}</li>`).join('\n')}
+      </ol>
+    </article>
+    <article class="card card-warm">
+      <h3>Honest objection handling &amp; Soon guardrails</h3>
+      <ul>
+        <li><strong>Features still marked Soon:</strong> Always clearly tell leaders that <strong>Events</strong>, <strong>Direct messages</strong>, <strong>Group video</strong>, <strong>Guest links</strong>, and <strong>Courses</strong> are not open in the live demo yet.</li>
+        <li><strong>"Why ${esc(offer.priceLabel)}?":</strong> Explain it is a proposed flat monthly community price (${esc(offer.disclaimer)}) built to stay about half the cost of $89 to $199/mo creator tools.</li>
+        <li><strong>"We need live launch this week":</strong> Recommend <strong>Circle</strong> (paid creator features live now) or <strong>BAND</strong> (free group calendars today) transparently.</li>
+      </ul>
+    </article>
+  </div>
 </section>
 
 <section class="wrap block" id="investors">
@@ -623,7 +728,7 @@ const pilotPage = `
       <ul>
         <li><strong>Current stage:</strong> Pre-revenue product build. Zero paying pilot customers yet; proposed ${esc(offer.priceLabel)} pricing is not final and nothing is for sale today.</li>
         <li><strong>The gap in the market:</strong> Groups sit stuck between noisy free ad-supported chats and $1,000 to $2,400+/yr creator-funnel subscriptions plus separate video call bills.</li>
-        <li><strong>Lean hosting economics:</strong> Self-owned open database and web-first delivery avoid per-member subscription markups and 30% app-store fees on web sign-ups, keeping baseline cost per small community in single-digit dollars per month.</li>
+        <li><strong>Lean hosting economics:</strong> Self-owned open-source database and sync engine with zero third-party vendor lock-in, plus web-first delivery that avoids per-member markups and 30% app-store fees on web sign-ups, targeting single-digit-dollar/mo baseline hosting per small community.</li>
       </ul>
     </article>
     <article class="card">
@@ -635,6 +740,15 @@ const pilotPage = `
       </ul>
     </article>
   </div>
+
+  <div class="card mt-2" id="investor-milestones">
+    <h3>Pre-revenue milestone timeline &amp; illustrative economics</h3>
+    <p class="muted"><strong>Pre-revenue / illustrative targets only — zero paying customers yet.</strong> Proposed ${esc(offer.priceLabel)} (${esc(offer.disclaimer)}) vs. $89–$199/mo creator platforms and 30% app-store fees assumes web-first sign-ups and single-digit hosting cost on self-owned infrastructure with zero third-party vendor lock-in.</p>
+    <ul class="milestone-list">
+      ${investorMilestones.map((m) => `<li class="${m.cls}"><p><span class="chip ${m.badge}">${m.label}</span></p><p class="mb-0">${m.text}</p></li>`).join('\n')}
+    </ul>
+  </div>
+
   <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
 </section>
 
