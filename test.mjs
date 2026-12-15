@@ -133,7 +133,7 @@ check(/Powered by GIPHY/.test(home) && /still preview/i.test(home) && /animated 
 check(/BEMA/.test(useCases) && /Running clubs/i.test(useCases) && /rhythm/i.test(useCases), 'use-cases is missing BEMA/running rhythm coverage');
 check(/chip-soon/.test(useCases), 'use-cases is missing Soon badges (#7)');
 for (const upcoming of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
-  const re = new RegExp(`${upcoming}[\\s\\S]{0,220}chip-soon`, 'i');
+  const re = new RegExp(`<li>[^<]*${upcoming}(?:(?!</li>)[\\s\\S])*chip-soon`, 'i');
   check(re.test(useCases), `use-cases does not mark "${upcoming}" as Soon (#7)`);
 }
 
