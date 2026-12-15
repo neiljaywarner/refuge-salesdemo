@@ -155,8 +155,8 @@ const progressStages = [
     cls: 'stage-done',
     chip: 'chip-live',
     label: 'Proven live',
-    title: 'Running weekly for a real church community',
-    text: 'Replaced a $1,000+/yr Circle subscription at the end of October 2026 with four calm reading palettes, gentle intent tags, care buttons, and spreadsheet import for past posts.',
+    title: 'Running weekly in our own home community',
+    text: 'The core community app runs every week for the faith-based community it was built with, including four calm reading palettes, gentle intent tags, care buttons, and spreadsheet import for past posts.',
   },
   {
     cls: 'stage-code',
@@ -177,7 +177,7 @@ const progressStages = [
     chip: 'chip-planned',
     label: 'Planned for pilots',
     title: 'White-glove onboarding & billing',
-    text: 'Turning on early-access request delivery, self-serve billing, and 20-minute guided setups at a proposed $49/mo per community. Nothing is for sale yet.',
+    text: 'Turning on early-access request delivery, self-serve billing, and 20-minute guided setups at a proposed ' + offer.priceLabel + ' per community. Nothing is for sale yet.',
   },
 ];
 
@@ -433,11 +433,11 @@ const refugeFocus = [
   'Rhythm-first home: your group\'s weekly study, run schedule, or tee sheet sits front and center instead of getting buried in chat.',
   'Calm, PG-safe GIPHY tools: while standard tools only drop looping GIFs, Refuge\'s core app keeps still previews calm until tapped, filters to PG, supports custom Animated Text phrases, and includes mobile GIPHY Clips with Powered by GIPHY attribution.',
   'Members-only privacy: each community is kept in its own separate private data box, never mixed with other groups and never sold.',
-  'Proposed $49/mo community pricing: roughly half the price of creator suites ($89 to $199/mo), built for churches, study groups, and clubs rather than ad funnels.',
+  'Proposed ' + offer.priceLabel + ' community pricing: roughly half the price of creator suites ($89 to $199/mo), built for churches, study groups, and clubs rather than ad funnels.',
   'White-glove setup & agile custom modules: friendly 20-minute onboarding plus fast custom rhythm cards without enterprise prices.',
 ];
 const rivals = [
-  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, a standard GIF picker inside its text editor, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Circle starts around $89/mo and focuses on paid creator businesses. Circle includes a standard GIF search in its editor, whereas Refuge\'s core app adds calm still previews (no surprise flashing), an automatic PG rating ceiling, custom Animated Text phrases, and phone GIPHY Clips with Powered by GIPHY attribution. Refuge also puts your weekly rhythm first and offers white-glove custom group touches at a proposed $49/mo. Refuge is not live for purchase yet, so Circle wins today if you need an immediate live platform.' },
+  { id: 'circle', name: 'Circle', src: 'https://circle.so/pricing', says: ['Its pricing page lists plans starting at $89 per month on annual billing, with a free 14-day trial.', 'Plans list community, courses, live events, direct messaging, a standard GIF picker inside its text editor, and iOS, Android and desktop apps.', 'Custom branded mobile apps are listed on its Circle Plus plan, which has custom pricing.'], pick: 'Circle is a mature product aimed at creators and businesses running paid communities today. If you need payments, automation, and a hosted product now, it is a strong choice.', diff: 'Circle starts around $89/mo and focuses on paid creator businesses. Circle includes a standard GIF search in its editor, whereas Refuge\'s core app adds calm still previews (no surprise flashing), an automatic PG rating ceiling, custom Animated Text phrases, and phone GIPHY Clips with Powered by GIPHY attribution. Refuge also puts your weekly rhythm first and offers white-glove custom group touches at a proposed ' + offer.priceLabel + '. Refuge is not live for purchase yet, so Circle wins today if you need an immediate live platform.' },
   { id: 'discord', name: 'Discord', src: 'https://discord.com/', says: ['Its home page describes group chat for playing games and hanging out with friends, or building a worldwide community.', 'It highlights voice, video, and text chat in customizable spaces.'], pick: 'Discord is where many people already are, and it is built for fast, casual chat and voice.', diff: 'Refuge is built for a single members-only community with a calmer, rhythm-first layout for study groups and clubs, rather than a fast-moving chat network.' },
   { id: 'band', name: 'BAND', src: 'https://www.band.us/about/intro', says: ['Its site describes an app for groups with posts, shared calendars, messages, files, polls, and sign-ups.', 'It says the service is free and supported by non-intrusive ads, and that it never sells your data.', 'It lists admin controls over who can post, comment, or chat.'], pick: 'BAND is a good fit for teams and clubs that need scheduling, RSVPs, and announcements today, at no cost.', diff: 'Refuge is not ad-supported by design, highlights weekly rhythm cards alongside calm reading themes, and adds group video calls and courses on the roadmap. Refuge is not live yet, so BAND wins on availability today.' },
   { id: 'groupme', name: 'GroupMe', src: 'https://www.groupme.com/en-US/', says: ['Its site presents group chat, with use cases listed for campus, high school, non-profit, and friends.', 'The site footer shows it is a Microsoft product.'], pick: 'GroupMe is quick for informal group texting, such as a team, a class, or a friend group.', diff: 'Refuge keeps your weekly schedule, study notes, calm discussions, and upcoming group calls organized so important details never vanish in a long text thread.' },
@@ -445,7 +445,7 @@ const rivals = [
 const comparePage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Comparisons</p><h1>How Refuge compares, fairly.</h1><p class="lead">Each tool below is good at something. Refuge is not live for public sign-ups yet, so for many groups today the right choice is one of them.</p></div></section>
 <section class="wrap block"><h2>What Refuge focuses on</h2><div class="card"><ul>${refugeFocus.map((f) => `<li>${f}</li>`).join('')}</ul></div>
-<div class="table-wrap"><table class="compare-table">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table"><table class="compare-table">
   <thead><tr><th>What organizers care about</th><th>Typical chat &amp; creator tools</th><th>Refuge direction</th></tr></thead>
   <tbody>
     <tr><td><strong>Weekly group rhythm</strong></td><td>Buried under chat messages or general activity feeds</td><td>Pinned this-week card at the top for studies, runs, and golf</td></tr>
@@ -559,7 +559,7 @@ const pilotPage = `
     <article class="card">
       <h3>Why the technical risk is already falling</h3>
       <ul>
-        <li><strong>Proven with real users:</strong> Our core community platform already replaced a paid Circle community cleanly and runs weekly.</li>
+        <li><strong>Running in our own home community:</strong> Our core community platform runs weekly for the community it was built with. It has no outside paying customers yet.</li>
         <li><strong>One shared foundation:</strong> Web, iPhone, and Android share the same codebase, so new rhythm modules ship across every group at once.</li>
         <li><strong>Verified boundaries:</strong> Automated tests prove strict data separation per community, giving partners a clear path to white-label groups safely.</li>
       </ul>
