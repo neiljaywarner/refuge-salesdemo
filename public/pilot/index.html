@@ -15,7 +15,8 @@
 <div class="banner" role="status"><strong>Demo, not live yet.</strong> This is a demonstration site. Nothing here is for sale, and all products shown are proposed.</div>
 <header class="site-header">
   <a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f3a5f"/><path d="M16 6 6 14v12h7v-7h6v7h7V14z" fill="#f4c95d"/></svg><span>Refuge</span></a>
-  <nav aria-label="Main"><a href="/">Home</a><a href="/products/">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/pricing/">Pricing</a><a href="/contact/">Contact</a></nav>
+  <button class="nav-toggle js-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="/">Home</a><a href="/products/">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/pricing/">Pricing</a><a href="/pilot/" aria-current="page">Pilots</a><a href="/contact/">Contact</a></nav>
 </header>
 <main id="main">
 
@@ -23,7 +24,7 @@
   <p class="eyebrow">Proposed pilots &amp; where we are going</p>
   <h1>Plain answers for organizers, partners, and investors.</h1>
   <p class="lead">$49/mo (proposed) for a community or group. Nothing is for sale yet, and pricing may change. Here is how pilots would work once open, what is already built, and where Refuge is headed.</p>
-  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Start a pilot (Coming soon)</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#investors">Investor view</a></p>
+  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Start a pilot (Coming soon)</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#share">1-page summary</a> <a class="btn ghost" href="#investors">Investor view</a></p>
 </div></section>
 
 <section class="wrap block" id="how-pilots-work">
@@ -133,11 +134,42 @@
   </div>
   <p class="center"><a class="btn js-contact-soon" href="/waitlist/">Start a pilot (Coming soon)</a></p>
 </section>
+
+<section class="wrap block share-summary-section" id="share">
+  <h2>One-page summary to share with your team</h2>
+  <p class="lead dark">Print or save this overview for a pastor, co-leader, club captain, or partner.</p>
+  <article class="share-card">
+    <h3>Refuge: A calm, rhythm-first home for your community</h3>
+    <p class="share-meta"><strong>Demo, not live yet.</strong> Proposed $49/mo per community &middot; Nothing is for sale yet, and pricing may change. Zero paid customers or invented numbers.</p>
+    <div class="grid2">
+      <div>
+        <h4>What it does differently</h4>
+        <ul>
+          <li><strong>Weekly rhythm first:</strong> Puts this week's study link, run pace groups, or tee sheet at the top instead of burying it in chat.</li>
+          <li><strong>Sensory &amp; family calm:</strong> Four soothing themes (Clean Slate, Sage, Monastic Dark, High Contrast), gentle intent tags, and tap-to-play PG GIPHY tools.</li>
+          <li><strong>Private per community:</strong> Each group sits in its own separate data box, plus optional 20-minute white-glove setup once pilots open.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Honest status right now</h4>
+        <ul>
+          <li><strong>Try today:</strong> Spaces and feed in the browser demo (<code>demo.refugesite.com</code>) plus sample club schedules (<code>salesdemo.refugesite.com/use-cases/</code>).</li>
+          <li><strong>Coming soon:</strong> Direct messages, events, 10-person guest video calls, sequential courses, and offline weak-signal catch-up.</li>
+          <li><strong>Next step:</strong> Share this page with your leaders; open pilot requests will start on <code>salesdemo.refugesite.com/pilot/</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="btn ghost-dark js-print-summary">Print or save 1-page summary</button>
+      <span class="muted">Opens a clean single-page handout without site headers.</span>
+    </div>
+  </article>
+</section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
   </div>
 </footer>
 <div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-message="Contact is coming soon. Thanks for your interest!"></div>
