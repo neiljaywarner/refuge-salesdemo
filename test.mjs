@@ -157,17 +157,19 @@ if (existsSync('public/pilot/index.html')) {
   if (shareMatch) {
     check(shareMatch[0].includes('share-card'), 'pilot #share missing .share-card (#23)');
     check(shareMatch[0].includes('js-print-summary'), 'pilot #share missing .js-print-summary print button (#23)');
+    check(shareMatch[0].includes('no-js-print-hint') && pilot.includes('class="has-share-page"'), 'pilot #share missing no-JS print fallback (#32 review)');
     check(shareMatch[0].includes(offer.priceLabel) && shareMatch[0].includes(offer.disclaimer), 'pilot #share missing offer price/disclaimer (#23)');
   }
 }
 
 // #22 Mobile header + #21 Interactive palette/intent playground + #23 Before/After checks.
 check(styleCss.includes('.nav-toggle') && /@media \(max-width:760px\)/.test(styleCss), 'style.css missing mobile nav toggle rules (#22)');
+check(styleCss.includes('.palette-playground button:focus-visible{outline:3px solid var(--pg-ink)'), 'style.css missing theme-aware focus outline for playground buttons (#32 review)');
 for (const themeClass of ['theme-clean-slate', 'theme-sage', 'theme-monastic-dark', 'theme-high-contrast']) {
   const themeBlock = styleCss.match(new RegExp(`\\.${themeClass}\\{[^}]*\\}`));
   check(!!themeBlock && themeBlock[0].includes('--pg-bg:') && themeBlock[0].includes('--pg-ink:'), `style.css missing custom properties for .${themeClass} (#21)`);
 }
-check(styleCss.includes('@media print') && styleCss.includes('print-summary-only'), 'style.css missing @media print / print-summary-only rules (#23)');
+check(styleCss.includes('@media print') && styleCss.includes('print-summary-only') && styleCss.includes('has-share-page') && styleCss.includes('html:not(.js) .js-print-summary'), 'style.css missing @media print / no-JS print fallback rules (#23)');
 
 check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
 for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {

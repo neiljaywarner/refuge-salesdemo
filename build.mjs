@@ -231,7 +231,7 @@ const pilotSteps = [
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 
-function page({ path, title, desc, body, current, script }) {
+function page({ path, title, desc, body, current, script, bodyClass }) {
   const links = nav.map(([h, t]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html>
 <html lang="en">
@@ -245,7 +245,7 @@ function page({ path, title, desc, body, current, script }) {
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body${bodyClass ? ` class="${escAttr(bodyClass)}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="banner" role="status"><strong>Demo, not live yet.</strong> ${esc(site.banner.replace(/^Demo, not live yet\. /, ''))}</div>
 <header class="site-header">
@@ -664,7 +664,8 @@ const pilotPage = `
     </div>
     <div class="share-actions">
       <button type="button" class="btn ghost-dark js-print-summary">Print or save 1-page summary</button>
-      <span class="muted">Opens a clean single-page handout without site headers.</span>
+      <span class="muted no-js-print-hint">Use your browser's Print command to print or save this 1-page summary.</span>
+      <span class="muted js-print-hint">Opens a clean single-page handout without site headers.</span>
     </div>
   </article>
 </section>`;
@@ -689,7 +690,7 @@ out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: `${offer.
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How weekly study groups, running clubs, golf clubs, and churches could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage, current: '/pilot/' }));
+out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage, current: '/pilot/', bodyClass: 'has-share-page' }));
 out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
 out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
