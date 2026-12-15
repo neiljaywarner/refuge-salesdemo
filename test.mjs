@@ -27,6 +27,7 @@ const home = read('public/index.html');
 const useCases = read('public/use-cases/index.html');
 const compare = read('public/compare/index.html');
 const sitejs = read('public/assets/site.js');
+const styleCss = read('public/assets/style.css');
 const build = read('build.mjs');
 const publicFiles = walk('public').filter((p) => p.endsWith('.html') || p.endsWith('.js') || p.endsWith('.css') || p.endsWith('.txt'));
 const htmlOnlyFiles = walk('public').filter((p) => p.endsWith('.html'));
@@ -147,15 +148,60 @@ if (existsSync('public/pilot/index.html')) {
   check(pilot.includes(offer.priceLabel) && pilot.includes(offer.disclaimer), 'pilot page missing proposed offer copy');
   check(pilot.includes(offer.pilotCtaLabel) && pilot.includes(toastAttr), 'pilot page missing coming-soon CTA/toast');
   check(/20-minute/i.test(pilot) && /white-glove/i.test(pilot), 'pilot page missing 20-minute white-glove guide');
-  for (const id of ['how-pilots-work', 'where-we-are-going', 'partners', 'investors']) {
+  for (const id of ['how-pilots-work', 'where-we-are-going', 'partners', 'investors', 'share']) {
     check(pilot.includes(`id="${id}"`), `pilot page missing #${id} section`);
   }
+  check(/<a href="\/pilot\/" aria-current="page">Pilots<\/a>/.test(pilot), 'pilot page top nav does not mark Pilots as current (#22)');
+  const shareMatch = pilot.match(/<section[^>]*id="share"[\s\S]*?<\/section>/);
+  check(!!shareMatch, 'pilot page missing share section (#23)');
+  if (shareMatch) {
+    check(shareMatch[0].includes('share-card'), 'pilot #share missing .share-card (#23)');
+    check(shareMatch[0].includes('js-print-summary'), 'pilot #share missing .js-print-summary print button (#23)');
+    check(shareMatch[0].includes('no-js-print-hint') && pilot.includes('class="has-share-page"'), 'pilot #share missing no-JS print fallback (#32 review)');
+    check(shareMatch[0].includes(offer.priceLabel) && shareMatch[0].includes(offer.disclaimer), 'pilot #share missing offer price/disclaimer (#23)');
+  }
 }
+
+// #22 Mobile header + #21 Interactive palette/intent playground + #23 Before/After checks.
+check(styleCss.includes('.nav-toggle') && /@media \(max-width:760px\)/.test(styleCss), 'style.css missing mobile nav toggle rules (#22)');
+check(styleCss.includes('.palette-playground button:focus-visible{outline:3px solid var(--pg-ink)'), 'style.css missing theme-aware focus outline for playground buttons (#32 review)');
+for (const themeClass of ['theme-clean-slate', 'theme-sage', 'theme-monastic-dark', 'theme-high-contrast']) {
+  const themeBlock = styleCss.match(new RegExp(`\\.${themeClass}\\{[^}]*\\}`));
+  check(!!themeBlock && themeBlock[0].includes('--pg-bg:') && themeBlock[0].includes('--pg-ink:'), `style.css missing custom properties for .${themeClass} (#21)`);
+}
+check(styleCss.includes('@media print') && styleCss.includes('print-summary-only') && styleCss.includes('has-share-page') && styleCss.includes('html:not(.js) .js-print-summary'), 'style.css missing @media print / no-JS print fallback rules (#23)');
+
+check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
+for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {
+  check(sitejs.includes(hook), `site.js missing handler for ${hook}`);
+}
+
+check(/js-palette-playground[\s\S]*theme-clean-slate|theme-clean-slate[\s\S]*js-palette-playground/.test(home), 'home missing .js-palette-playground with default theme-clean-slate (#21)');
+for (const [slug, label, pressed] of [
+  ['clean-slate', 'Clean Slate', 'true'],
+  ['sage', 'Sage', 'false'],
+  ['monastic-dark', 'Monastic Dark', 'false'],
+  ['high-contrast', 'High Contrast', 'false'],
+]) {
+  const re = new RegExp(`data-theme="${slug}"[^>]*aria-pressed="${pressed}"[^>]*>${label}<\\/button>|aria-pressed="${pressed}"[^>]*data-theme="${slug}"[^>]*>${label}<\\/button>`);
+  check(re.test(home), `home missing palette button "${label}" (${slug}, aria-pressed="${pressed}") (#21)`);
+}
+check(/data-intent="comfort"[^>]*aria-pressed="true"[^>]*>Comfort Only<\/button>/.test(home), 'home missing Comfort Only intent button (#21)');
+check(/data-intent="prayer"[^>]*aria-pressed="false"[^>]*>Prayer Request<\/button>/.test(home), 'home missing Prayer Request intent button (#21)');
+check(/data-intent-panel="comfort"(?![^>]*\bhidden\b)/.test(home), 'home comfort intent panel should be visible by default (#21)');
+check(/data-intent-panel="prayer"[^>]*\bhidden\b/.test(home), 'home prayer intent panel should be hidden by default (#21)');
+check(/js-care-btn/.test(home) && /aria-live="polite"[^>]*class="[^"]*js-playground-status|class="[^"]*js-playground-status[^"]*"[^>]*aria-live="polite"/.test(home), 'home missing care button or aria-live playground status (#21)');
+
+check(home.includes('id="before-after"'), 'home missing #before-after story section (#23)');
+check(/ba-before/.test(home) && /ba-after/.test(home), 'home #before-after missing .ba-before / .ba-after cards (#23)');
+check(/illustrative example/i.test(home) && home.includes('href="/pilot/#share"'), 'home #before-after missing illustrative honesty note or /pilot/#share link (#23)');
 
 const jargonRe = /\b(synergy|leverage|utilize|paradigm|flywheel|seamless|cutting-edge|game-changer|next-gen|revolutionary|directus|mux|getstream|supabase|appwrite|firestore|serverpod|powersync|postgres|postgresql|docker|caddy|forgejo|jwks|wasm|multi-tenant|saas)\b/i;
 
 for (const file of htmlOnlyFiles) {
   const text = read(file);
+  check(/<nav id="site-nav"[\s\S]*?<a href="\/pilot\/"[^>]*>Pilots<\/a>[\s\S]*?<\/nav>/.test(text), `${file} top nav missing Pilots (/pilot/) link (#22)`);
+  check(/<button[^>]*class="[^"]*\bjs-nav-toggle\b[^"]*"[^>]*aria-expanded="false"[^>]*aria-controls="site-nav"|<button[^>]*aria-controls="site-nav"[^>]*aria-expanded="false"[^>]*class="[^"]*\bjs-nav-toggle\b/.test(text), `${file} missing accessible .js-nav-toggle button (#22)`);
   check(!/\sstyle="/i.test(text), `${file} contains an inline style attribute (violates style-src 'self')`);
   const jargonMatch = text.match(jargonRe);
   check(!jargonMatch, `${file} contains non-friendly jargon or buzzword: ${jargonMatch?.[0]}`);

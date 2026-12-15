@@ -30,7 +30,40 @@ const nav = [
   ['/compare/', 'Compare'],
   ['/roadmap/', 'Roadmap'],
   ['/pricing/', 'Pricing'],
+  ['/pilot/', 'Pilots'],
   ['/contact/', 'Contact'],
+];
+
+const palettes = [
+  { slug: 'clean-slate', label: 'Clean Slate', active: true },
+  { slug: 'sage', label: 'Sage', active: false },
+  { slug: 'monastic-dark', label: 'Monastic Dark', active: false },
+  { slug: 'high-contrast', label: 'High Contrast', active: false },
+];
+
+const intentSamples = [
+  {
+    intent: 'comfort',
+    label: 'Comfort Only',
+    active: true,
+    heading: 'Quiet check-in: Rough week at home',
+    note: 'Author chose Comfort Only, so replies stay gentle with zero unsolicited advice.',
+    idleLabel: 'Send quiet care',
+    sentLabel: 'Quiet care sent',
+    idleStatus: 'Care reaction cleared.',
+    sentStatus: 'Quiet care sent gently with zero noisy alerts.',
+  },
+  {
+    intent: 'prayer',
+    label: 'Prayer Request',
+    active: false,
+    heading: 'Prayer note: Surgery on Thursday morning',
+    note: 'Members can tap once to pray quietly without flooding the group chat.',
+    idleLabel: 'I am praying',
+    sentLabel: 'Praying noted',
+    idleStatus: 'Prayer count cleared.',
+    sentStatus: 'Praying noted quietly for the organizer.',
+  },
 ];
 
 const products = [
@@ -198,7 +231,7 @@ const pilotSteps = [
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 
-function page({ path, title, desc, body, current, script }) {
+function page({ path, title, desc, body, current, script, bodyClass }) {
   const links = nav.map(([h, t]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html>
 <html lang="en">
@@ -212,12 +245,13 @@ function page({ path, title, desc, body, current, script }) {
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body${bodyClass ? ` class="${escAttr(bodyClass)}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="banner" role="status"><strong>Demo, not live yet.</strong> ${esc(site.banner.replace(/^Demo, not live yet\. /, ''))}</div>
 <header class="site-header">
   <a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f3a5f"/><path d="M16 6 6 14v12h7v-7h6v7h7V14z" fill="#f4c95d"/></svg><span>Refuge</span></a>
-  <nav aria-label="Main">${links}</nav>
+  <button class="nav-toggle js-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main">${links}</nav>
 </header>
 <main id="main">
 ${body}
@@ -225,7 +259,7 @@ ${body}
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
   </div>
 </footer>
 <div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-message="${escAttr(offer.comingSoonSnackbar)}"></div>
@@ -246,16 +280,52 @@ const home = `
     <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
     <p class="hero-note"><strong>Honest status:</strong> Proposed ${esc(offer.priceLabel)} per community. Not open for sale yet. Zero paid customers or made-up metrics.</p>
   </div>
-  <aside class="hero-card" aria-label="Example of a rhythm-first community home">
-    <div class="hero-card-head"><span class="hero-card-title">Calm Community Preview</span><span class="chip chip-built">Core app design</span></div>
+  <aside class="hero-card palette-playground js-palette-playground theme-clean-slate" aria-label="Interactive calm community preview">
+    <div class="hero-card-head"><span class="hero-card-title">Calm Community Preview</span><span class="chip chip-built">Try it live</span></div>
     <p class="rhythm-kicker">1. Weekly Rhythm Comes First</p>
     <div class="rhythm-row"><span><strong>This Week:</strong> Group Study &amp; Call Link</span><span class="rhythm-pill open">1 tap</span></div>
-    <p class="rhythm-kicker mt-1">2. Personal Comfort Controls</p>
-    <div class="pill-row"><span class="tag-pill">Clean Slate</span><span class="tag-pill">Sage</span><span class="tag-pill">Monastic Dark</span><span class="tag-pill">High Contrast</span></div>
-    <p class="rhythm-kicker mt-1">3. Gentle Replies &amp; No Red Anxiety</p>
-    <p class="muted mb-0">Intent tags like Comfort Only or Prayer Request, zero autoplay ads, and your own private community box.</p>
+    <p class="rhythm-kicker mt-1">2. Choose a Calm Reading Theme</p>
+    <div class="palette-controls" role="group" aria-label="Choose a calm reading theme">
+      ${palettes.map((p) => `<button type="button" class="palette-btn js-theme-btn" data-theme="${p.slug}" aria-pressed="${p.active}">${p.label}</button>`).join('')}
+    </div>
+    <p class="rhythm-kicker mt-1">3. Try a Gentle Intent Tag</p>
+    <div class="palette-controls" role="group" aria-label="Choose a gentle intent tag">
+      ${intentSamples.map((s) => `<button type="button" class="intent-btn js-intent-btn" data-intent="${s.intent}" aria-pressed="${s.active}">${s.label}</button>`).join('')}
+    </div>
+    ${intentSamples.map((s) => `<div class="intent-panel js-intent-panel" data-intent-panel="${s.intent}"${s.active ? '' : ' hidden'}>
+      <p class="intent-panel-title">${s.heading}</p>
+      <p class="intent-panel-note">${s.note}</p>
+      <button type="button" class="care-btn js-care-btn" aria-pressed="false" data-label-idle="${s.idleLabel}" data-label-sent="${s.sentLabel}" data-status-idle="${s.idleStatus}" data-status-sent="${s.sentStatus}">${s.idleLabel}</button>
+    </div>`).join('\n')}
+    <p class="playground-status js-playground-status" role="status" aria-live="polite">Tap any theme or intent tag to feel the calm layout.</p>
   </aside>
 </div></section>
+
+<section class="wrap block" id="before-after">
+  <h2>See the difference in 60 seconds</h2>
+  <p class="lead dark">An illustrative example comparing a typical Friday-night group text with one calm Refuge Rhythm Card.</p>
+  <div class="grid2">
+    <article class="ba-card ba-before">
+      <div class="ba-head"><strong>Before: Typical Group Text</strong><span class="chip chip-before">80+ buried texts</span></div>
+      <div class="ba-thread">
+        <div class="ba-bubble"><span class="ba-meta">Alex &middot; 8:14 p.m.</span>"Wait, are we meeting at 6:00 or 6:30 tomorrow?"</div>
+        <div class="ba-bubble"><span class="ba-meta">Jordan &middot; 8:42 p.m.</span>"Still east parking lot? Sorry if you already answered this!"</div>
+        <div class="ba-bubble"><span class="ba-meta">Taylor &middot; 9:18 p.m.</span>"Who is running the 10-minute pace group?"</div>
+        <div class="ba-bubble"><span class="ba-meta">Sam &middot; 9:55 p.m.</span>"Scroll up about 40 messages, I posted the route map earlier."</div>
+      </div>
+      <p class="muted mb-0">Important weekly details vanish under side chatter, leaving newcomers hesitant to ask again.</p>
+    </article>
+    <article class="ba-card ba-after">
+      <div class="ba-head"><strong>After: 1 Calm Refuge Rhythm Card</strong><span class="chip chip-live">Pinned at top</span></div>
+      <p class="rhythm-kicker">Saturday 6:00 a.m. &middot; Oak Park Trailhead</p>
+      <div class="rhythm-row"><span>8:30 /mi steady group</span><span class="rhythm-pill open">4 going</span></div>
+      <div class="rhythm-row"><span>10:00 /mi conversational</span><span class="rhythm-pill open">6 going</span></div>
+      <div class="rhythm-row"><span>11:00+ /mi run-walk</span><span class="rhythm-pill open">Join in 1 tap</span></div>
+      <p class="muted mb-0">Members see time, place, and pace in five seconds, while calm conversation stays tidy below.</p>
+    </article>
+  </div>
+  <p class="cta-dark"><a class="btn ghost-dark" href="/pilot/#share">Open the print-friendly 1-page summary</a></p>
+</section>
 
 <section class="wrap block">
   <h2>Rhythm first, not an endless chat scroll</h2>
@@ -483,7 +553,7 @@ const pilotPage = `
   <p class="eyebrow">Proposed pilots &amp; where we are going</p>
   <h1>Plain answers for organizers, partners, and investors.</h1>
   <p class="lead">${esc(offer.headline)} ${esc(offer.disclaimer)} Here is how pilots would work once open, what is already built, and where Refuge is headed.</p>
-  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#investors">Investor view</a></p>
+  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#share">1-page summary</a> <a class="btn ghost" href="#investors">Investor view</a></p>
 </div></section>
 
 <section class="wrap block" id="how-pilots-work">
@@ -566,6 +636,38 @@ const pilotPage = `
     </article>
   </div>
   <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
+</section>
+
+<section class="wrap block share-summary-section" id="share">
+  <h2>One-page summary to share with your team</h2>
+  <p class="lead dark">Print or save this overview for a pastor, co-leader, club captain, or partner.</p>
+  <article class="share-card">
+    <h3>Refuge: A calm, rhythm-first home for your community</h3>
+    <p class="share-meta"><strong>Demo, not live yet.</strong> Proposed ${esc(offer.priceLabel)} per community &middot; ${esc(offer.disclaimer)} Zero paid customers or invented numbers.</p>
+    <div class="grid2">
+      <div>
+        <h4>What it does differently</h4>
+        <ul>
+          <li><strong>Weekly rhythm first:</strong> Puts this week's study link, run pace groups, or tee sheet at the top instead of burying it in chat.</li>
+          <li><strong>Sensory &amp; family calm:</strong> Four soothing themes (Clean Slate, Sage, Monastic Dark, High Contrast), gentle intent tags, and tap-to-play PG GIPHY tools.</li>
+          <li><strong>Private per community:</strong> Each group sits in its own separate data box, plus optional 20-minute white-glove setup once pilots open.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Honest status right now</h4>
+        <ul>
+          <li><strong>Try today:</strong> Spaces and feed in the browser demo (<code>demo.refugesite.com</code>) plus sample club schedules (<code>salesdemo.refugesite.com/use-cases/</code>).</li>
+          <li><strong>Coming soon:</strong> Direct messages, events, 10-person guest video calls, sequential courses, and offline weak-signal catch-up.</li>
+          <li><strong>Next step:</strong> Share this page with your leaders; open pilot requests will start on <code>salesdemo.refugesite.com/pilot/</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="btn ghost-dark js-print-summary">Print or save 1-page summary</button>
+      <span class="muted no-js-print-hint">Use your browser's Print command to print or save this 1-page summary.</span>
+      <span class="muted js-print-hint">Opens a clean single-page handout without site headers.</span>
+    </div>
+  </article>
 </section>`;
 
 const contactSoonBody = `
@@ -588,7 +690,7 @@ out('/pricing/', page({ title: 'Proposed pricing | Refuge demo', desc: `${offer.
 out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'How weekly study groups, running clubs, golf clubs, and churches could use Refuge. Proposed, not live yet.', body: useCasesPage, current: '/use-cases/' }));
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
-out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage }));
+out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage, current: '/pilot/', bodyClass: 'has-share-page' }));
 out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
 out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
