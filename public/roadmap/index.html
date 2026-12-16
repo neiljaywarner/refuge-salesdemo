@@ -23,13 +23,12 @@
 <section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 14, 2026. Plans may change.</p></div></section>
 <section class="wrap block"><div class="grid3"><article class="card col-now"><h2>Now</h2><ul><li>Spaces</li><li>Feed</li><li>A live community demo you can open in your browser at demo.refugesite.com.</li><li>Core community app foundation already running every week for a real faith-based community with calm, sensory-friendly themes.</li><li>Small club demos: a running club schedule and a golf tee-time sheet.</li></ul></article><article class="card col-soon"><h2>Soon</h2><ul><li>Direct messages</li><li>Events</li><li>Group video calls with guest links.</li><li>Automatic nightly backups, tested so they can actually be restored.</li><li>Sample members and conversations in the demo, so it feels lived in.</li><li>Safe video-call links for visitors trying the demo.</li><li>Guided tours and a leader view in the demo.</li><li>Better phone layouts and accessibility.</li></ul></article><article class="card col-planned"><h2>Planned</h2><ul><li>Courses for teaching in sequence, usable by any community.</li><li>Use the app even with a weak or no signal, and catch up when you reconnect.</li><li>Your own colors, logo, and name for each community.</li><li>Pricing and pilot groups, once the product is ready. Nothing is for sale today.</li></ul></article></div>
 <div class="card card-navy mt-2">
-  <h2>Already built behind the scenes (in open platform code)</h2>
-  <p>Even where public demos are still being connected, major engineering milestones are already built and verified by automated checks:</p>
+  <h2>Already built behind the scenes vs. in progress (honest engineering snapshot)</h2>
+  <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
   <ul>
-    <li><strong>Separate private data boxes:</strong> Automated tests prove two demo communities cannot read each other's spaces or messages.</li>
-    <li><strong>Per-group switches:</strong> Organizers can turn rooms, messaging, video, or courses on or off per community.</li>
-    <li><strong>Shared club sign-up server:</strong> Real database-backed tee-time caps and running pace-group RSVPs are merged in code and awaiting final server refresh.</li>
-    <li><strong>One shared codebase:</strong> Web, iPhone, and Android share one calm design system, plus an offline weak-signal sync lab in progress.</li>
+    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, and per-group feature switches.</li>
+    <li><strong>In progress (pending verification):</strong> Automated two-device offline weak-signal catch-up tests, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, and member profile directory polish.</li>
+    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout for the shared club sign-up sheets, phone emulator test videos, real screenshots (<a href="/pilot/#investor-milestones">details on Pilots</a>), and opening early white-glove onboarding.</li>
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
 </div>
