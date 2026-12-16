@@ -2,11 +2,11 @@
 
 Static marketing **demo** site for [Refuge](https://github.com/neiljaywarner/refuge-demo), served at <https://salesdemo.refugesite.com>.
 
-> **Demo, not live yet.** Products are *proposed*. The proposed price is **$49/mo (proposed) for a community or group.** Nothing is for sale yet, and pricing may change. The site is `noindex`. It contains no customers, testimonials, metrics, trackers, public email addresses, or secrets. Contact and the waitlist are coming soon.
+> **Demo, not live yet.** Products are *proposed*. The proposed price is **$49/mo (proposed) for a community or group.** Nothing is for sale yet, and pricing may change. The site is `noindex`. It contains no customers, testimonials, metrics, trackers, public email addresses, or secrets, and accepts no backend form submissions. Contact and the waitlist are coming soon.
 
 ## Pages
 
-`/` home, `/products/` plus `communities`, `video`, `courses`, `groups`, `/pricing/`, `/contact/`, `/waitlist/`, `/use-cases/`, `/compare/`, and `/roadmap/`.
+`/` home (interactive theme & intent playground, before/after comparison, live demo screenshots), `/products/` plus `communities`, `video`, `courses`, `groups`, `/use-cases/` (study groups, running clubs, golf clubs, churches with live demo screenshots), `/compare/`, `/roadmap/`, `/pricing/`, `/pilot/` (white-glove walkthrough, organizer FAQ, partner co-branding, 3-minute demo script, investor milestones, 1-page printable summary), `/contact/`, and `/waitlist/`.
 
 ## Build
 
@@ -28,6 +28,10 @@ The price label, headline, disclaimer, Coming soon and pilot button text, snackb
 
 This copies `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-server container (`refuge-salesdemo`) on the shared `infra_web_net` network. The shared Caddy from `refuge-demo` terminates TLS and proxies to it with the block in [`deploy/shared-caddy-vhost.snippet`](deploy/shared-caddy-vhost.snippet).
 
+## Optional Firebase Hosting Deploy
+
+[`firebase.json`](firebase.json) mirrors the security and `noindex, nofollow` headers from [`deploy/Caddyfile`](deploy/Caddyfile) for `public/` so `refugesitesalesinfo.web.app` can deploy via `firebase deploy --only hosting` if needed.
+
 License: MIT.
 
 ## Contact and waitlist
@@ -42,8 +46,13 @@ cd contact && dart pub get && dart compile js -O2 -o ../src/contact.js lib/main.
 
 The live pages do not load that island; static HTML plus `site.js` is enough.
 
+## CI & CodeRabbit
+
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `node test.mjs` and `git diff --exit-code public/` on every pull request and push to `main`.
+- [`.coderabbit.yaml`](.coderabbit.yaml) excludes generated `public/**` and compiled `src/contact.js` from diff noise while enforcing plain language, strict CSP (`style-src 'self'`), `noindex`, and zero leaks.
+
 ## Tests
 
 ```bash
-node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, and no public email
+node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, screenshots, and no public email
 ```
