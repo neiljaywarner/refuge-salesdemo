@@ -196,14 +196,14 @@ const progressStages = [
     chip: 'chip-built',
     label: 'Built & tested',
     title: 'Core pieces verified in our open codebase',
-    text: 'Separate private database box per community (automatically verified in tests), per-group feature switches, shared club sign-ups, drag-and-drop course lessons in proof-of-concept, and calm GIPHY tools.',
+    text: 'Separate private database box per community (with automated two-client sync & isolation tests), pre-launch server templates & operator runbook, per-group feature switches, shared club sign-ups, and calm GIPHY tools.',
   },
   {
     cls: 'stage-next',
     chip: 'chip-soon',
     label: 'Finishing next',
-    title: 'Wiring live sync, video audio, and hosted demos',
-    text: 'Deploying refreshed club sign-up servers, finishing two-way audio polish on 10-person guest video rooms (no 40-minute limit), and wiring offline catch-up.',
+    title: 'Connecting offline catch-up in the app & video audio',
+    text: 'Finishing real offline catch-up sync in the shared client app, polishing two-way audio on 10-person guest video rooms (no 40-minute limit), and preparing pre-launch server rollout.',
   },
   {
     cls: 'stage-plan',
@@ -213,6 +213,52 @@ const progressStages = [
     text: 'Turning on early-access request delivery, self-serve billing, and 20-minute guided setups at a proposed ' + offer.priceLabel + ' per community. Nothing is for sale yet.',
   },
 ];
+
+const liveProofDemos = [
+  {
+    id: 'community',
+    title: 'Refuge Community Demo (Northstar Maker Collective)',
+    href: 'https://demo.refugesite.com',
+    cta: 'Open live community demo',
+    img: '/assets/demo-community.svg',
+    height: 673,
+    alt: 'Live screenshot of the Refuge community demo for fictional Northstar Maker Collective showing a calm welcome banner, post composer, member strip, direct message box, and Home, Feed, and Profile tabs',
+    caption: 'Live browser demo using fictional members and sample notes.',
+  },
+  {
+    id: 'runclub',
+    title: 'Running Club Schedule (Lakeside Run Club)',
+    href: 'https://refuge-runclub-demo.web.app',
+    cta: 'Open running club demo',
+    img: '/assets/demo-runclub.svg',
+    height: 500,
+    alt: 'Live screenshot of the Lakeside Run Club demo showing the Live shared with everyone badge and weekly Tuesday and Thursday pace groups with one-tap I am in buttons',
+    caption: 'Live shared pace board using made-up guest names; resets nightly.',
+  },
+  {
+    id: 'golfclub',
+    title: 'Golf League Tee Sheet (Cedar Hollow Golf Club)',
+    href: 'https://refuge-golfclub-demo.web.app',
+    cta: 'Open golf club demo',
+    img: '/assets/demo-golfclub.svg',
+    height: 673,
+    alt: 'Live screenshot of the Cedar Hollow Golf Club demo showing the Live shared with everyone badge and Saturday morning four-player tee-time rows with Sign up buttons',
+    caption: 'Live shared four-player tee sheet using made-up guest names; resets nightly.',
+  },
+];
+
+const liveProofById = Object.fromEntries(liveProofDemos.map((d) => [d.id, d]));
+
+const renderLiveProofCard = (d, extraClass = '') => `
+  <figure class="card proof-card${extraClass ? ` ${extraClass}` : ''}">
+    <a class="proof-frame" href="${d.href}"><img class="proof-img" src="${d.img}" alt="${escAttr(d.alt)}" width="800" height="${d.height}" loading="lazy"></a>
+    <figcaption class="proof-body">
+      <p class="mb-0"><span class="chip chip-live">Live demo &middot; fictional data</span></p>
+      <h3>${d.title}</h3>
+      <p class="proof-cap">${d.caption}</p>
+      <p class="mb-0"><a href="${d.href}">${d.cta}</a></p>
+    </figcaption>
+  </figure>`;
 
 const renderStageCard = (s) => `
   <article class="card ${s.cls}">
@@ -325,6 +371,14 @@ const home = `
     </article>
   </div>
   <p class="cta-dark"><a class="btn ghost-dark" href="/pilot/#share">Open the print-friendly 1-page summary</a></p>
+</section>
+
+<section class="wrap block" id="live-proof">
+  <h2>See the live demos right now</h2>
+  <p class="lead dark">Real screenshots captured from our working demo URLs. Every demo uses fictional clubs, made-up guest names, and sample data.</p>
+  <div class="proof-grid">
+    ${liveProofDemos.map((d) => renderLiveProofCard(d)).join('\n')}
+  </div>
 </section>
 
 <section class="wrap block">
@@ -458,6 +512,7 @@ const useCases = [
   {
     id: 'running',
     name: 'Running clubs',
+    proofId: 'runclub',
     demo: ['https://refuge-runclub-demo.web.app', 'Try the running club schedule demo', 'Pick a pace group for this week\'s runs and RSVP (8:30 /mi, 10:00 /mi, or 11:00+ /mi).'],
     lead: 'A friendly place for the group that meets at 6 a.m., organized by weekly rhythm and pace.',
     items: [
@@ -471,6 +526,7 @@ const useCases = [
   {
     id: 'golf',
     name: 'Golf clubs and leagues',
+    proofId: 'golfclub',
     demo: ['https://refuge-golfclub-demo.web.app', 'Try the golf tee-time sign-up demo', 'Sign up for a Saturday tee time, four players per group.'],
     lead: 'A members-only home for a club, a league, or a weekly foursome.',
     items: [
@@ -483,6 +539,8 @@ const useCases = [
   {
     id: 'groups',
     name: 'Churches and small communities',
+    proofId: 'community',
+    demo: ['https://demo.refugesite.com', 'Open the live community demo', 'Explore a sample member feed and spaces for fictional Northstar Maker Collective.'],
     lead: 'Shaped alongside a real faith community that wanted calm connection all week long.',
     items: [
       ['Calm, sensory-friendly themes and spaces with an organizer welcome message', 'live'],
@@ -494,8 +552,8 @@ const useCases = [
 ];
 
 const useCasesPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups shaped by a weekly rhythm.</h1><p class="lead">These are honest illustrations of how different groups can use Refuge. Each line shows what is in the live demo today, what works in our core codebase, and what is coming soon.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a> <a class="btn ghost" href="/pilot/">How white-glove setup works</a></p><p>Two clickable club demos using fictional clubs and sample data.</p></div></section>
-${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map(([text, st]) => `<li>${text} ${statusBadge[st]}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Demo, fake data: local preview until server deploy finishes.</p>` : ''}</section>`).join('\n')}
+<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups shaped by a weekly rhythm.</h1><p class="lead">These are honest illustrations of how different groups can use Refuge. Each line shows what is in the live demo today, what works in our core codebase, and what is coming soon.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a> <a class="btn ghost" href="https://demo.refugesite.com">Community demo</a> <a class="btn ghost" href="/pilot/">How white-glove setup works</a></p><p>Three clickable browser demos using fictional clubs, made-up guest names, and sample data.</p></div></section>
+${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map(([text, st]) => `<li>${text} ${statusBadge[st]}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Live shared demo with made-up guest names; resets nightly.</p>` : ''}${u.proofId ? renderLiveProofCard(liveProofById[u.proofId], 'proof-card-inline') : ''}</section>`).join('\n')}
 <section class="wrap block"><p class="note">Proposed scope. Every badge above reflects what is live in the web demo today vs. built in our core app or coming soon; see the <a href="/roadmap/">roadmap</a> or <a href="/pilot/">pilot overview</a> for details.</p>
 <p class="cta-dark"><a class="btn" href="/contact/">Contact us</a></p></section>`;
 
@@ -533,15 +591,15 @@ const roadmap = {
   Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 14, 2026. Plans may change.</p></div></section>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 15, 2026. Plans may change.</p></div></section>
 <section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
 <div class="card card-navy mt-2">
   <h2>Already built behind the scenes vs. in progress (honest engineering snapshot)</h2>
   <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
   <ul>
-    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, and per-group feature switches.</li>
-    <li><strong>In progress (pending verification):</strong> Automated two-device offline weak-signal catch-up tests, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, and member profile directory polish.</li>
-    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout for the shared club sign-up sheets, phone emulator test videos, real screenshots (<a href="/pilot/#investor-milestones">details on Pilots</a>), and opening early white-glove onboarding.</li>
+    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, automated two-client sync and data-isolation verification tests, pre-launch server deployment templates with an operator runbook, and per-group feature switches.</li>
+    <li><strong>In progress (pending verification):</strong> Real offline client app sync wiring in active review, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, member profile directory, and feed authoring polish.</li>
+    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout of the pre-launch sync server stack, phone emulator test recordings, and opening early white-glove onboarding &amp; early-access intake (<a href="/pilot/#investor-milestones">details on Pilots</a>).</li>
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
 </div>
@@ -592,9 +650,9 @@ const partnerChapters = [
 ];
 
 const demoScriptSteps = [
-  { time: '0:00-0:45', label: 'Start on / (Home)', note: 'Let leaders click the 4 calm themes, try Comfort Only vs. Prayer Request, scan the 60-second Before/After and rhythm-first cards, and tap the interactive calm GIPHY preview.' },
+  { time: '0:00-0:45', label: 'Start on / (Home)', note: 'Let leaders click the 4 calm themes, try Comfort Only vs. Prayer Request, scan the 60-second Before/After, live screenshots, and rhythm-first cards, and tap the interactive calm GIPHY preview.' },
   { time: '0:45-1:30', label: 'Open demo.refugesite.com', note: 'Show real Spaces and a live calm Feed in the browser demo while noting it uses sample demo content.' },
-  { time: '1:30-2:15', label: 'Visit /use-cases/', note: 'Walk through the Running and Golf club examples and point clearly to every Soon badge.' },
+  { time: '1:30-2:15', label: 'Visit /use-cases/', note: 'Walk through the live Running and Golf club demos (plus screenshots) and point clearly to every Soon badge.' },
   { time: '2:15-3:00', label: 'Close on /pilot/#how-pilots-work', note: 'Explain the proposed 20-minute white-glove setup and confirm nothing is for sale or collecting emails yet.' },
 ];
 
@@ -603,37 +661,37 @@ const investorMilestones = [
     cls: 'ms-code',
     badge: 'chip-built',
     label: 'Built in code & automated tests (not live production yet)',
-    text: 'Self-owned open-source database and offline sync foundation with zero third-party vendor lock-in, secure sign-in token exchange, atomic group writes that block cross-community leaks, and a shared web/iPhone/Android shell.',
+    text: 'Self-owned open-source database and offline sync foundation with zero third-party vendor lock-in, secure sign-in token exchange, atomic group writes that block cross-community leaks, automated two-client sync and data-isolation verification tests, pre-launch server deployment templates with an operator runbook, and a shared web/iPhone/Android shell.',
   },
   {
     cls: 'ms-wip',
     badge: 'chip-soon',
     label: 'In progress (pending verification)',
-    text: 'Automated two-device offline catch-up tests, config-only starter packs for new chapters (zero separate code copies), porting our four live calm themes with large-text overflow safety into the new shared codebase, and member profile directory polish.',
+    text: 'Real offline client app sync wiring in active review, config-only starter packs for new chapters (zero separate code copies), porting our four live calm themes with large-text overflow safety into the new shared codebase, member profile directory, and feed authoring polish.',
   },
   {
     cls: 'ms-gated',
     badge: 'chip-planned',
     label: 'Pending owner deploy & device QA',
-    text: 'Server rollout for hosted club sign-ups, phone emulator test recordings, real product screenshots on this site, and opening the first guided white-glove pilot groups.',
+    text: 'Hosted server rollout of the pre-launch sync server stack, phone emulator test recordings, and opening early white-glove onboarding & early-access intake.',
   },
 ];
 
 const nextThreeMilestones = [
   {
     step: 'Milestone 1',
-    title: 'Proven two-device offline catch-up',
-    outcome: 'Observable check: automated two-device sync tests pass, proving offline posts converge cleanly with zero cross-group leaks.',
+    title: 'Real offline client app sync verified',
+    outcome: 'Observable check: open offline client app sync wiring merges with automated tests proving two devices stay in sync across offline periods.',
   },
   {
     step: 'Milestone 2',
-    title: 'Hosted club demos & real app screenshots live',
-    outcome: 'Observable check: shared Running & Golf sign-up sheets run live on hosted demo URLs and real product screenshots replace HTML mockups on this site.',
+    title: 'Pre-launch server rollout & phone QA recordings',
+    outcome: 'Observable check: owner rolls out the pre-launch server stack and publishes phone emulator walkthroughs of calm themes and member profiles.',
   },
   {
     step: 'Milestone 3',
-    title: 'First guided white-glove pilot launch',
-    outcome: 'Observable check: early-access intake opens on /pilot/, billing is verified, and the first founding community completes a 20-minute guided onboarding.',
+    title: 'Early-access intake & first guided white-glove pilot',
+    outcome: 'Observable check: early-access request delivery turns on at /contact/, billing is verified, and the first founding community completes a 20-minute guided onboarding.',
   },
 ];
 
@@ -682,7 +740,7 @@ const pilotPage = `
 </section>
 
 <section class="wrap block" id="where-we-are-going">
-  <h2>Where we are going (December 14, 2026)</h2>
+  <h2>Where we are going (December 15, 2026)</h2>
   <p class="lead dark">Transparency matters more than hype. Refuge is not ready for self-serve sign-ups today. Here is what is already real vs. still ahead.</p>
   <div class="grid4">
     ${progressStages.map(renderStageCard).join('\n')}

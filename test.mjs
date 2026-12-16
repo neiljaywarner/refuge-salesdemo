@@ -131,11 +131,42 @@ check(/calm-gif-demo/.test(home), 'home is missing interactive calm GIPHY demo c
 check(/href="\/pilot\/"/.test(home), 'home does not link to /pilot/');
 check(/Powered by GIPHY/.test(home) && /still preview/i.test(home) && /animated text/i.test(home) && /\bPG\b/.test(home), 'home is missing calm GIPHY details');
 
+// Live demo proof screenshots (#15).
+const proofAssets = [
+  ['public/assets/demo-community.svg', '/assets/demo-community.svg', 'https://demo.refugesite.com'],
+  ['public/assets/demo-runclub.svg', '/assets/demo-runclub.svg', 'https://refuge-runclub-demo.web.app'],
+  ['public/assets/demo-golfclub.svg', '/assets/demo-golfclub.svg', 'https://refuge-golfclub-demo.web.app'],
+];
+for (const [fsPath] of proofAssets) {
+  check(existsSync(fsPath), `${fsPath} screenshot asset is missing (#15)`);
+  if (existsSync(fsPath)) {
+    const svgText = read(fsPath);
+    check(svgText.startsWith('<svg ') && svgText.includes('data:image/webp;base64,'), `${fsPath} must be an SVG-wrapped WebP image (#15)`);
+    check(statSync(fsPath).size < 60 * 1024, `${fsPath} must stay under 60 KB for fast page weight (#15)`);
+  }
+}
+const liveProofMatch = home.match(/<section[^>]*id="live-proof"[\s\S]*?<\/section>/);
+check(!!liveProofMatch, 'home missing #live-proof screenshot section (#15)');
+if (liveProofMatch) {
+  check(/fictional/i.test(liveProofMatch[0]), 'home #live-proof must label demos as fictional sample data (#15)');
+  for (const [, webPath, demoUrl] of proofAssets) {
+    check(liveProofMatch[0].includes(`src="${webPath}"`), `home #live-proof missing ${webPath} (#15)`);
+    check(liveProofMatch[0].includes(`href="${demoUrl}"`), `home #live-proof missing link to ${demoUrl} (#15)`);
+    check(new RegExp(`<img[^>]*src="${webPath.replace(/\//g, '\\/')}"[^>]*alt="[^"]{15,}"[^>]*loading="lazy"`).test(liveProofMatch[0]), `home #live-proof <img> for ${webPath} needs non-empty alt text and lazy loading (#15)`);
+  }
+}
+
 check(/BEMA/.test(useCases) && /Running clubs/i.test(useCases) && /rhythm/i.test(useCases), 'use-cases is missing BEMA/running rhythm coverage');
 check(/chip-soon/.test(useCases), 'use-cases is missing Soon badges (#7)');
 for (const upcoming of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
   const re = new RegExp(`<li>[^<]*${upcoming}(?:(?!</li>)[\\s\\S])*chip-soon[^>]*>[^<]*Soon`, 'i');
   check(re.test(useCases), `use-cases does not mark "${upcoming}" as Soon (#7)`);
+}
+check(!/local preview until server deploy finishes/i.test(useCases), 'use-cases still has stale local-preview notice instead of live shared demo status (#15)');
+check(/made-up guest names/i.test(useCases) && /fictional/i.test(useCases), 'use-cases must label sample data as fictional/made-up guest names (#15)');
+for (const [, webPath, demoUrl] of proofAssets) {
+  check(useCases.includes(`href="${demoUrl}"`), `use-cases missing link to ${demoUrl} (#15)`);
+  check(new RegExp(`<img[^>]*src="${webPath.replace(/\//g, '\\/')}"[^>]*alt="[^"]{15,}"`).test(useCases), `use-cases missing screenshot <img> + alt text for ${webPath} (#15)`);
 }
 
 check(/Powered by GIPHY/.test(compare) && /animated text/i.test(compare) && /still preview/i.test(compare) && /\bPG\b/.test(compare), 'compare is missing calm GIPHY differentiators');
@@ -179,6 +210,7 @@ if (existsSync('public/pilot/index.html')) {
     check(/Pre-revenue/i.test(investorsMatch[0]) && /illustrative/i.test(investorsMatch[0]) && /zero paying customers/i.test(investorsMatch[0]), 'pilot #investor-milestones missing pre-revenue illustrative disclaimer (#31)');
     check(/single-digit/i.test(investorsMatch[0]) && /30%/.test(investorsMatch[0]) && /vendor lock-in/i.test(investorsMatch[0]) && /open-source database/i.test(investorsMatch[0]), 'pilot #investor-milestones missing unit economics & zero lock-in thesis (#31)');
     check(/Built in code/i.test(investorsMatch[0]) && /In progress/i.test(investorsMatch[0]) && /Pending owner deploy/i.test(investorsMatch[0]), 'pilot #investor-milestones missing honest 3-tier forecast separation (#31)');
+    check(/two-client sync/i.test(investorsMatch[0]) && /operator runbook/i.test(investorsMatch[0]), 'pilot #investor-milestones missing verified two-client sync & operator runbook status');
     const nextMsMatch = investorsMatch[0].match(/<ol class="script-list next-milestones">[\s\S]*?<\/ol>/);
     check(!!nextMsMatch, 'pilot #investor-milestones missing ordered next 3 verifiable milestones list (#31)');
     if (nextMsMatch) {
@@ -188,7 +220,7 @@ if (existsSync('public/pilot/index.html')) {
       }
     }
   }
-  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap) && /porting our four live calm reading themes/i.test(roadmap), 'roadmap missing zero lock-in, honest forecast separation, or live-vs-port theme distinction');
+  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap) && /porting our four live calm reading themes/i.test(roadmap) && /two-client sync/i.test(roadmap) && /operator runbook/i.test(roadmap), 'roadmap missing zero lock-in, honest forecast separation, or verified main sync items');
   check(/<a href="\/pilot\/" aria-current="page">Pilots<\/a>/.test(pilot), 'pilot page top nav does not mark Pilots as current (#22)');
   const shareMatch = pilot.match(/<section[^>]*id="share"[\s\S]*?<\/section>/);
   check(!!shareMatch, 'pilot page missing share section (#23)');
@@ -208,9 +240,32 @@ for (const themeClass of ['theme-clean-slate', 'theme-sage', 'theme-monastic-dar
   check(!!themeBlock && themeBlock[0].includes('--pg-bg:') && themeBlock[0].includes('--pg-ink:'), `style.css missing custom properties for .${themeClass} (#21)`);
 }
 check(styleCss.includes('@media print') && styleCss.includes('print-summary-only') && styleCss.includes('has-share-page') && styleCss.includes('html:not(.js) .js-print-summary'), 'style.css missing @media print / no-JS print fallback rules (#23)');
-for (const cls of ['.faq-item', '.chapter-card', '.time-badge', '.milestone-list']) {
-  check(styleCss.includes(cls), `style.css missing ${cls} styling (#28-#31)`);
+for (const cls of ['.faq-item', '.chapter-card', '.time-badge', '.milestone-list', '.proof-grid', '.proof-img']) {
+  check(styleCss.includes(cls), `style.css missing ${cls} styling (#28-#31/#15)`);
 }
+
+// CI, CodeRabbit config, Firebase Hosting & README sync checks (#19, #1).
+check(existsSync('.github/workflows/ci.yml'), 'missing .github/workflows/ci.yml (#19)');
+if (existsSync('.github/workflows/ci.yml')) {
+  const ci = read('.github/workflows/ci.yml');
+  check(ci.includes('node test.mjs') && ci.includes('git diff --exit-code public/'), 'ci.yml must run node test.mjs and git diff --exit-code public/ (#19)');
+}
+check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
+if (existsSync('.coderabbit.yaml')) {
+  const cr = read('.coderabbit.yaml');
+  check(cr.includes('"!public/**"') && cr.includes('"!src/contact.js"'), '.coderabbit.yaml must filter out public/** and src/contact.js (#19)');
+  check(!/\bbelong\b/i.test(cr) && !/\bauxano\b/i.test(cr), '.coderabbit.yaml exposes private partner or production names');
+}
+check(existsSync('firebase.json'), 'missing firebase.json (#19)');
+if (existsSync('firebase.json')) {
+  const fbRaw = read('firebase.json');
+  let fb = null;
+  try { fb = JSON.parse(fbRaw); } catch {}
+  check(!!fb && fb.hosting?.public === 'public', 'firebase.json must be valid JSON serving public/ (#19)');
+  check(fbRaw.includes('noindex, nofollow') && fbRaw.includes("style-src 'self'"), 'firebase.json missing noindex or strict CSP headers matching Caddyfile (#19)');
+}
+const readme = read('README.md');
+check(readme.includes('no backend form submissions') && readme.includes('/pilot/') && readme.includes('/waitlist/') && readme.includes('firebase.json'), 'README.md out of sync with live routes or form behavior (#1, #19)');
 
 check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
 for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {
