@@ -540,7 +540,7 @@ const roadmapPage = `
   <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
   <ul>
     <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, and per-group feature switches.</li>
-    <li><strong>In progress (pending verification):</strong> Automated two-device offline weak-signal catch-up tests, config-only multi-chapter starter packs (zero separate code branches), calm reading themes, and member profiles in the shared codebase.</li>
+    <li><strong>In progress (pending verification):</strong> Automated two-device offline weak-signal catch-up tests, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, and member profile directory polish.</li>
     <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout for the shared club sign-up sheets, phone emulator test videos, real screenshots (<a href="/pilot/#investor-milestones">details on Pilots</a>), and opening early white-glove onboarding.</li>
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
@@ -592,7 +592,7 @@ const partnerChapters = [
 ];
 
 const demoScriptSteps = [
-  { time: '0:00-0:45', label: 'Start on / (Home)', note: 'Let leaders click the 4 calm themes, try Comfort Only vs. Prayer Request, and scan the 60-second Before/After card.' },
+  { time: '0:00-0:45', label: 'Start on / (Home)', note: 'Let leaders click the 4 calm themes, try Comfort Only vs. Prayer Request, scan the 60-second Before/After and rhythm-first cards, and tap the interactive calm GIPHY preview.' },
   { time: '0:45-1:30', label: 'Open demo.refugesite.com', note: 'Show real Spaces and a live calm Feed in the browser demo while noting it uses sample demo content.' },
   { time: '1:30-2:15', label: 'Visit /use-cases/', note: 'Walk through the Running and Golf club examples and point clearly to every Soon badge.' },
   { time: '2:15-3:00', label: 'Close on /pilot/#how-pilots-work', note: 'Explain the proposed 20-minute white-glove setup and confirm nothing is for sale or collecting emails yet.' },
@@ -609,13 +609,31 @@ const investorMilestones = [
     cls: 'ms-wip',
     badge: 'chip-soon',
     label: 'In progress (pending verification)',
-    text: 'Automated two-device offline catch-up tests, config-only starter packs for new chapters (zero separate code copies), calm sensory themes, and member profile directory polish.',
+    text: 'Automated two-device offline catch-up tests, config-only starter packs for new chapters (zero separate code copies), porting our four live calm themes with large-text overflow safety into the new shared codebase, and member profile directory polish.',
   },
   {
     cls: 'ms-gated',
     badge: 'chip-planned',
     label: 'Pending owner deploy & device QA',
     text: 'Server rollout for hosted club sign-ups, phone emulator test recordings, real product screenshots on this site, and opening the first guided white-glove pilot groups.',
+  },
+];
+
+const nextThreeMilestones = [
+  {
+    step: 'Milestone 1',
+    title: 'Proven two-device offline catch-up',
+    outcome: 'Observable check: automated two-device sync tests pass, proving offline posts converge cleanly with zero cross-group leaks.',
+  },
+  {
+    step: 'Milestone 2',
+    title: 'Hosted club demos & real app screenshots live',
+    outcome: 'Observable check: shared Running & Golf sign-up sheets run live on hosted demo URLs and real product screenshots replace HTML mockups on this site.',
+  },
+  {
+    step: 'Milestone 3',
+    title: 'First guided white-glove pilot launch',
+    outcome: 'Observable check: early-access intake opens on /pilot/, billing is verified, and the first founding community completes a 20-minute guided onboarding.',
   },
 ];
 
@@ -695,7 +713,7 @@ const pilotPage = `
 
   <div class="card mt-2" id="partner-chapters">
     <h3>Partner co-branding &amp; multi-chapter preview</h3>
-    <p>One shared starter template can give multiple local chapters their own colors and weekly rhythm card from simple configuration settings while keeping every chapter in its own separate private data box (fictional examples):</p>
+    <p><strong>Same-partner shared setup (fictional example):</strong> One regional ministry or club network shares a single configuration pack — partner logo &amp; accent palette, community guidelines, and four starter spaces (<strong>Welcome</strong>, <strong>This Week</strong>, <strong>Announcements</strong>, and <strong>Care &amp; Prayer</strong>) — while each local chapter gets its own weekly rhythm card and its own separate private data box:</p>
     <div class="chapter-grid">
       ${partnerChapters.map((c) => `<article class="chapter-card"><span class="chip chip-built">${c.tag}</span><h4>${c.title}</h4><p class="text-small">${c.detail}</p><p class="muted mb-0"><strong>Isolation:</strong> ${c.isolation}</p></article>`).join('\n')}
     </div>
@@ -747,6 +765,10 @@ const pilotPage = `
     <ul class="milestone-list">
       ${investorMilestones.map((m) => `<li class="${m.cls}"><p><span class="chip ${m.badge}">${m.label}</span></p><p class="mb-0">${m.text}</p></li>`).join('\n')}
     </ul>
+    <h4 class="mt-1">Next three verifiable milestones</h4>
+    <ol class="script-list next-milestones">
+      ${nextThreeMilestones.map((m) => `<li><span class="time-badge">${m.step}</span><strong>${m.title}:</strong> ${m.outcome}</li>`).join('\n')}
+    </ol>
   </div>
 
   <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>

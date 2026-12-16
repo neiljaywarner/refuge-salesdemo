@@ -165,7 +165,9 @@ if (existsSync('public/pilot/index.html')) {
   check(!!partnersMatch, 'pilot page missing #partners section');
   if (partnersMatch) {
     check((partnersMatch[0].match(/class="[^"]*\bchapter-card\b/g) || []).length >= 3, 'pilot #partner-chapters needs at least 3 sample chapter cards (#29)');
+    check(/starter spaces/i.test(partnersMatch[0]) && /partner logo/i.test(partnersMatch[0]), 'pilot #partner-chapters missing shared branding & starter spaces across chapters (#29)');
     check(partnersMatch[0].includes('time-badge') && /demo\.refugesite\.com/.test(partnersMatch[0]) && /\/use-cases\//.test(partnersMatch[0]), 'pilot #demo-script missing timed live demo path (#30)');
+    check(/rhythm-first/i.test(partnersMatch[0]) && /GIPHY/.test(partnersMatch[0]), 'pilot #demo-script opening step missing rhythm-first & interactive GIPHY preview (#30)');
     for (const soonWord of ['Events', 'Direct messages', 'Group video', 'Guest links', 'Courses']) {
       check(partnersMatch[0].includes(soonWord), `pilot #demo-script missing explicit Soon guardrail for ${soonWord} (#30)`);
     }
@@ -177,8 +179,16 @@ if (existsSync('public/pilot/index.html')) {
     check(/Pre-revenue/i.test(investorsMatch[0]) && /illustrative/i.test(investorsMatch[0]) && /zero paying customers/i.test(investorsMatch[0]), 'pilot #investor-milestones missing pre-revenue illustrative disclaimer (#31)');
     check(/single-digit/i.test(investorsMatch[0]) && /30%/.test(investorsMatch[0]) && /vendor lock-in/i.test(investorsMatch[0]) && /open-source database/i.test(investorsMatch[0]), 'pilot #investor-milestones missing unit economics & zero lock-in thesis (#31)');
     check(/Built in code/i.test(investorsMatch[0]) && /In progress/i.test(investorsMatch[0]) && /Pending owner deploy/i.test(investorsMatch[0]), 'pilot #investor-milestones missing honest 3-tier forecast separation (#31)');
+    const nextMsMatch = investorsMatch[0].match(/<ol class="script-list next-milestones">[\s\S]*?<\/ol>/);
+    check(!!nextMsMatch, 'pilot #investor-milestones missing ordered next 3 verifiable milestones list (#31)');
+    if (nextMsMatch) {
+      check((nextMsMatch[0].match(/<li>/g) || []).length === 3, 'pilot .next-milestones must contain exactly 3 verifiable milestones (#31)');
+      for (const step of ['Milestone 1', 'Milestone 2', 'Milestone 3', 'Observable check']) {
+        check(nextMsMatch[0].includes(step), `pilot .next-milestones missing "${step}" (#31)`);
+      }
+    }
   }
-  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap), 'roadmap missing zero lock-in & honest forecast separation');
+  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap) && /porting our four live calm reading themes/i.test(roadmap), 'roadmap missing zero lock-in, honest forecast separation, or live-vs-port theme distinction');
   check(/<a href="\/pilot\/" aria-current="page">Pilots<\/a>/.test(pilot), 'pilot page top nav does not mark Pilots as current (#22)');
   const shareMatch = pilot.match(/<section[^>]*id="share"[\s\S]*?<\/section>/);
   check(!!shareMatch, 'pilot page missing share section (#23)');
