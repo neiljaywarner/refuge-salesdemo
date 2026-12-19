@@ -1,0 +1,27 @@
+# Switch among the fictional community, running club, and golf club demos.
+url: http://127.0.0.1:4173
+---
+- launchApp
+- scrollUntilVisible:
+    element:
+      text: "See the live demos right now"
+    direction: DOWN
+- assertVisible:
+    text: ".*fictional clubs, made-up guest names, and sample data.*"
+- scrollUntilVisible:
+    element: "Open live community demo"
+    direction: DOWN
+- assertVisible: "Open live community demo"
+- assertVisible: "Open running club demo"
+- assertVisible: "Open golf club demo"
+- scrollUntilVisible:
+    element: "Use cases"
+    direction: UP
+- tapOn: "Use cases"
+- assertVisible:
+    text: ".*Made for groups shaped by a weekly rhythm.*"
+- assertVisible: "Running club demo"
+- assertVisible: "Golf club demo"
+- assertVisible: "Community demo"
+- assertVisible:
+    text: ".*made-up guest names.*"
