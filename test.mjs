@@ -130,6 +130,7 @@ check(clickHandler.includes('if (!target || !MESSAGE) return;') && clickHandler.
 const toastAttr = `data-message="${offer.comingSoonSnackbar}"`;
 check(home.includes(toastAttr), 'home toast is not wired to the JSON snackbar');
 check(home.includes(offer.pilotCtaLabel), 'home is missing the pilot CTA from the JSON');
+check(/<a class="btn ghost" href="\/contact\/">Request early access<\/a>/.test(home), 'home hero is missing the early-access link');
 check(/id="coming-soon"[\s\S]*js-contact-soon/.test(home), 'home #coming-soon section is missing the coming-soon CTA');
 check(/js-contact-soon/.test(home), 'home is missing the coming-soon CTA class');
 check(!/Join the waitlist/.test(home), 'home still has a Join the waitlist CTA');
