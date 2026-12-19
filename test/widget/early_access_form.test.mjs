@@ -1,8 +1,8 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSite } from '../support/build_site.mjs';
 import { startStaticServer } from '../support/static_server.mjs';
 import { createMockContactApi } from '../support/contact_api.mjs';
 import { SalesDemoSession } from '../support/session.mjs';
@@ -14,7 +14,7 @@ describe('Early-access form widget', () => {
   let session;
 
   before(async () => {
-    execSync('node build.mjs', { cwd: ROOT, stdio: 'inherit' });
+    buildSite(ROOT);
     server = await startStaticServer(join(ROOT, 'public'), {
       contactApi: createMockContactApi({ enabled: true, delivered: true }),
     });

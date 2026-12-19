@@ -60,5 +60,6 @@ export function parseFeature(source, filename = 'unknown.feature') {
 
 export function isPending(feature, scenario) {
   const tags = [...(feature.tags || []), ...(scenario?.tags || [])];
-  return tags.includes('@pending') || /\/pending\//.test(feature.filename);
+  const filename = String(feature.filename || '').replaceAll('\\', '/');
+  return tags.includes('@pending') || /\/pending\//.test(filename);
 }

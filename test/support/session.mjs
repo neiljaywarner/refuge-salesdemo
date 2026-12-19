@@ -152,13 +152,22 @@ export class SalesDemoSession {
   }
 
   async follow(label) {
-    const el = this.clickLabel(label);
+    const el = this.findClickable(label);
+    if (!el) throw new Error(`Could not find a visible control named "${label}" on ${this.window.location.pathname}`);
+    const event = new this.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    el.dispatchEvent(event);
+    if (event.defaultPrevented) return el;
     const href = el.getAttribute('href');
     if (!href || href.startsWith('http') || href.startsWith('mailto:')) return el;
     const next = new URL(href, this.window.location.href);
-    if (next.origin === this.origin) {
-      await this.open(next.pathname + next.search + next.hash);
+    if (next.origin !== this.origin) return el;
+    const current = new URL(this.window.location.href);
+    const sameDocument = next.pathname === current.pathname && next.search === current.search;
+    if (sameDocument) {
+      this.window.location.hash = next.hash;
+      return el;
     }
+    await this.open(next.pathname + next.search + next.hash);
     return el;
   }
 

@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
 import { parseFeature, isPending } from './bdd/gherkin.mjs';
+import { buildSite } from './support/build_site.mjs';
 import { createSteps, runStep } from './bdd/steps.mjs';
 import { startStaticServer } from './support/static_server.mjs';
 import { createMockContactApi } from './support/contact_api.mjs';
@@ -20,7 +20,7 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-execSync('node build.mjs', { cwd: ROOT, stdio: 'inherit' });
+buildSite(ROOT);
 
 const files = walk(FEATURE_ROOT).sort();
 if (files.length === 0) {

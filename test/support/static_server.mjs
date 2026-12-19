@@ -15,7 +15,17 @@ export function startStaticServer(rootDir, { contactApi } = {}) {
   const root = resolve(rootDir);
   const server = createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
-    let pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch (error) {
+      if (error instanceof URIError) {
+        res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Bad request');
+        return;
+      }
+      throw error;
+    }
     if (pathname === '/api/contact') {
       if (!contactApi) {
         res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });

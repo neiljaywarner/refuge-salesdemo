@@ -1,8 +1,8 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSite } from '../support/build_site.mjs';
 import { startStaticServer } from '../support/static_server.mjs';
 import { SalesDemoSession } from '../support/session.mjs';
 
@@ -13,7 +13,7 @@ describe('Sales demo widget interactions', () => {
   let session;
 
   before(async () => {
-    execSync('node build.mjs', { cwd: ROOT, stdio: 'inherit' });
+    buildSite(ROOT);
     server = await startStaticServer(join(ROOT, 'public'));
     session = new SalesDemoSession(server.origin);
   });
@@ -58,8 +58,10 @@ describe('Sales demo widget interactions', () => {
   it('shows the coming-soon toast without navigating away or claiming a send', async () => {
     await session.open('/');
     const cta = session.document.querySelector('.js-contact-soon');
-    cta.click();
+    const event = new session.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    cta.dispatchEvent(event);
     const toast = session.document.getElementById('site-toast');
+    assert.equal(event.defaultPrevented, true);
     assert.equal(toast.classList.contains('is-visible'), true);
     assert.equal(toast.textContent, 'Contact is coming soon. Thanks for your interest!');
     assert.equal(session.window.location.pathname, '/');

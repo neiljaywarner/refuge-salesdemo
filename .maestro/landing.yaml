@@ -1,5 +1,5 @@
 # Black-box landing journey for the Refuge sales demo.
-# Serve public/ first, for example: python3 -m http.server 4173 --directory public
+# Serve public/ first, for example: python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 url: http://127.0.0.1:4173
 ---
 - launchApp
@@ -7,7 +7,7 @@ url: http://127.0.0.1:4173
 - assertVisible:
     text: ".*quiet, members-only home built around your group's weekly rhythm.*"
 - assertVisible: "Try the live demo"
-- assertVisible: "Start a pilot (Coming soon)"
+- assertVisible: 'Start a pilot \(Coming soon\)'
 - assertVisible: "Refuge"
-- tapOn: "Start a pilot (Coming soon)"
+- tapOn: 'Start a pilot \(Coming soon\)'
 - assertVisible: "Contact is coming soon. Thanks for your interest!"
