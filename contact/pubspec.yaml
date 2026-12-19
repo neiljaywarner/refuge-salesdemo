@@ -1,5 +1,5 @@
 name: salesdemo_contact
-description: Client-side Jaspr island for the salesdemo coming-soon contact CTA (no backend, no public email).
+description: Optional Jaspr island. The live early-access form is static HTML plus site.js. This island does not replace #contact-form and lists no email address.
 publish_to: none
 environment:
   sdk: ^3.5.0

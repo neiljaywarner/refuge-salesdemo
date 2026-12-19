@@ -306,6 +306,7 @@ ${body}
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
     <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
 <div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-message="${escAttr(offer.comingSoonSnackbar)}"></div>
@@ -323,7 +324,7 @@ const home = `
     <p class="eyebrow">A calm home for your community</p>
     <h1>A quiet, members-only home built around your group's weekly rhythm.</h1>
     <p class="lead">Refuge is a community and app platform in active development for faith groups, study circles, running clubs, and local clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
-    <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
+    <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/contact/">Request early access</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
     <p class="hero-note"><strong>Honest status:</strong> Proposed ${esc(offer.priceLabel)} per community. Not open for sale yet. Zero paid customers or made-up metrics.</p>
   </div>
   <aside class="hero-card palette-playground js-palette-playground theme-clean-slate" aria-label="Interactive calm community preview">
@@ -458,7 +459,7 @@ ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/
 <section class="wrap block" id="coming-soon"><div class="soon">
   <h2>${esc(offer.comingSoonLabel)}</h2>
   <p class="big">Not live yet.</p>
-  <p>Refuge is in development. There is no sign-up form on this demo site and we do not collect any information here. In the meantime, open the <a href="https://demo.refugesite.com">live community demo</a> to see how it feels.</p>
+  <p>Refuge is in development. The contact page stays on Coming soon until a delivery inbox is configured. Then it asks for a name, role, community, and reply email. Nothing is for sale yet. You can also write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a> about a pilot, or <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help. In the meantime, open the <a href="https://demo.refugesite.com">live community demo</a> to see how it feels.</p>
   <p><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
 </div></section>`;
 
@@ -864,15 +865,35 @@ const pilotPage = `
   </article>
 </section>`;
 
-const contactSoonBody = `
-<section class="hero small"><div class="wrap"><p class="eyebrow">Contact</p><h1>Contact is coming soon.</h1><p class="lead">We are not collecting messages or emails on this demo site yet, and no email address is listed here. Nothing you click will be sent.</p></div></section>
-<section class="wrap block"><div class="card form-card coming-soon-card" id="contact-root">
-  <h2>${esc(offer.comingSoonLabel)}</h2>
-  <p>The waitlist and contact form are not open yet. When they are, this page will be the place to reach us.</p>
-  <a class="btn js-contact-soon" href="/waitlist/">${esc(offer.comingSoonLabel)}</a>
+const earlyAccessPage = `
+<section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. ${esc(offer.disclaimer)}</p><p>For a pilot or pricing, write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a>. For help, write to <a href="mailto:support@refugesite.com">support@refugesite.com</a>.</p></div></section>
+<section class="wrap block"><div id="contact-root">
+  <div class="card form-card coming-soon-card" id="contact-soon">
+    <h2>Contact is coming soon</h2>
+    <p>This site is not collecting messages yet. Nothing you submit will be sent.</p>
+    <button type="button" class="btn js-contact-soon">${esc(offer.comingSoonLabel)}</button>
+  </div>
+  <form id="contact-form" hidden class="card form-card contact-form" novalidate>
+    <h2>Request early access</h2>
+    <p>A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. <span class="chip">Proposed</span> ${esc(offer.disclaimer)} We do not collect a card.</p>
+    <label for="contact-name">Name</label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+    <label for="contact-role">Role or interest</label>
+    <input id="contact-role" name="role" type="text" autocomplete="organization-title" maxlength="120" required>
+    <label for="contact-community">Community name</label>
+    <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
+    <label for="contact-email">Reply email</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+    <button class="btn" id="contact-submit" type="submit">Request early access</button>
+    <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+    <div class="hp-field">
+      <label for="contact-hp" class="hp-label" aria-hidden="true">Website</label>
+      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
+    </div>
+  </form>
 </div></section>`;
-const contactPage = contactSoonBody;
-const waitlistPage = contactSoonBody;
+const contactPage = earlyAccessPage;
+const waitlistPage = earlyAccessPage;
 
 const notFound = `<section class="hero small"><div class="wrap"><h1>Page not found</h1><p class="lead"><a href="/">Back to the home page</a></p></div></section>`;
 
@@ -885,8 +906,8 @@ out('/use-cases/', page({ title: 'Use cases (proposed) | Refuge demo', desc: 'Ho
 out('/compare/', page({ title: 'Refuge vs Circle, Discord, BAND, GroupMe | Refuge demo', desc: 'A fair comparison of Refuge with Circle, Discord, BAND, and GroupMe, based on their public sites.', body: comparePage, current: '/compare/' }));
 out('/roadmap/', page({ title: 'Roadmap: now, soon, planned | Refuge demo', desc: 'What Refuge has now, what is coming soon, and what is planned.', body: roadmapPage, current: '/roadmap/' }));
 out('/pilot/', page({ title: 'Proposed white-glove pilots & direction | Refuge demo', desc: 'How a proposed Refuge white-glove pilot works, what is accomplished so far, and honest notes for organizers, partners, and investors.', body: pilotPage, current: '/pilot/', bodyClass: 'has-share-page' }));
-out('/contact/', page({ title: 'Contact (coming soon) | Refuge demo', desc: 'Contact is coming soon. Nothing is sent, and no email address is listed.', body: contactPage, current: '/contact/' }));
-out('/waitlist/', page({ title: 'Waitlist (coming soon) | Refuge demo', desc: 'The waitlist is coming soon. Nothing is sent, and no email address is listed.', body: waitlistPage, current: '/contact/' }));
+out('/contact/', page({ title: 'Request early access | Refuge demo', desc: `Request early access to the proposed Refuge pilot. ${offer.disclaimer} sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.`, body: contactPage, current: '/contact/' }));
+out('/waitlist/', page({ title: 'Request early access | Refuge demo', desc: `Request early access to the proposed Refuge pilot. ${offer.disclaimer} sales@refugesite.com is for pilots and pricing. support@refugesite.com is for help.`, body: waitlistPage, current: '/contact/' }));
 writeFileSync('public/404.html', page({ title: 'Not found | Refuge demo', desc: 'Page not found', body: notFound }));
 copyFileSync('src/style.css', 'public/assets/style.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');

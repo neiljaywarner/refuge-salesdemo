@@ -124,6 +124,14 @@ h3{margin:0 0 .4rem;font-size:1.15rem}
 .contact-form label{display:block;font-weight:600;margin:1rem 0 .3rem}
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;font:inherit;padding:.65rem .75rem;border:1.5px solid #6b7280;border-radius:.4rem;background:#fff;color:var(--ink)}
 .contact-form .btn{margin-top:1rem;cursor:pointer;font:inherit;font-weight:700}
+button.btn{font:inherit;cursor:pointer}
+button.btn:disabled{opacity:.65;cursor:wait}
+.form-status{min-height:1.4em;margin:.75rem 0 0}
+.form-status.is-error{color:#8f2d2d}
+.contact-form{position:relative}
+.hp-field{position:absolute;right:12px;bottom:12px;width:140px;height:32px;z-index:0;pointer-events:none}
+.hp-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hp-field input{display:block;width:140px;height:32px;padding:0;margin:0;border-color:transparent;font:inherit;color:transparent;background:transparent;caret-color:transparent;pointer-events:auto}
 .thanks{text-align:center;padding:1rem 0}
 .thanks .btn{margin-top:.5rem;cursor:pointer;font:inherit;font-weight:700;background:var(--navy);border-color:var(--navy);color:#fff}
 .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(1.25rem);max-width:min(36rem,calc(100% - 2rem));background:var(--navy);color:#fff;padding:.9rem 1.25rem;border-radius:.5rem;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:center;z-index:100;opacity:0;pointer-events:none;visibility:hidden}

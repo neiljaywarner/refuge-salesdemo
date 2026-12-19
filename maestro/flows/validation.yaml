@@ -1,0 +1,19 @@
+url: http://127.0.0.1:4174/contact/
+tags:
+  - visitor
+---
+- launchApp
+- assertVisible: "Role or interest"
+- assertVisible: "Proposed"
+- assertNotVisible: "Contact is coming soon"
+- scrollUntilVisible:
+    element:
+      id: "contact-submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "contact-submit"
+- assertVisible: "Enter your name. Nothing was sent."
+- assertNotVisible: "Request received"
+- takeScreenshot:
+    path: validation

@@ -92,9 +92,25 @@ check(/Group video and guest links \(coming soon\)/.test(pricing), 'pricing Comm
 
 check(existsSync('public/waitlist/index.html'), 'public/waitlist/index.html was not built');
 for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
+  check(/Request early access/.test(html), `${name} page is missing the early-access heading`);
+  check(html.includes(offer.priceLabel), `${name} page does not show the proposed price`);
+  check(/Nothing is for sale yet/i.test(html), `${name} page dropped "Nothing is for sale yet"`);
   check(/Contact is coming soon/i.test(html), `${name} page is missing the coming-soon heading`);
+  check(/This site is not collecting messages yet/.test(html), `${name} page is missing the visitor-facing coming-soon copy`);
+  check(!/This deploy/.test(html), `${name} page still uses deploy wording`);
+  check(/id="contact-soon"/.test(html), `${name} page is missing the coming-soon fallback`);
   check(/js-contact-soon/.test(html), `${name} page is missing the coming-soon CTA class`);
-  check(/no email address is listed/i.test(html), `${name} page is missing the no-email note`);
+  check(/mailto:sales@refugesite.com/.test(html), `${name} page is missing the sales address`);
+  check(/mailto:support@refugesite.com/.test(html), `${name} page is missing the support address`);
+  check(/for a pilot or pricing/i.test(html), `${name} page does not say sales@ is for a pilot or pricing`);
+  check(/for help/i.test(html), `${name} page does not say support@ is for help`);
+  check(/id="contact-form" hidden/.test(html), `${name} form is missing or visible before the backend is confirmed`);
+  for (const field of ['name', 'role', 'community', 'email', 'contact_hp']) {
+    check(html.includes(`name="${field}"`), `${name} form is missing the ${field} field`);
+  }
+  check(!/credit card|card number|\bcvc\b|\bcvv\b/i.test(html), `${name} page asks for payment details`);
+  check(!/assets\/contact\.js/.test(html), `${name} page loads the Jaspr island on top of the static form`);
+  check(!/was sent|message sent|successfully sent/i.test(html), `${name} page claims a message was sent`);
   check(!/Send \(demo\)/.test(html), `${name} page still has a Send (demo) button`);
   check(!/nothing was sent or saved/i.test(html), `${name} page still implies a send was attempted`);
 }
@@ -102,11 +118,21 @@ for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
 check(sitejs.includes("getAttribute('data-message')"), 'site.js does not read the snackbar from data-message');
 check(sitejs.includes('textContent = MESSAGE'), 'site.js does not put the snackbar string in the toast');
 check(/js-contact-soon/.test(sitejs), 'site.js does not listen for the coming-soon CTA class');
+check(sitejs.includes('/api/contact'), 'site.js does not call the contact endpoint');
+check(/delivered\s*===\s*true/.test(sitejs), 'site.js can show success without delivered === true');
+check(/partial\s*===\s*true/.test(sitejs), 'site.js ignores a partial delivery');
+check(sitejs.includes('filledMs'), 'site.js still measures fill time with the visitor clock');
+check(!/shownAt/.test(sitejs), 'site.js still sends a wall-clock timestamp');
+check(sitejs.includes('could not confirm whether that request was delivered'), 'site.js treats a lost response as proof that nothing was sent');
+check(sitejs.includes('Nothing was sent'), 'site.js is missing the honest failure message');
+check(/setStatus\(\(result\.body && result\.body\.error\) \|\| UNCONFIRMED_MESSAGE, true\)/.test(sitejs), 'an uncertain response is labeled as nothing sent');
+check(!/showFailure\(\(result\.body/.test(sitejs), 'response errors still go through the nothing-was-sent helper');
 const clickHandler = sitejs.slice(sitejs.indexOf("addEventListener('click'"));
 check(clickHandler.includes('if (!target || !MESSAGE) return;') && clickHandler.indexOf('if (!target || !MESSAGE) return;') < clickHandler.indexOf('preventDefault'), 'a click with no snackbar message still cancels navigation');
 const toastAttr = `data-message="${offer.comingSoonSnackbar}"`;
 check(home.includes(toastAttr), 'home toast is not wired to the JSON snackbar');
 check(home.includes(offer.pilotCtaLabel), 'home is missing the pilot CTA from the JSON');
+check(/<a class="btn ghost" href="\/contact\/">Request early access<\/a>/.test(home), 'home hero is missing the early-access link');
 check(/id="coming-soon"[\s\S]*js-contact-soon/.test(home), 'home #coming-soon section is missing the coming-soon CTA');
 check(/js-contact-soon/.test(home), 'home is missing the coming-soon CTA class');
 check(!/Join the waitlist/.test(home), 'home still has a Join the waitlist CTA');
@@ -265,7 +291,23 @@ if (existsSync('firebase.json')) {
   check(fbRaw.includes('noindex, nofollow') && fbRaw.includes("style-src 'self'"), 'firebase.json missing noindex or strict CSP headers matching Caddyfile (#19)');
 }
 const readme = read('README.md');
-check(readme.includes('no backend form submissions') && readme.includes('/pilot/') && readme.includes('/waitlist/') && readme.includes('firebase.json'), 'README.md out of sync with live routes or form behavior (#1, #19)');
+check(readme.includes('/api/contact') && readme.includes('sales@refugesite.com') && readme.includes('support@refugesite.com') && readme.includes('/pilot/') && readme.includes('/waitlist/') && readme.includes('firebase.json'), 'README.md out of sync with live routes or the early-access form');
+check(readme.includes('docs/early-access-plain-language.md') && readme.includes('docs/early-access.md'), 'README does not link the early-access notes');
+check(/Coming soon/.test(readme) && /Request early access|early-access form/i.test(readme), 'README drops the coming-soon fallback or the early-access form');
+const compose = existsSync('deploy/compose.yaml') ? read('deploy/compose.yaml') : '';
+const caddy = existsSync('deploy/Caddyfile') ? read('deploy/Caddyfile') : '';
+const deploySh = existsSync('deploy/deploy.sh') ? read('deploy/deploy.sh') : '';
+const envExample = existsSync('deploy/.env.example') ? read('deploy/.env.example') : '';
+check(envExample.length > 0 && /CONTACT_WEBHOOK_URL/.test(envExample) && /CONTACT_TO/.test(envExample) && /RESEND_API_KEY/.test(envExample), 'deploy/.env.example is missing delivery settings');
+check(/CONTACT_WEBHOOK_URL/.test(readme) && /CONTACT_TO/.test(readme), 'README does not document the delivery settings');
+check(compose.includes('contact.mjs') && compose.includes('CONTACT_WEBHOOK_URL') && compose.includes('CONTACT_TO'), 'compose does not run the contact endpoint with env-configured delivery');
+check(caddy.includes('/api'), 'Caddy does not route /api to the contact endpoint');
+check(deploySh.includes('contact.mjs'), 'deploy.sh does not upload the contact endpoint');
+check(/force-recreate/.test(deploySh) && /--no-deps contact/.test(deploySh), 'deploy.sh does not reload the contact process after updating contact.mjs');
+check(/--force-recreate --no-deps salesdemo/.test(deploySh), 'deploy.sh does not recreate Caddy after updating the Caddyfile');
+check(deploySh.includes('/api/contact') && deploySh.includes('enabled'), 'deploy.sh does not verify that /api/contact is active after upgrade');
+check(existsSync('maestro/flows/coming-soon.yaml') && existsSync('maestro/flows/success.yaml') && existsSync('maestro/flows/honeypot.yaml') && existsSync('maestro/flows/min-fill.yaml') && existsSync('maestro/flows/failure.yaml') && existsSync('maestro/run.sh'), 'Maestro visitor flows are missing');
+check(existsSync('.github/workflows/contact-form.yml'), 'contact form workflow is missing');
 
 check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
 for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {
@@ -309,12 +351,28 @@ for (const file of publicFiles) {
   check(!/\bauxano\b/i.test(text), `${file} exposes private partner name "Auxano"`);
   check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
-  check(!/mailto:/i.test(text), `${file} exposes a mailto: link`);
+  // Public role addresses are required on this sales demo. The early-access form
+  // does not replace them: visitors still need a way to write while the form is
+  // on Coming soon. Personal inboxes and any other address stay forbidden.
+  // See docs/early-access.md and README.md.
+  const roleAddresses = new Set(['sales@refugesite.com', 'support@refugesite.com']);
+  const mailtos = text.match(/mailto:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  const unexpected = mailtos.filter((link) => !roleAddresses.has(link.slice('mailto:'.length).toLowerCase()));
+  check(unexpected.length === 0, `${file} has a mailto link that is not a role address: ${unexpected.join(', ')}`);
   check(!/BEGIN [A-Z ]*PRIVATE KEY/.test(text), `${file} contains a private key`);
   check(!/\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]+)\b/.test(text), `${file} contains a secret-like token`);
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
-  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com'));
-  check(publicEmails.length === 0, `${file} exposes a public email: ${publicEmails.join(', ')}`);
+  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !roleAddresses.has(e.toLowerCase()));
+  check(publicEmails.length === 0, `${file} exposes an address that is not a role address: ${publicEmails.join(', ')}`);
+}
+
+check(/mailto:sales@refugesite.com/.test(home) && /mailto:support@refugesite.com/.test(home), 'home footer is missing the role addresses');
+
+try {
+  const { runContactTests } = await import('./server/contact.test.mjs');
+  await runContactTests(check);
+} catch (error) {
+  check(false, `contact server tests did not run: ${error.message}`);
 }
 
 if (failures.length) {
@@ -322,4 +380,4 @@ if (failures.length) {
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log('ok: pricing, honesty, rhythm-first, calm GIPHY, pilot/investor clarity, zero partner leaks, zero buzzwords');
+console.log('ok: pricing, honesty, rhythm-first, pilot pages, early-access form, and role addresses only');
