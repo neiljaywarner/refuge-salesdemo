@@ -5,7 +5,9 @@ tags:
 - launchApp
 - assertVisible: "Request early access"
 - assertVisible: "Demo, not live yet."
-- assertVisible: "$49/mo"
+# Home hero note. "Honest status:" is its own node, so the price sentence keeps the leading space.
+- assertVisible: "Honest status:"
+- assertVisible: " Proposed $49/mo per community. Not open for sale yet. Zero paid customers or made-up metrics."
 - tapOn: "Request early access"
 - assertVisible: "Contact is coming soon"
 - assertVisible: "This deploy is not collecting messages yet. Nothing you submit will be sent."
