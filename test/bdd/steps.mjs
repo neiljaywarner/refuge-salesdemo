@@ -142,6 +142,54 @@ export function createSteps() {
     assert.equal(session.window.__printCalled, true);
   });
 
+  define(steps, /^the early-access form is enabled$/, async (session) => {
+    session.origin = session.enabledOrigin;
+  });
+
+  define(steps, /^the early-access form should stay hidden$/, async (session) => {
+    const form = session.document.getElementById('contact-form');
+    const soon = session.document.getElementById('contact-soon');
+    assert.ok(form, 'Missing early-access form');
+    assert.ok(soon, 'Missing coming-soon card');
+    assert.equal(form.hidden, true);
+    assert.equal(soon.hidden, false);
+    assert.equal(session.sees('Role or interest'), false);
+  });
+
+  define(steps, /^the early-access form should be visible$/, async (session) => {
+    await session.waitForContactForm();
+    assert.equal(session.sees('Role or interest'), true);
+    assert.equal(session.sees('Reply email'), true);
+  });
+
+  define(steps, /^I fill the early-access form with a fictional study group$/, async (session) => {
+    await session.waitForContactForm();
+    session.fillField('contact-name', 'Alex Rivera');
+    session.fillField('contact-role', 'Study circle organizer');
+    session.fillField('contact-community', 'Oak Park Study Circle');
+    session.fillField('contact-email', 'person@example.com');
+  });
+
+  define(steps, /^I submit the early-access form$/, async (session) => {
+    await session.waitForContactForm();
+    session.submitContactForm();
+  });
+
+  define(steps, /^I should eventually see "([^"]+)"$/, async (session, text) => {
+    await session.waitForText(text);
+  });
+
+  define(steps, /^the page should list only the role email addresses$/, async (session) => {
+    const text = session.visibleText();
+    const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
+    const allowed = new Set(['sales@refugesite.com', 'support@refugesite.com']);
+    assert.ok(emails.includes('sales@refugesite.com'), 'Missing sales role address');
+    assert.ok(emails.includes('support@refugesite.com'), 'Missing support role address');
+    for (const email of emails) {
+      assert.equal(allowed.has(email.toLowerCase()), true, `Unexpected email address ${email}`);
+    }
+  });
+
   return steps;
 }
 

@@ -1,6 +1,6 @@
 Feature: Branding and honesty checks
   Every sales demo page should keep Refuge branding, proposed pricing, and honest
-  Now versus Soon language, with no public email address.
+  Now versus Soon language. The only public addresses are the sales and support roles.
 
   Scenario: Pricing page shows the proposed offer and coming-soon scope
     Given I open the sales demo pricing page
@@ -38,11 +38,14 @@ Feature: Branding and honesty checks
     And I should see "still preview"
     And I should see "animated text"
 
-  Scenario: Contact and waitlist pages list no email address
+  Scenario: Contact and waitlist pages stay coming soon and list only role addresses
     Given I open the sales demo contact page
-    Then I should see "Contact is coming soon."
-    And I should see "no email address is listed here"
-    And I should not see "Send (demo)"
+    Then I should see "Request early access"
+    And I should see "Contact is coming soon"
+    And I should see "This site is not collecting messages yet. Nothing you submit will be sent."
+    And the early-access form should stay hidden
+    And the page should list only the role email addresses
     Given I open the sales demo waitlist page
-    Then I should see "The waitlist and contact form are not open yet."
-    And I should see "Coming soon"
+    Then I should see "Contact is coming soon"
+    And the early-access form should stay hidden
+    And the page should list only the role email addresses

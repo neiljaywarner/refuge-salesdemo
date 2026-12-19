@@ -10,10 +10,34 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ../public:/srv:ro
+    depends_on:
+      - contact
     networks:
       web_net:
         aliases: [salesdemo]
+  contact:
+    image: node:22-alpine
+    container_name: refuge-salesdemo-contact
+    restart: unless-stopped
+    command: ["node", "/app/contact.mjs"]
+    environment:
+      PORT: "8787"
+      TRUST_PROXY: "1"
+      CONTACT_STORE: /data/submissions.jsonl
+      CONTACT_WEBHOOK_URL: ${CONTACT_WEBHOOK_URL:-}
+      CONTACT_WEBHOOK_FORMAT: ${CONTACT_WEBHOOK_FORMAT:-json}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CONTACT_FROM: ${CONTACT_FROM:-}
+      CONTACT_TO: ${CONTACT_TO:-}
+      CONTACT_MIN_FILL_MS: ${CONTACT_MIN_FILL_MS:-2000}
+    volumes:
+      - ../server/contact.mjs:/app/contact.mjs:ro
+      - contact_data:/data
+    networks:
+      - web_net
 networks:
   web_net:
     external: true
     name: infra_web_net
+volumes:
+  contact_data:

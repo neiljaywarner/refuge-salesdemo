@@ -1,18 +1,6 @@
 import { describe, it } from 'node:test';
 
 describe('Pending sales demo specs', () => {
-  it('Pending: real contact form with no public email (#2, #13)', {
-    skip: 'Pending: contact form is not implemented (#2, #13)',
-  }, () => {});
-
-  it('Pending: waitlist signup that stores a request (#2, #11)', {
-    skip: 'Pending: waitlist form is not implemented (#2, #11)',
-  }, () => {});
-
-  it('Pending: server-side early-access delivery (#13)', {
-    skip: 'Pending: lead capture is not turned on (#13)',
-  }, () => {});
-
   it('Pending: direct messages in the live demo (roadmap Soon)', {
     skip: 'Pending: direct messages are still marked Soon on the roadmap',
   }, () => {});

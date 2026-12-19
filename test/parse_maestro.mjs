@@ -68,7 +68,11 @@ function validateFlow(file, { pending }) {
     }
   }
   if (/\b(belong|auxano)\b/i.test(source)) errors.push('flow exposes a private partner or production community name');
-  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(source)) errors.push('flow contains an email address');
+  const emails = source.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  const allowed = new Set(['sales@refugesite.com', 'support@refugesite.com']);
+  for (const email of emails) {
+    if (!allowed.has(email.toLowerCase())) errors.push(`flow contains an email address: ${email}`);
+  }
   return errors;
 }
 

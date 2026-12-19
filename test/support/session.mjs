@@ -73,6 +73,7 @@ export class SalesDemoSession {
         window.print = () => {
           window.__printCalled = true;
         };
+        window.fetch = (input, init) => fetch(new URL(String(input), window.location.href), init);
       },
     });
     await this.waitForSiteJs();
@@ -85,6 +86,37 @@ export class SalesDemoSession {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     throw new Error(`site.js did not initialize on ${this.window.location.href}`);
+  }
+
+  async waitForContactForm() {
+    const started = Date.now();
+    while (Date.now() - started < 2500) {
+      const form = this.document.getElementById('contact-form');
+      if (form && !form.hidden) return form;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error(`early-access form did not appear on ${this.window.location.pathname}`);
+  }
+
+  fillField(id, value) {
+    const input = this.document.getElementById(id);
+    if (!input) throw new Error(`Missing field #${id}`);
+    input.value = value;
+  }
+
+  submitContactForm() {
+    const form = this.document.getElementById('contact-form');
+    if (!form) throw new Error('Missing early-access form');
+    form.dispatchEvent(new this.window.Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  async waitForText(text) {
+    const started = Date.now();
+    while (Date.now() - started < 2500) {
+      if (this.sees(text)) return;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error(`Timed out waiting for "${text}" on ${this.window.location.pathname}`);
   }
 
   visibleText() {

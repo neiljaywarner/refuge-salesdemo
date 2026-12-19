@@ -15,6 +15,7 @@ Feature: Landing and onboarding
   Scenario: Home page offers honest next steps
     Then I should see a link "Try the live demo" pointing to "https://demo.refugesite.com"
     And I should see a link "How pilots & direction work" pointing to "/pilot/"
+    And I should see a link "Request early access" pointing to "/contact/"
     And I should see "Proposed $49/mo per community."
     And I should see "Zero paid customers or made-up metrics."
 

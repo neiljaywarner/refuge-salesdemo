@@ -2,7 +2,7 @@
 
 Static marketing **demo** site for [Refuge](https://github.com/neiljaywarner/refuge-demo), served at <https://salesdemo.refugesite.com>.
 
-> **Demo, not live yet.** Products are *proposed*. The proposed price is **$49/mo (proposed) for a community or group.** Nothing is for sale yet, and pricing may change. The site is `noindex`. It contains no customers, testimonials, metrics, trackers, public email addresses, or secrets, and accepts no backend form submissions. Contact and the waitlist are coming soon.
+> **Demo, not live yet.** Products are *proposed*. The proposed price is **$49/mo (proposed) for a community or group.** Nothing is for sale yet, and pricing may change. The site is `noindex`. It contains no customers, testimonials, metrics, trackers, or secrets. The public role addresses are [sales@refugesite.com](mailto:sales@refugesite.com) for pilots and pricing and [support@refugesite.com](mailto:support@refugesite.com) for help. Contact and the waitlist share an early-access form that stays on **Coming soon** until a server-side delivery inbox is configured.
 
 ## Pages
 
@@ -34,11 +34,63 @@ This copies `public/` to `/opt/refuge-salesdemo` and starts a small Caddy file-s
 
 License: MIT.
 
-## Contact and waitlist
+## Contact and early access
 
-`/contact/` and `/waitlist/` (with or without the trailing slash; the file server redirects `/waitlist` to `/waitlist/`) show a **Coming soon** state. There is no public email address, no `mailto:` link, and no backend. Home, product, and pricing pilot buttons use **Start a pilot (Coming soon)**. Contact and waitlist buttons use **Coming soon**. Clicking any of them shows a toast with the exact sentence from `comingSoonSnackbar` in `src/proposed_offer.json` ("Contact is coming soon. Thanks for your interest!") and does not claim that a message was sent or saved. [`src/site.js`](src/site.js) reads that sentence from the toast `data-message` attribute written by `build.mjs`. It is included on every page.
+Two notes sit beside this section: [what visitors see and how to check requests](docs/early-access-plain-language.md), and [how the form is built, configured, and tested](docs/early-access.md).
 
-An optional [Jaspr](https://jaspr.site) island in [`contact/`](contact/) can render the same coming-soon card. Rebuild it with:
+`/contact/` and `/waitlist/` (with or without the trailing slash; the file server redirects `/waitlist` to `/waitlist/`) are the same page. Home, product, pricing, and pilot buttons use **Start a pilot (Coming soon)** and link to `/waitlist/`. Clicking one of those buttons shows a toast with the exact sentence from `comingSoonSnackbar` in `src/proposed_offer.json` ("Contact is coming soon. Thanks for your interest!") and does not claim that a message was sent or saved. [`src/site.js`](src/site.js) reads that sentence from the toast `data-message` attribute written by `build.mjs`. It is included on every page.
+
+The contact and waitlist pages keep two states:
+
+- **Coming soon** (the default). Shown when `/api/contact` is missing, errors, or returns `{ "enabled": false }`. The button only shows the toast above. Nothing is stored or delivered.
+- **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page confirms receipt when the response is `{ "delivered": true }`. Validation and configuration errors before sending say that nothing was sent. If the browser or server cannot confirm delivery, the page asks the visitor to wait. If two channels are configured and only one confirms receipt, the page asks the visitor to avoid sending a duplicate.
+
+The contact page, the waitlist page, and the footer list sales@refugesite.com and support@refugesite.com. Those are the only public role addresses on this sales demo. They stay on the site because the early-access form does not replace them: a visitor can still write while the form is on Coming soon. Any other email address is forbidden in the HTML, CSS, or client JavaScript. The form's destination inbox stays in the server environment. Resend is optional and is not configured.
+
+### What you configure
+
+Pick **one** channel and put it in `/opt/refuge-salesdemo/deploy/.env` on the VPS (see [`deploy/.env.example`](deploy/.env.example)). That file is gitignored. Do not commit it, and do not paste it into the site.
+
+**Webhook (least setup).** Set `CONTACT_WEBHOOK_URL` to an HTTPS endpoint you control:
+
+- **ntfy:** install the ntfy app, subscribe to a long random topic (not a real word), and set the URL to that topic. Hosts on `ntfy.sh` are notified in plain text. Treat the topic name as a password.
+- **Slack or Discord:** use an incoming webhook URL. The default `CONTACT_WEBHOOK_FORMAT=json` sends both `text` (Slack) and `content` (Discord).
+
+**Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
+
+The form stays on Coming soon until at least one channel is set. After a successful delivery, the server tries to append the request to `/data/submissions.jsonl` inside the `refuge-salesdemo-contact` container (Docker volume `contact_data`). That write is best-effort: if it fails, the visitor still sees a successful delivery. The file contains reply addresses. It is not on the website.
+
+Spam controls: honeypot field, a 2 second minimum before submit (`CONTACT_MIN_FILL_MS`), at most 5 submissions per hour per IP, and server-side validation. The page does not ask for a card.
+
+Try the Coming soon state locally with no channel set:
+
+```bash
+node build.mjs
+node server/dev.mjs
+# open http://127.0.0.1:4173/contact/
+```
+
+`server/dev.mjs` is only that preview. Production is Caddy plus `server/contact.mjs`. To preview a real delivery, point `CONTACT_WEBHOOK_URL` at a local HTTP listener and set `CONTACT_MIN_FILL_MS=0`.
+
+### Deploy from your Mac
+
+Do this only when you want the change on the server. This repository does not deploy itself.
+
+1. Create `/opt/refuge-salesdemo/deploy/.env` over SSH (`ssh refuge-vps`) using [`deploy/.env.example`](deploy/.env.example). A new server with no `.env` stays on Coming soon. If that file already has a channel configured and you want Coming soon, remove `CONTACT_WEBHOOK_URL`, `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO` from it, then deploy again. Leaving an existing file untouched keeps the form enabled.
+2. From a checkout of the branch you intend to ship:
+
+```bash
+./deploy/deploy.sh
+```
+
+The script runs `node build.mjs`, copies `public/`, `deploy/compose.yaml`, `deploy/Caddyfile`, and `server/contact.mjs` to `/opt/refuge-salesdemo`, runs `docker compose up -d`, recreates the contact container so Node loads the updated `contact.mjs`, and recreates the salesdemo Caddy container so it loads the updated Caddyfile. It then checks that `/api/contact` through Caddy returns JSON with `enabled`. The first run pulls `node:22-alpine`. It does not upload `.env`. After you change `.env` or the contact module, run the script again so the contact container and Caddy pick up the new values.
+
+3. Open `https://salesdemo.refugesite.com/contact/`. Coming soon means the channel is unset or the container is down. Submit one request and confirm it arrived in the webhook or inbox. The success message appears only after that delivery.
+4. To see how many requests were stored, without printing them: `ssh refuge-vps 'docker exec refuge-salesdemo-contact wc -l /data/submissions.jsonl'`.
+
+The shared Caddy snippet in [`deploy/shared-caddy-vhost.snippet`](deploy/shared-caddy-vhost.snippet) is unchanged. The salesdemo Caddy proxies `/api/*` to the contact container and still serves the static files.
+
+An optional [Jaspr](https://jaspr.site) island in [`contact/`](contact/) does **not** replace `#contact-form`. The live pages do not load it. Rebuild only if you want the unused bundle to match:
 
 ```bash
 cd contact && dart pub get && dart compile js -O2 -o ../src/contact.js lib/main.dart
@@ -57,12 +109,12 @@ The site itself stays dependency-free. Test tooling uses locked npm devDependenc
 
 ```bash
 npm ci
-npm test          # honesty checks, widget tests, Gherkin journeys, analysis, Maestro YAML parse
-node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, screenshots, and no public email
+npm test          # honesty checks, contact server tests, widget tests, Gherkin journeys, analysis, Maestro YAML parse
+node test.mjs     # rebuilds public/ and checks pricing, roadmap, pilot pages, the early-access form, toast, noindex, screenshots, and role addresses
 node --test test/widget/*.test.mjs test/pending/*.test.mjs
 node test/bdd_runner.mjs
 ```
 
 Active Gherkin journeys live in [`test/features/`](test/features/). Unimplemented work is isolated under [`test/features/pending/`](test/features/pending/), [`test/pending/`](test/pending/), and [`test/pending/maestro/`](test/pending/maestro/) with `@pending` tags or `skip: 'Pending: ...'`. Those specs never fail CI on `main`.
 
-Maestro black-box flows live in [`.maestro/`](.maestro/). Serve `public/` on loopback port 4173 (`python3 -m http.server 4173 --bind 127.0.0.1 --directory public`), then run `maestro test .maestro`. CI only parses the YAML so the suite stays fast.
+Maestro black-box flows for the sales demo journeys live in [`.maestro/`](.maestro/). Serve `public/` on loopback port 4173 (`python3 -m http.server 4173 --bind 127.0.0.1 --directory public`), then run `maestro test .maestro`. CI only parses that YAML so the suite stays fast. The early-access visitor flows live in [`maestro/`](maestro/) and run with `bash maestro/run.sh`.

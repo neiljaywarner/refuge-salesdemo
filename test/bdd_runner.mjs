@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { parseFeature, isPending } from './bdd/gherkin.mjs';
 import { createSteps, runStep } from './bdd/steps.mjs';
 import { startStaticServer } from './support/static_server.mjs';
+import { createMockContactApi } from './support/contact_api.mjs';
 import { SalesDemoSession } from './support/session.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -28,7 +29,12 @@ if (files.length === 0) {
 }
 
 const server = await startStaticServer(join(ROOT, 'public'));
+const enabledServer = await startStaticServer(join(ROOT, 'public'), {
+  contactApi: createMockContactApi({ enabled: true, delivered: true }),
+});
 const session = new SalesDemoSession(server.origin);
+session.defaultOrigin = server.origin;
+session.enabledOrigin = enabledServer.origin;
 const steps = createSteps();
 
 let passed = 0;
@@ -47,6 +53,7 @@ try {
         continue;
       }
       try {
+        session.origin = session.defaultOrigin;
         for (const step of [...feature.background, ...scenario.steps]) {
           await runStep(steps, session, step);
         }
@@ -64,6 +71,7 @@ try {
 } finally {
   session.close();
   await server.close();
+  await enabledServer.close();
 }
 
 console.log(`\nBDD results: ${passed} passed, ${failed} failed, ${skipped} pending`);

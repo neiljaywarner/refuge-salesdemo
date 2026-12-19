@@ -106,6 +106,9 @@ describe('Sales demo widget interactions', () => {
     assert.equal(session.document.querySelector('.brand span').textContent, 'Refuge');
     assert.equal(session.document.querySelector('a.skip').getAttribute('href'), '#main');
     assert.match(session.document.querySelector('meta[name="robots"]').getAttribute('content'), /noindex/);
-    assert.equal(session.document.querySelector('a[href^="mailto:"]'), null);
+    assert.equal(session.document.getElementById('contact-form').hidden, true);
+    assert.equal(session.document.querySelector('a[href="mailto:sales@refugesite.com"]').textContent, 'sales@refugesite.com');
+    assert.equal(session.document.querySelector('a[href="mailto:support@refugesite.com"]').textContent, 'support@refugesite.com');
   });
 });
+

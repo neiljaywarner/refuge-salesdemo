@@ -8,7 +8,8 @@ These Gherkin files are executable specifications for work that is **not impleme
 
 Issue references:
 
-- Contact and waitlist forms: #2, #13
 - Lead capture and the sales-site epic: #11
 - Launch gate (sitemap, social cards, privacy, accessibility pass): #16
 - Direct messages, events, group video, guest links, and courses: roadmap Soon / Planned
+
+The early-access contact and waitlist form is implemented. Default pages stay on Coming soon until `/api/contact` is enabled. Active coverage lives in `test/features/early_access_form.feature`.

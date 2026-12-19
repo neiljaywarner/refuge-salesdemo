@@ -11,11 +11,20 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
 };
 
-export function startStaticServer(rootDir) {
+export function startStaticServer(rootDir, { contactApi } = {}) {
   const root = resolve(rootDir);
   const server = createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     let pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/api/contact') {
+      if (!contactApi) {
+        res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ enabled: false }));
+        return;
+      }
+      contactApi(req, res);
+      return;
+    }
     if (pathname.endsWith('/')) pathname += 'index.html';
     const file = normalize(join(root, pathname));
     const rel = relative(root, file);

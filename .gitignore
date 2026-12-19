@@ -3,3 +3,6 @@ node_modules/
 src/contact.js.deps
 src/contact.js.map
 coverage/
+deploy/.env
+data/
+maestro/results/
