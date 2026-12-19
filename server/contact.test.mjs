@@ -414,6 +414,134 @@ export async function runContactTests(check) {
     await overridden.close();
   }
 
+  const hangingFetch = (url, init) => new Promise((resolve, reject) => {
+    const signal = init?.signal;
+    if (signal?.aborted) {
+      reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }));
+      return;
+    }
+    signal?.addEventListener('abort', () => {
+      reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }));
+    });
+  });
+
+  const timedOut = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_DELIVERY_TIMEOUT_MS: '50',
+    }),
+    fetchImpl: hangingFetch,
+    log,
+  });
+  try {
+    const result = await api(timedOut.url, { method: 'POST', json: valid(), origin: timedOut.origin });
+    check(result.status === 502 && result.body.delivered === false && result.body.partial !== true, 'delivery timeout was treated as success');
+    check(/could not confirm/i.test(result.body.error || ''), 'delivery timeout was treated as confirmed non-delivery');
+  } finally {
+    await timedOut.close();
+  }
+
+  const partialTimeoutHook = await listen((req, res) => {
+    req.on('data', () => {});
+    req.on('end', () => {
+      res.writeHead(200);
+      res.end('ok');
+    });
+  });
+  const partialTimeout = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: `http://127.0.0.1:${partialTimeoutHook.address().port}/hook`,
+      RESEND_API_KEY: 're_test_key_redacted',
+      RESEND_API_URL: `http://127.0.0.1:${resend.address().port}`,
+      CONTACT_TO: DESTINATION,
+      CONTACT_FROM: FROM,
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_DELIVERY_TIMEOUT_MS: '50',
+      CONTACT_STORE: join(dir, 'timeout-partial.jsonl'),
+    }),
+    fetchImpl: async (url, init) => {
+      if (String(url).includes('/emails')) return hangingFetch(url, init);
+      return fetch(url, init);
+    },
+    log,
+  });
+  try {
+    const result = await api(partialTimeout.url, { method: 'POST', json: valid(), origin: partialTimeout.origin });
+    check(result.status === 502 && result.body.delivered === false && result.body.partial === true, 'partial timeout was not marked partial');
+    check(/do not send it again/i.test(result.body.error || ''), 'partial timeout did not tell the visitor to stop');
+    const stored = await readFile(join(dir, 'timeout-partial.jsonl'), 'utf8');
+    check(stored.includes('"webhook"') && !stored.includes('resend'), 'partial timeout record kept the wrong channels');
+  } finally {
+    await partialTimeout.close();
+    await new Promise((resolve) => partialTimeoutHook.close(resolve));
+  }
+
+  const discordHits = [];
+  const discordHook = await listen((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      discordHits.push({ url: req.url || '', raw: Buffer.concat(chunks).toString('utf8') });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{}');
+    });
+  });
+  const discordBase = `http://127.0.0.1:${discordHook.address().port}/channels/1/webhooks/2/token?existing=1`;
+  const discordServer = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: discordBase,
+      CONTACT_WEBHOOK_FORMAT: 'discord',
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    log,
+  });
+  try {
+    const sent = await api(discordServer.url, {
+      method: 'POST',
+      json: valid({ name: '<@123> Mention' }),
+      origin: discordServer.origin,
+    });
+    check(sent.body.delivered === true, 'discord webhook delivery failed');
+    check(discordHits.length === 1, 'discord webhook was not called once');
+    if (discordHits[0]) {
+      check(discordHits[0].url.includes('wait=true'), 'discord webhook URL is missing wait=true');
+      check(discordHits[0].url.includes('existing=1'), 'discord webhook URL dropped existing query params');
+      const payload = JSON.parse(discordHits[0].raw);
+      check(payload.allowed_mentions?.parse?.length === 0, 'discord webhook payload is missing allowed_mentions.parse=[]');
+      check(String(payload.content).includes('<@123>'), 'discord webhook body dropped the submitted text');
+    }
+  } finally {
+    await discordServer.close();
+    await new Promise((resolve) => discordHook.close(resolve));
+  }
+
+  const indexPageServer = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    log,
+  });
+  try {
+    for (const page of ['/contact/index.html', '/waitlist/index.html']) {
+      const sent = await api(indexPageServer.url, {
+        method: 'POST',
+        json: valid({ page }),
+        origin: indexPageServer.origin,
+      });
+      check(sent.body.delivered === true, `page ${page} was rejected or not delivered`);
+    }
+    const badPage = await api(indexPageServer.url, {
+      method: 'POST',
+      json: valid({ page: '/other/index.html' }),
+      origin: indexPageServer.origin,
+    });
+    check(badPage.status === 400 && badPage.body.delivered !== true, 'unrelated index.html path was accepted');
+  } finally {
+    await indexPageServer.close();
+  }
+
   const dev = spawn(process.execPath, ['server/dev.mjs'], {
     cwd: fileURLToPath(new URL('..', import.meta.url)),
     env: {

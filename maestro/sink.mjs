@@ -1,7 +1,8 @@
 // Local stand-in for a webhook inbox and the Resend email API.
 // Writes captured bodies under maestro/results. Does not write the Authorization header.
 import { createServer } from 'node:http';
-import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, rename, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,5 +37,8 @@ function listen(kind) {
 const webhook = await listen('webhook');
 const resend = await listen('resend');
 const ports = { webhook: webhook.address().port, resend: resend.address().port };
-await writeFile(join(dir, 'ports.json'), JSON.stringify(ports));
+const portsPath = join(dir, 'ports.json');
+const portsTemp = join(dir, `ports.${randomUUID()}.tmp`);
+await writeFile(portsTemp, JSON.stringify(ports));
+await rename(portsTemp, portsPath);
 console.log(`sink webhook=${ports.webhook} resend=${ports.resend}`);

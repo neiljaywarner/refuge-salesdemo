@@ -9,6 +9,10 @@ import { pathToFileURL } from 'node:url';
 
 const EMAIL = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const PAGE = /^\/[a-z0-9/_-]{0,80}$/i;
+const PAGE_ALIASES = new Set([
+  '/contact/index.html',
+  '/waitlist/index.html',
+]);
 const UNCONFIRMED_MESSAGE = 'We could not confirm whether that request was delivered. Please wait before trying again.';
 
 function emailAddress(value) {
@@ -62,6 +66,7 @@ export function readConfig(env = process.env) {
     minFillMs: integer(env.CONTACT_MIN_FILL_MS, 2000),
     rateLimit: integer(env.CONTACT_RATE_LIMIT, 5),
     rateWindowMs: integer(env.CONTACT_RATE_WINDOW_MS, 60 * 60 * 1000),
+    deliveryTimeoutMs: integer(env.CONTACT_DELIVERY_TIMEOUT_MS, 10_000),
     trustProxy: env.TRUST_PROXY === '1',
     channels,
     enabled: channels.length > 0,
@@ -90,7 +95,9 @@ function validate(input, config) {
   if (!role || role.length > 120) return { error: 'Enter your role or interest. Nothing was sent.' };
   if (!community || community.length > 120) return { error: 'Enter your community name. Nothing was sent.' };
   if (!emailOk(email) || email.length > 120) return { error: 'Enter a valid reply email. Nothing was sent.' };
-  if (page && !PAGE.test(page)) return { error: 'That request could not be read. Nothing was sent.' };
+  if (page && !PAGE.test(page) && !PAGE_ALIASES.has(page)) {
+    return { error: 'That request could not be read. Nothing was sent.' };
+  }
 
   if (config.minFillMs > 0) {
     const filledMs = Number(input.filledMs);
@@ -129,6 +136,36 @@ async function releaseResponse(res) {
   }
 }
 
+function deliverySignal(config) {
+  const ms = config.deliveryTimeoutMs;
+  return ms > 0 ? AbortSignal.timeout(ms) : undefined;
+}
+
+function isDeliveryAbort(error) {
+  return error?.name === 'AbortError' || error?.name === 'TimeoutError';
+}
+
+async function deliveryFetch(fetchImpl, url, init, channel) {
+  const signal = deliverySignal(init.config);
+  const { config: _drop, ...fetchInit } = init;
+  if (signal) fetchInit.signal = signal;
+  try {
+    return await fetchImpl(url, fetchInit);
+  } catch (error) {
+    if (isDeliveryAbort(error)) {
+      throw Object.assign(error, { channel });
+    }
+    throw error;
+  }
+}
+
+function webhookPostUrl(config) {
+  if (config.webhookFormat !== 'discord') return config.webhookUrl;
+  const url = new URL(config.webhookUrl);
+  url.searchParams.set('wait', 'true');
+  return url.href;
+}
+
 async function deliverWebhook(config, entry, fetchImpl) {
   const text = messageText(entry);
   let headers;
@@ -138,7 +175,7 @@ async function deliverWebhook(config, entry, fetchImpl) {
     body = text;
   } else if (config.webhookFormat === 'discord') {
     headers = { 'Content-Type': 'application/json' };
-    body = JSON.stringify({ content: text });
+    body = JSON.stringify({ content: text, allowed_mentions: { parse: [] } });
   } else {
     headers = { 'Content-Type': 'application/json' };
     body = JSON.stringify({
@@ -153,7 +190,12 @@ async function deliverWebhook(config, entry, fetchImpl) {
       receivedAt: entry.receivedAt,
     });
   }
-  const res = await fetchImpl(config.webhookUrl, { method: 'POST', headers, body });
+  const res = await deliveryFetch(fetchImpl, webhookPostUrl(config), {
+    config,
+    method: 'POST',
+    headers,
+    body,
+  }, 'webhook');
   try {
     if (!res.ok) throw Object.assign(new Error('webhook failed'), { channel: 'webhook', status: res.status });
   } finally {
@@ -162,7 +204,8 @@ async function deliverWebhook(config, entry, fetchImpl) {
 }
 
 async function deliverResend(config, entry, fetchImpl) {
-  const res = await fetchImpl(`${config.resendApiUrl}/emails`, {
+  const res = await deliveryFetch(fetchImpl, `${config.resendApiUrl}/emails`, {
+    config,
     method: 'POST',
     headers: {
       Authorization: `Bearer ${config.resendKey}`,
@@ -175,7 +218,7 @@ async function deliverResend(config, entry, fetchImpl) {
       subject: `Refuge early access: ${entry.community}`.slice(0, 140),
       text: messageText(entry),
     }),
-  });
+  }, 'resend');
   try {
     if (!res.ok) throw Object.assign(new Error('email failed'), { channel: 'resend', status: res.status });
   } finally {

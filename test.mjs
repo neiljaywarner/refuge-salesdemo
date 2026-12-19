@@ -362,7 +362,7 @@ for (const file of publicFiles) {
   check(!/BEGIN [A-Z ]*PRIVATE KEY/.test(text), `${file} contains a private key`);
   check(!/\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]+)\b/.test(text), `${file} contains a secret-like token`);
   const emails = text.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) || [];
-  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !e.includes('example.com') && !roleAddresses.has(e.toLowerCase()));
+  const publicEmails = emails.filter((e) => !e.endsWith('.svg') && !roleAddresses.has(e.toLowerCase()));
   check(publicEmails.length === 0, `${file} exposes an address that is not a role address: ${publicEmails.join(', ')}`);
 }
 
