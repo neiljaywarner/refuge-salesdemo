@@ -30,10 +30,10 @@ for (const file of jsFiles) {
 
 function commandExists(command) {
   try {
-    execFileSync('bash', ['-lc', `command -v ${command}`], { stdio: 'pipe' });
+    execFileSync(command, ['--version'], { stdio: 'pipe' });
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    return error?.code !== 'ENOENT';
   }
 }
 

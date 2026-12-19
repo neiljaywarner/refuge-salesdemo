@@ -59,10 +59,10 @@ The site itself stays dependency-free. Test tooling uses locked npm devDependenc
 npm ci
 npm test          # honesty checks, widget tests, Gherkin journeys, analysis, Maestro YAML parse
 node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, screenshots, and no public email
-node --test test/widget test/pending
+node --test test/widget/*.test.mjs test/pending/*.test.mjs
 node test/bdd_runner.mjs
 ```
 
 Active Gherkin journeys live in [`test/features/`](test/features/). Unimplemented work is isolated under [`test/features/pending/`](test/features/pending/), [`test/pending/`](test/pending/), and [`test/pending/maestro/`](test/pending/maestro/) with `@pending` tags or `skip: 'Pending: ...'`. Those specs never fail CI on `main`.
 
-Maestro black-box flows live in [`.maestro/`](.maestro/). Serve `public/` on port 4173, then run `maestro test .maestro`. CI only parses the YAML so the suite stays fast.
+Maestro black-box flows live in [`.maestro/`](.maestro/). Serve `public/` on loopback port 4173 (`python3 -m http.server 4173 --bind 127.0.0.1 --directory public`), then run `maestro test .maestro`. CI only parses the YAML so the suite stays fast.

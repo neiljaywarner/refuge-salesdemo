@@ -72,7 +72,7 @@ function validateFlow(file, { pending }) {
   return errors;
 }
 
-const active = walkYaml(ACTIVE_DIR).filter((file) => !file.includes(`${join('.maestro', 'pending')}`));
+const active = walkYaml(ACTIVE_DIR);
 const pending = walkYaml(PENDING_DIR);
 const failures = [];
 

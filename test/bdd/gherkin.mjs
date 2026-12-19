@@ -43,7 +43,9 @@ export function parseFeature(source, filename = 'unknown.feature') {
     }
     const stepMatch = line.match(/^(Given|When|Then|And|But)\s+(.*)$/);
     if (!stepMatch) {
-      if (mode === 'feature' || mode === 'background' || mode === 'scenario') continue;
+      const stepsStarted = (mode === 'background' && feature.background.length > 0)
+        || (mode === 'scenario' && scenario && scenario.steps.length > 0);
+      if (!stepsStarted && (mode === 'feature' || mode === 'background' || mode === 'scenario')) continue;
       throw new Error(`${filename}: unsupported Gherkin line: ${line}`);
     }
     const step = { keyword: stepMatch[1], text: stepMatch[2].trim() };

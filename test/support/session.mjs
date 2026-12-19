@@ -31,8 +31,19 @@ function normalizeText(value) {
 export function isVisible(element) {
   if (!element || element.nodeType !== 1) return false;
   if (element.closest('[hidden]')) return false;
-  const style = element.ownerDocument.defaultView.getComputedStyle(element);
-  if (style.display === 'none' || style.visibility === 'hidden') return false;
+
+  const details = element.closest('details');
+  if (details && !details.open) {
+    const summary = details.querySelector(':scope > summary');
+    if (!summary || (element !== summary && !summary.contains(element))) return false;
+  }
+
+  let current = element;
+  while (current && current.nodeType === 1) {
+    const style = current.ownerDocument.defaultView.getComputedStyle(current);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    current = current.parentElement;
+  }
   return true;
 }
 

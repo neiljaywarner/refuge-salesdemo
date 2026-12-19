@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -18,7 +18,9 @@ export function startStaticServer(rootDir) {
     let pathname = decodeURIComponent(url.pathname);
     if (pathname.endsWith('/')) pathname += 'index.html';
     const file = normalize(join(root, pathname));
-    if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+    const rel = relative(root, file);
+    const outsideRoot = rel.startsWith('..') || isAbsolute(rel);
+    if (outsideRoot || !existsSync(file) || !statSync(file).isFile()) {
       const notFound = join(root, '404.html');
       res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
       res.end(existsSync(notFound) ? readFileSync(notFound) : 'Not found');
