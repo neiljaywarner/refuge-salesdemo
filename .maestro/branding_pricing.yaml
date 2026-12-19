@@ -1,0 +1,19 @@
+# Proposed pricing, roadmap honesty, and Refuge branding.
+url: http://127.0.0.1:4173/pricing/
+---
+- launchApp
+- assertVisible: '\$49/mo \(proposed\) for a community or group\.'
+- assertVisible: "Nothing is for sale yet, and pricing may change."
+- assertVisible: 'Events \(coming soon\)'
+- assertVisible: 'Direct messages \(coming soon\)'
+- tapOn: "Roadmap"
+- assertVisible: "Now, soon, and planned."
+- assertVisible: "Direct messages"
+- assertVisible: "Events"
+- tapOn: "Compare"
+- assertVisible:
+    text: ".*Powered by GIPHY.*"
+- scrollUntilVisible:
+    element: "Refuge vs Circle"
+    direction: DOWN
+- assertVisible: "Refuge vs Circle"

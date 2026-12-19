@@ -1,0 +1,10 @@
+# Pending: roadmap Soon / Planned journeys and launch gate #16.
+tags:
+  - pending
+url: http://127.0.0.1:4173
+---
+- launchApp
+- assertVisible: "Create event"
+- assertVisible: "Direct messages"
+- openLink: http://127.0.0.1:4173/privacy/
+- assertVisible: "Privacy"

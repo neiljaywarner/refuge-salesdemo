@@ -1,0 +1,24 @@
+# Accessibility-friendly selectors: visible labels and live playground status.
+# The skip link is visually hidden until focused, so this flow checks the
+# visible main navigation and polite theme status instead.
+url: http://127.0.0.1:4173
+---
+- launchApp
+- assertVisible: "Home"
+- assertVisible: "Products"
+- assertVisible: "Pricing"
+- assertVisible: "Pilots"
+- assertVisible: "Contact"
+- tapOn: "Monastic Dark"
+- assertVisible: "Previewing Monastic Dark reading theme."
+- scrollUntilVisible:
+    element:
+      text: "Tap to preview animated text"
+    direction: DOWN
+- tapOn: "Tap to preview animated text"
+- scrollUntilVisible:
+    element:
+      text: ".*Way to finish your first 5K!.*"
+    direction: DOWN
+- assertVisible:
+    text: ".*Way to finish your first 5K!.*"

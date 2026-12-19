@@ -1,0 +1,18 @@
+# Interactive calm playground: themes, intent tags, and quiet care.
+url: http://127.0.0.1:4173
+---
+- launchApp
+- assertVisible: "Calm Community Preview"
+- assertVisible: "Clean Slate"
+- tapOn: "Sage"
+- assertVisible: "Previewing Sage reading theme."
+- tapOn: "High Contrast"
+- assertVisible: "Previewing High Contrast reading theme."
+- tapOn: "Prayer Request"
+- assertVisible:
+    text: ".*Prayer note: Surgery on Thursday morning.*"
+- tapOn: "I am praying"
+- assertVisible: "Praying noted quietly for the organizer."
+- tapOn: "Comfort Only"
+- tapOn: "Send quiet care"
+- assertVisible: "Quiet care sent gently with zero noisy alerts."

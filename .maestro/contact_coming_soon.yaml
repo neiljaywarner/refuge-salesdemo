@@ -1,0 +1,17 @@
+# Contact and waitlist stay coming-soon until the server enables the form.
+url: http://127.0.0.1:4173/contact/
+---
+- launchApp
+- assertVisible: "Request early access"
+- assertVisible: "Contact is coming soon"
+- assertVisible:
+    text: ".*This site is not collecting messages yet.*"
+- assertVisible: "sales@refugesite.com"
+- assertVisible: "support@refugesite.com"
+- assertNotVisible: "Role or interest"
+- tapOn:
+    text: "Coming soon"
+- assertVisible: "Contact is coming soon. Thanks for your interest!"
+- openLink: http://127.0.0.1:4173/waitlist/
+- assertVisible: "Contact is coming soon"
+- assertVisible: "Coming soon"
