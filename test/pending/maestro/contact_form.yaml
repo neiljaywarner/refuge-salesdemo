@@ -1,0 +1,10 @@
+# Pending: issues #2 and #13. Contact form is not implemented.
+tags:
+  - pending
+url: http://127.0.0.1:4173/contact/
+---
+- launchApp
+- assertVisible: "Send message"
+- tapOn: "Send message"
+- assertVisible:
+    text: ".*Enter a reply address.*"

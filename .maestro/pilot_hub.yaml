@@ -1,0 +1,32 @@
+# Organizer FAQ, partner chapters, and the 3-minute demo script.
+url: http://127.0.0.1:4173/pilot/
+---
+- launchApp
+- assertVisible: "Plain answers for organizers, partners, and investors."
+- assertVisible: "How a proposed white-glove pilot works"
+- scrollUntilVisible:
+    element:
+      text: ".*Organizer FAQ.*"
+    direction: DOWN
+- tapOn:
+    text: ".*past introductions or weekly notes.*"
+- assertVisible:
+    text: ".*spreadsheet import.*"
+- scrollUntilVisible:
+    element:
+      text: "Northside Study Circle"
+    direction: DOWN
+- assertVisible: "Oak Park Running Chapter"
+- assertVisible: "Westside Golf League"
+- scrollUntilVisible:
+    element:
+      text: ".*3-minute live demo walkthrough.*"
+    direction: DOWN
+- assertVisible: "Events"
+- assertVisible:
+    text: ".*Direct messages.*"
+- scrollUntilVisible:
+    element:
+      text: "Print or save 1-page summary"
+    direction: DOWN
+- assertVisible: "Print or save 1-page summary"

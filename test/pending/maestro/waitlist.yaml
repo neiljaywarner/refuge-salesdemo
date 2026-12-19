@@ -1,0 +1,10 @@
+# Pending: issues #2 and #11. Waitlist signup is not implemented.
+tags:
+  - pending
+url: http://127.0.0.1:4173/waitlist/
+---
+- launchApp
+- assertVisible: "Join the waitlist"
+- tapOn: "Join the waitlist"
+- assertVisible:
+    text: ".*Waitlist request saved.*"

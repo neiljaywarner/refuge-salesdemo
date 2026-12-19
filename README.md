@@ -48,11 +48,21 @@ The live pages do not load that island; static HTML plus `site.js` is enough.
 
 ## CI & CodeRabbit
 
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `node test.mjs` and `git diff --exit-code public/` on every pull request and push to `main`.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm ci`, `npm test`, and `git diff --exit-code public/` on every pull request and push to `main`.
 - [`.coderabbit.yaml`](.coderabbit.yaml) excludes generated `public/**` and compiled `src/contact.js` from diff noise while enforcing plain language, strict CSP (`style-src 'self'`), `noindex`, and zero leaks.
 
 ## Tests
 
+The site itself stays dependency-free. Test tooling uses locked npm devDependencies (`jsdom`, `yaml`) plus the Dart SDK for the optional Jaspr contact island.
+
 ```bash
+npm ci
+npm test          # honesty checks, widget tests, Gherkin journeys, analysis, Maestro YAML parse
 node test.mjs     # rebuilds public/ and checks pricing, roadmap, waitlist, toast, noindex, screenshots, and no public email
+node --test test/widget test/pending
+node test/bdd_runner.mjs
 ```
+
+Active Gherkin journeys live in [`test/features/`](test/features/). Unimplemented work is isolated under [`test/features/pending/`](test/features/pending/), [`test/pending/`](test/pending/), and [`test/pending/maestro/`](test/pending/maestro/) with `@pending` tags or `skip: 'Pending: ...'`. Those specs never fail CI on `main`.
+
+Maestro black-box flows live in [`.maestro/`](.maestro/). Serve `public/` on port 4173, then run `maestro test .maestro`. CI only parses the YAML so the suite stays fast.

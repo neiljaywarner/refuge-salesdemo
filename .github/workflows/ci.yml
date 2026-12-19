@@ -14,5 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node test.mjs
+          cache: npm
+      - uses: dart-lang/setup-dart@v1
+      - run: npm ci
+      - run: npm test
       - run: git diff --exit-code public/

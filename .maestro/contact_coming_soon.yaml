@@ -1,0 +1,15 @@
+# Contact and waitlist stay coming-soon, with no public email address.
+url: http://127.0.0.1:4173/contact/
+---
+- launchApp
+- assertVisible: "Contact is coming soon."
+- assertVisible:
+    text: ".*no email address is listed here.*"
+- tapOn:
+    text: "Coming soon"
+    index: 1
+- assertVisible: "Contact is coming soon. Thanks for your interest!"
+- openLink: http://127.0.0.1:4173/waitlist/
+- assertVisible:
+    text: ".*waitlist and contact form are not open yet.*"
+- assertVisible: "Coming soon"

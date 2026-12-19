@@ -248,7 +248,8 @@ for (const cls of ['.faq-item', '.chapter-card', '.time-badge', '.milestone-list
 check(existsSync('.github/workflows/ci.yml'), 'missing .github/workflows/ci.yml (#19)');
 if (existsSync('.github/workflows/ci.yml')) {
   const ci = read('.github/workflows/ci.yml');
-  check(ci.includes('node test.mjs') && ci.includes('git diff --exit-code public/'), 'ci.yml must run node test.mjs and git diff --exit-code public/ (#19)');
+  check(ci.includes('npm test') && ci.includes('git diff --exit-code public/'), 'ci.yml must run npm test and git diff --exit-code public/ (#19)');
+  check(ci.includes('npm ci'), 'ci.yml must install locked test dependencies with npm ci');
 }
 check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
 if (existsSync('.coderabbit.yaml')) {
