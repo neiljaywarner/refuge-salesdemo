@@ -15,22 +15,33 @@
 <div class="banner" role="status"><strong>Demo, not live yet.</strong> This is a demonstration site. Nothing here is for sale, and all products shown are proposed.</div>
 <header class="site-header">
   <a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f3a5f"/><path d="M16 6 6 14v12h7v-7h6v7h7V14z" fill="#f4c95d"/></svg><span>Refuge</span></a>
-  <nav aria-label="Main"><a href="/">Home</a><a href="/products/">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/" aria-current="page">Roadmap</a><a href="/pricing/">Pricing</a><a href="/contact/">Contact</a></nav>
+  <button class="nav-toggle js-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="/">Home</a><a href="/products/">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/" aria-current="page">Roadmap</a><a href="/pricing/">Pricing</a><a href="/pilot/">Pilots</a><a href="/contact/">Contact</a></nav>
 </header>
 <main id="main">
 
-<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Where things stand as of Nov 28, 2026. Plans can change.</p></div></section>
-<section class="wrap block"><div class="grid3"><article class="card col-now"><h2>Now</h2><ul><li>A live community demo you can open in your browser at demo.refugesite.com.</li><li>Spaces and a feed for members.</li><li>Refuge already powers Belong on the Spectrum, a real faith-based community app with calm, sensory-friendly themes.</li><li>Small club demos: a running club schedule and a golf tee-time sheet.</li></ul></article><article class="card col-soon"><h2>Soon</h2><ul><li>Direct messages and events in the live demo, so members can message each other and see upcoming gatherings.</li><li>Group video calls with guest links.</li><li>Automatic nightly backups, tested so they can actually be restored.</li><li>Sample members and conversations in the demo, so it feels lived in.</li><li>Safe video-call links for visitors trying the demo.</li><li>Guided tours and a leader view in the demo.</li><li>Better phone layouts and accessibility.</li></ul></article><article class="card col-planned"><h2>Planned</h2><ul><li>Courses for teaching in sequence, usable by any community.</li><li>Use the app even with a weak or no signal, and catch up when you reconnect.</li><li>Your own colors, logo, and name for each community.</li><li>Pricing and pilot groups, once the product is ready. Nothing is for sale today.</li></ul></article></div>
+<section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 15, 2026. Plans may change.</p></div></section>
+<section class="wrap block"><div class="grid3"><article class="card col-now"><h2>Now</h2><ul><li>Spaces</li><li>Feed</li><li>A live community demo you can open in your browser at demo.refugesite.com.</li><li>Core community app foundation already running every week for a real faith-based community with calm, sensory-friendly themes.</li><li>Small club demos: a running club schedule and a golf tee-time sheet.</li></ul></article><article class="card col-soon"><h2>Soon</h2><ul><li>Direct messages</li><li>Events</li><li>Group video calls with guest links.</li><li>Automatic nightly backups, tested so they can actually be restored.</li><li>Sample members and conversations in the demo, so it feels lived in.</li><li>Safe video-call links for visitors trying the demo.</li><li>Guided tours and a leader view in the demo.</li><li>Better phone layouts and accessibility.</li></ul></article><article class="card col-planned"><h2>Planned</h2><ul><li>Courses for teaching in sequence, usable by any community.</li><li>Use the app even with a weak or no signal, and catch up when you reconnect.</li><li>Your own colors, logo, and name for each community.</li><li>Pricing and pilot groups, once the product is ready. Nothing is for sale today.</li></ul></article></div>
+<div class="card card-navy mt-2">
+  <h2>Already built behind the scenes vs. in progress (honest engineering snapshot)</h2>
+  <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
+  <ul>
+    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, automated two-client sync and data-isolation verification tests, pre-launch server deployment templates with an operator runbook, and per-group feature switches.</li>
+    <li><strong>In progress (pending verification):</strong> Real offline client app sync wiring in active review, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, member profile directory, and feed authoring polish.</li>
+    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout of the pre-launch sync server stack, phone emulator test recordings, and opening early white-glove onboarding &amp; early-access intake (<a href="/pilot/#investor-milestones">details on Pilots</a>).</li>
+  </ul>
+  <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
+</div>
 <p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
     <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
-<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-message="Contact is coming soon. Thanks for your interest!"></div>
 <script defer src="/assets/site.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readConfig, startServer } from './contact.mjs';
@@ -80,6 +80,10 @@ export async function runContactTests(check) {
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       received.push({ url: req.url, raw, headers: req.headers });
+      if (req.url === '/lost-acknowledgement') {
+        res.destroy();
+        return;
+      }
       const fail = req.url.includes('/fail');
       res.writeHead(fail ? 500 : 200, { 'Content-Type': 'text/plain' });
       res.end(fail ? 'nope' : 'ok');
@@ -200,7 +204,7 @@ export async function runContactTests(check) {
   try {
     const failed = await api(outage.url, { method: 'POST', json: valid(), origin: outage.origin });
     check(failed.status >= 500 && failed.body.delivered !== true, 'webhook failure was reported as sent');
-    check(/nothing was sent/i.test(failed.body.error || ''), 'webhook failure error is not honest');
+    check(/could not confirm/i.test(failed.body.error || ''), 'a webhook error was treated as confirmed non-delivery');
     let outageStored = false;
     try {
       await readFile(join(dir, 'outage.jsonl'), 'utf8');
@@ -209,6 +213,27 @@ export async function runContactTests(check) {
     check(!outageStored, 'a failed delivery was stored as if it succeeded');
   } finally {
     await outage.close();
+  }
+
+  const lostAcknowledgement = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: `http://127.0.0.1:${webhookPort}/lost-acknowledgement`,
+      CONTACT_MIN_FILL_MS: '0',
+    }),
+    log,
+  });
+  try {
+    const result = await api(lostAcknowledgement.url, {
+      method: 'POST',
+      json: valid(),
+      origin: lostAcknowledgement.origin,
+    });
+    const attempts = received.filter((hit) => hit.url === '/lost-acknowledgement');
+    check(attempts.length === 1 && attempts[0].raw.includes(REPLY), 'the webhook did not receive exactly one request before disconnecting');
+    check(result.status === 502 && result.body.delivered === false, 'the lost acknowledgement was treated as confirmed delivery');
+    check(/could not confirm/i.test(result.body.error || ''), 'the lost acknowledgement was treated as confirmed non-delivery');
+  } finally {
+    await lostAcknowledgement.close();
   }
 
   const tooFast = await startServer({
@@ -336,7 +361,7 @@ export async function runContactTests(check) {
   try {
     const failed = await api(webhookFirst.url, { method: 'POST', json: valid(), origin: webhookFirst.origin });
     check(failed.body.delivered !== true && failed.body.partial !== true, 'a webhook failure before email was treated as delivered');
-    check(/nothing was sent/i.test(failed.body.error || ''), 'a webhook failure before email did not say nothing was sent');
+    check(/could not confirm/i.test(failed.body.error || ''), 'a webhook error before email was treated as confirmed non-delivery');
     check(resendHits.length === resendBeforeEarlyFailure, 'email ran after the webhook had already failed');
   } finally {
     await webhookFirst.close();
@@ -414,4 +439,16 @@ export async function runContactTests(check) {
   await new Promise((resolve) => webhook.close(resolve));
   await new Promise((resolve) => resend.close(resolve));
   await rm(dir, { recursive: true, force: true });
+}
+
+const isDirect = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isDirect) {
+  const failures = [];
+  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  await runContactTests(check);
+  if (failures.length) {
+    console.error(`FAILED ${failures.length} check(s):`);
+    for (const f of failures) console.error(' - ' + f);
+    process.exit(1);
+  }
 }

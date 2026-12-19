@@ -15,12 +15,13 @@
 <div class="banner" role="status"><strong>Demo, not live yet.</strong> This is a demonstration site. Nothing here is for sale, and all products shown are proposed.</div>
 <header class="site-header">
   <a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f3a5f"/><path d="M16 6 6 14v12h7v-7h6v7h7V14z" fill="#f4c95d"/></svg><span>Refuge</span></a>
-  <nav aria-label="Main"><a href="/">Home</a><a href="/products/" aria-current="page">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/pricing/">Pricing</a><a href="/contact/">Contact</a></nav>
+  <button class="nav-toggle js-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="/">Home</a><a href="/products/" aria-current="page">Products</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/pricing/">Pricing</a><a href="/pilot/">Pilots</a><a href="/contact/">Contact</a></nav>
 </header>
 <main id="main">
 
 <section class="hero small"><div class="wrap"><p class="eyebrow"><span class="chip">Proposed</span> product</p><h1>Refuge for Churches and Groups</h1><p class="lead">Refuge started with a faith-based community and is built for the people who run groups like it: pastors, organizers, and volunteers.</p>
-<p class="cta"><a class="btn" href="/contact/">Request early access</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
+<p class="cta"><a class="btn js-contact-soon" href="/waitlist/">Start a pilot (Coming soon)</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
   <article class="card"><h3>Your branding</h3><p>Your name, logo, and colors, so your community looks like your community.</p></article>
@@ -34,11 +35,11 @@
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
     <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
-<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="site-toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-message="Contact is coming soon. Thanks for your interest!"></div>
 <script defer src="/assets/site.js"></script>
 </body>
 </html>
