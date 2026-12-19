@@ -91,11 +91,11 @@ const report = [
   'One line was appended on the server. It contains the visitor reply address and the channels that accepted the request. It does not contain the destination inbox.',
   '',
 ].join('\n');
-await (await import('node:fs/promises')).writeFile(join(results, 'payloads-redacted.md'), report);
 
 if (failures.length) {
   console.error(`DELIVERY CHECK FAILED ${failures.length}`);
   for (const failure of failures) console.error(` - ${failure}`);
   process.exit(1);
 }
+await (await import('node:fs/promises')).writeFile(join(results, 'payloads-redacted.md'), report);
 console.log('delivery check ok: webhook, email stand-in, submissions.jsonl; destination absent from the browser');

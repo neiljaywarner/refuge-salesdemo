@@ -20,10 +20,11 @@ function listen(handler) {
   });
 }
 
-async function api(base, { method = 'GET', json, origin } = {}) {
+async function api(base, { method = 'GET', json, origin, ip } = {}) {
   const headers = { Accept: 'application/json' };
   if (json) headers['Content-Type'] = 'application/json';
   if (origin) headers.Origin = origin;
+  if (ip) headers['X-Forwarded-For'] = ip;
   const res = await fetch(`${base}/api/contact`, {
     method,
     headers,
@@ -281,6 +282,33 @@ export async function runContactTests(check) {
     await limited.close();
   }
 
+  const hits = new Map();
+  let clock = 1_000_000;
+  const pruned = await startServer({
+    config: readConfig({
+      CONTACT_WEBHOOK_URL: webhookUrl,
+      CONTACT_MIN_FILL_MS: '0',
+      CONTACT_RATE_LIMIT: '5',
+      CONTACT_RATE_WINDOW_MS: '1000',
+      TRUST_PROXY: '1',
+    }),
+    now: () => clock,
+    hits,
+    log,
+  });
+  try {
+    const firstIp = await api(pruned.url, { method: 'POST', json: valid({ name: 'First IP' }), origin: pruned.origin, ip: '203.0.113.10' });
+    check(firstIp.body.delivered === true, 'rate-limit prune fixture did not accept the first IP');
+    check(hits.has('203.0.113.10'), 'rate-limit map did not record the first IP');
+    clock += 2000;
+    const secondIp = await api(pruned.url, { method: 'POST', json: valid({ name: 'Second IP' }), origin: pruned.origin, ip: '203.0.113.20' });
+    check(secondIp.body.delivered === true, 'rate-limit prune fixture did not accept the later IP');
+    check(!hits.has('203.0.113.10'), 'expired rate-limit entry was not removed');
+    check(hits.has('203.0.113.20') && hits.size === 1, 'rate-limit map kept more than the active client');
+  } finally {
+    await pruned.close();
+  }
+
   const mailed = await startServer({
     config: readConfig({
       RESEND_API_KEY: 're_test_key_redacted',
@@ -375,7 +403,7 @@ export async function runContactTests(check) {
     }),
     fetchImpl: async () => {
       overrideUsed = true;
-      return { ok: true };
+      return { ok: true, body: { cancel: async () => {} } };
     },
     log,
   });

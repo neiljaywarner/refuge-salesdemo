@@ -45,7 +45,7 @@ The contact and waitlist pages keep two states:
 - **Coming soon** (the default). Shown when `/api/contact` is missing, errors, or returns `{ "enabled": false }`. The button only shows the toast above. Nothing is stored or delivered.
 - **The form**, revealed only when `/api/contact` returns `{ "enabled": true }`. Fields are name, role or interest, community name, and a reply email, plus a hidden honeypot. The page confirms receipt when the response is `{ "delivered": true }`. Validation and configuration errors before sending say that nothing was sent. If the browser or server cannot confirm delivery, the page asks the visitor to wait. If two channels are configured and only one confirms receipt, the page asks the visitor to avoid sending a duplicate.
 
-The contact page, the waitlist page, and the footer list sales@refugesite.com and support@refugesite.com. Those are role addresses. The form's destination inbox stays in the server environment and is not written into the HTML, CSS, or client JavaScript. Resend is optional and is not configured.
+The contact page, the waitlist page, and the footer list sales@refugesite.com and support@refugesite.com. Those are the only public role addresses on this sales demo. They stay on the site because the early-access form does not replace them: a visitor can still write while the form is on Coming soon. Any other email address is forbidden in the HTML, CSS, or client JavaScript. The form's destination inbox stays in the server environment. Resend is optional and is not configured.
 
 ### What you configure
 
@@ -58,7 +58,7 @@ Pick **one** channel and put it in `/opt/refuge-salesdemo/deploy/.env` on the VP
 
 **Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
 
-The form stays on Coming soon until at least one channel is set. Requests are also appended on the server to `/data/submissions.jsonl` inside the `refuge-salesdemo-contact` container (Docker volume `contact_data`). That file contains reply addresses. It is not on the website.
+The form stays on Coming soon until at least one channel is set. After a successful delivery, the server tries to append the request to `/data/submissions.jsonl` inside the `refuge-salesdemo-contact` container (Docker volume `contact_data`). That write is best-effort: if it fails, the visitor still sees a successful delivery. The file contains reply addresses. It is not on the website.
 
 Spam controls: honeypot field, a 2 second minimum before submit (`CONTACT_MIN_FILL_MS`), at most 5 submissions per hour per IP, and server-side validation. The page does not ask for a card.
 
@@ -83,7 +83,7 @@ Do this only when you want the change on the server. This repository does not de
 ./deploy/deploy.sh
 ```
 
-The script runs `node build.mjs`, copies `public/`, `deploy/compose.yaml`, `deploy/Caddyfile`, and `server/contact.mjs` to `/opt/refuge-salesdemo`, runs `docker compose up -d`, and recreates the contact container so Node loads the updated `contact.mjs`. The first run pulls `node:22-alpine`. It does not upload `.env`. After you change `.env` or the contact module, run the script again (or `ssh refuge-vps 'cd /opt/refuge-salesdemo/deploy && docker compose up -d --force-recreate --no-deps contact'`) so the contact container picks up the new values.
+The script runs `node build.mjs`, copies `public/`, `deploy/compose.yaml`, `deploy/Caddyfile`, and `server/contact.mjs` to `/opt/refuge-salesdemo`, runs `docker compose up -d`, recreates the contact container so Node loads the updated `contact.mjs`, and recreates the salesdemo Caddy container so it loads the updated Caddyfile. It then checks that `/api/contact` through Caddy returns JSON with `enabled`. The first run pulls `node:22-alpine`. It does not upload `.env`. After you change `.env` or the contact module, run the script again so the contact container and Caddy pick up the new values.
 
 3. Open `https://salesdemo.refugesite.com/contact/`. Coming soon means the channel is unset or the container is down. Submit one request and confirm it arrived in the webhook or inbox. The success message appears only after that delivery.
 4. To see how many requests were stored, without printing them: `ssh refuge-vps 'docker exec refuge-salesdemo-contact wc -l /data/submissions.jsonl'`.

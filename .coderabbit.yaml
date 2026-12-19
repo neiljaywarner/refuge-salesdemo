@@ -17,7 +17,7 @@ reviews:
         Enforce strict CSP style-src 'self' (no .style. DOM mutations in JS; use CSS classes and custom properties), accessible focus states, and single-source config.
     - path: "test.mjs"
       instructions: |
-        Assert user-observable behavior, honest Now vs. Soon scoping, zero inline styles, zero technical buzzwords or stack jargon in HTML, and zero PII, emails, or secrets.
+        Assert user-observable behavior, honest Now vs. Soon scoping, zero inline styles, zero technical buzzwords or stack jargon in HTML, and zero PII, emails, or secrets. The only public emails allowed on this sales demo are the role addresses sales@refugesite.com and support@refugesite.com; the contact form does not replace them.
     - path: "deploy/**"
       instructions: |
         Preserve X-Robots-Tag "noindex, nofollow" and strict Content-Security-Policy headers (style-src 'self', form-action 'none').

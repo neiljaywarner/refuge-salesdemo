@@ -870,7 +870,7 @@ const earlyAccessPage = `
 <section class="wrap block"><div id="contact-root">
   <div class="card form-card coming-soon-card" id="contact-soon">
     <h2>Contact is coming soon</h2>
-    <p>This deploy is not collecting messages yet. Nothing you submit will be sent.</p>
+    <p>This site is not collecting messages yet. Nothing you submit will be sent.</p>
     <button type="button" class="btn js-contact-soon">${esc(offer.comingSoonLabel)}</button>
   </div>
   <form id="contact-form" hidden class="card form-card contact-form" novalidate>

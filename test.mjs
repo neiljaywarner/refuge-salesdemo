@@ -96,6 +96,8 @@ for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
   check(html.includes(offer.priceLabel), `${name} page does not show the proposed price`);
   check(/Nothing is for sale yet/i.test(html), `${name} page dropped "Nothing is for sale yet"`);
   check(/Contact is coming soon/i.test(html), `${name} page is missing the coming-soon heading`);
+  check(/This site is not collecting messages yet/.test(html), `${name} page is missing the visitor-facing coming-soon copy`);
+  check(!/This deploy/.test(html), `${name} page still uses deploy wording`);
   check(/id="contact-soon"/.test(html), `${name} page is missing the coming-soon fallback`);
   check(/js-contact-soon/.test(html), `${name} page is missing the coming-soon CTA class`);
   check(/mailto:sales@refugesite.com/.test(html), `${name} page is missing the sales address`);
@@ -302,6 +304,8 @@ check(compose.includes('contact.mjs') && compose.includes('CONTACT_WEBHOOK_URL')
 check(caddy.includes('/api'), 'Caddy does not route /api to the contact endpoint');
 check(deploySh.includes('contact.mjs'), 'deploy.sh does not upload the contact endpoint');
 check(/force-recreate/.test(deploySh) && /--no-deps contact/.test(deploySh), 'deploy.sh does not reload the contact process after updating contact.mjs');
+check(/--force-recreate --no-deps salesdemo/.test(deploySh), 'deploy.sh does not recreate Caddy after updating the Caddyfile');
+check(deploySh.includes('/api/contact') && deploySh.includes('enabled'), 'deploy.sh does not verify that /api/contact is active after upgrade');
 check(existsSync('maestro/flows/coming-soon.yaml') && existsSync('maestro/flows/success.yaml') && existsSync('maestro/flows/honeypot.yaml') && existsSync('maestro/flows/min-fill.yaml') && existsSync('maestro/flows/failure.yaml') && existsSync('maestro/run.sh'), 'Maestro visitor flows are missing');
 check(existsSync('.github/workflows/contact-form.yml'), 'contact form workflow is missing');
 
@@ -347,6 +351,10 @@ for (const file of publicFiles) {
   check(!/\bauxano\b/i.test(text), `${file} exposes private partner name "Auxano"`);
   check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
+  // Public role addresses are required on this sales demo. The early-access form
+  // does not replace them: visitors still need a way to write while the form is
+  // on Coming soon. Personal inboxes and any other address stay forbidden.
+  // See docs/early-access.md and README.md.
   const roleAddresses = new Set(['sales@refugesite.com', 'support@refugesite.com']);
   const mailtos = text.match(/mailto:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
   const unexpected = mailtos.filter((link) => !roleAddresses.has(link.slice('mailto:'.length).toLowerCase()));

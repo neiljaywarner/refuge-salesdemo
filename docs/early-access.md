@@ -11,7 +11,7 @@ The contact page, the waitlist page, and the site footer show two public role ad
 | sales@refugesite.com | Pilots and pricing |
 | support@refugesite.com | Help |
 
-Porkbun forwards both to Neil's Gmail. That personal address is not written here or on the site. These links are separate from the form. The form still posts to `/api/contact`, and a successful submit is still appended to `submissions.jsonl`. Resend is optional and is not configured.
+Porkbun forwards both to Neil's Gmail. That personal address is not written here or on the site. These links are separate from the form. The form still posts to `/api/contact`. After a successful delivery, the server tries to append the request to `submissions.jsonl`. That write is best-effort: if it fails, the server still returns `delivered: true`. Resend is optional and is not configured.
 
 ```
 browser  -- GET/POST /api/contact -->  Caddy  -->  contact.mjs
@@ -54,7 +54,7 @@ From the Mac, after this branch is merged, and only when you want it live:
 ./deploy/deploy.sh
 ```
 
-The script rebuilds `public/`, copies the site, Compose, Caddy, and `server/contact.mjs`, runs `docker compose up -d`, and recreates the contact container so Node loads the new file. It does not upload `.env`. A first run pulls `node:22-alpine`.
+The script rebuilds `public/`, copies the site, Compose, Caddy, and `server/contact.mjs`, runs `docker compose up -d`, recreates the contact container so Node loads the new file, and recreates the salesdemo Caddy container so it loads the updated Caddyfile. It then checks that `GET /api/contact` through Caddy returns JSON with `enabled`. It does not upload `.env`. A first run pulls `node:22-alpine`.
 
 Caddy on the salesdemo container proxies `/api/*` to `contact:8787` and serves the files. The shared Caddy snippet is unchanged. No host port is published.
 
@@ -97,4 +97,4 @@ GitHub Actions runs both `node test.mjs` and `bash maestro/run.sh` on pull reque
 
 ## Privacy
 
-The only addresses on the site are sales@refugesite.com and support@refugesite.com. A personal inbox does not belong in `build.mjs`, the generated HTML, CSS, client JavaScript, or these docs. `CONTACT_TO` and `CONTACT_WEBHOOK_URL` are server environment only. `submissions.jsonl` holds reply addresses; it is on a Docker volume, not in the web root. Do not commit `deploy/.env` or `maestro/results/`.
+The only addresses on the site are sales@refugesite.com and support@refugesite.com. Those two public role addresses are required on this sales demo so a visitor can still write when the form is on Coming soon. They are not a personal inbox, and the contact form does not replace them. Any other email address is forbidden in `build.mjs`, the generated HTML, CSS, client JavaScript, or these docs. `CONTACT_TO` and `CONTACT_WEBHOOK_URL` are server environment only. `submissions.jsonl` holds reply addresses; it is on a Docker volume, not in the web root. A successful delivery still returns `delivered: true` if appending that file fails. Do not commit `deploy/.env` or `maestro/results/`.

@@ -121,6 +121,14 @@ function plainTextWebhook(config) {
   return host === 'ntfy.sh' || host.endsWith('.ntfy.sh') || host.startsWith('ntfy.');
 }
 
+async function releaseResponse(res) {
+  try {
+    await res?.body?.cancel();
+  } catch {
+    // The body may already be locked or consumed.
+  }
+}
+
 async function deliverWebhook(config, entry, fetchImpl) {
   const text = messageText(entry);
   let headers;
@@ -146,7 +154,11 @@ async function deliverWebhook(config, entry, fetchImpl) {
     });
   }
   const res = await fetchImpl(config.webhookUrl, { method: 'POST', headers, body });
-  if (!res.ok) throw Object.assign(new Error('webhook failed'), { channel: 'webhook', status: res.status });
+  try {
+    if (!res.ok) throw Object.assign(new Error('webhook failed'), { channel: 'webhook', status: res.status });
+  } finally {
+    await releaseResponse(res);
+  }
 }
 
 async function deliverResend(config, entry, fetchImpl) {
@@ -164,7 +176,11 @@ async function deliverResend(config, entry, fetchImpl) {
       text: messageText(entry),
     }),
   });
-  if (!res.ok) throw Object.assign(new Error('email failed'), { channel: 'resend', status: res.status });
+  try {
+    if (!res.ok) throw Object.assign(new Error('email failed'), { channel: 'resend', status: res.status });
+  } finally {
+    await releaseResponse(res);
+  }
 }
 
 async function persist(config, entry) {
@@ -222,10 +238,19 @@ export function createHandler(config, deps = {}) {
   const fetchImpl = deps.fetch || globalThis.fetch;
   const now = deps.now || Date.now;
   const log = deps.log || ((line) => console.log(line));
-  const hits = new Map();
+  const hits = deps.hits || new Map();
+
+  function pruneHits(at) {
+    for (const [key, times] of hits) {
+      const recent = times.filter((time) => at - time < config.rateWindowMs);
+      if (recent.length === 0) hits.delete(key);
+      else hits.set(key, recent);
+    }
+  }
 
   function limited(ip, at) {
-    const recent = (hits.get(ip) || []).filter((time) => at - time < config.rateWindowMs);
+    pruneHits(at);
+    const recent = hits.get(ip) || [];
     if (recent.length >= config.rateLimit) {
       hits.set(ip, recent);
       return true;
@@ -346,8 +371,8 @@ export function createHandler(config, deps = {}) {
   };
 }
 
-export function startServer({ config = readConfig(), port = 0, host = '127.0.0.1', fetchImpl, log } = {}) {
-  const handler = createHandler(config, { fetch: fetchImpl, log });
+export function startServer({ config = readConfig(), port = 0, host = '127.0.0.1', fetchImpl, log, now, hits } = {}) {
+  const handler = createHandler(config, { fetch: fetchImpl, log, now, hits });
   const server = createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) {

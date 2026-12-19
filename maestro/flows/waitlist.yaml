@@ -4,7 +4,7 @@ tags:
 ---
 - launchApp
 - assertVisible: "Role or interest"
-- assertVisible: "$49/mo"
+- assertVisible: '\$49/mo'
 - assertVisible: "Proposed"
 - assertNotVisible: "Contact is coming soon"
 - takeScreenshot:
