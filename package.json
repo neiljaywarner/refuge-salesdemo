@@ -4,9 +4,9 @@
   "type": "module",
   "description": "Test tooling for the Refuge sales demo static site. The site itself stays dependency-free.",
   "scripts": {
-    "test": "node test.mjs && node --test test/widget/*.test.mjs test/pending/*.test.mjs && node test/bdd_runner.mjs && node test/analyze.mjs && node test/parse_maestro.mjs",
+    "test": "node test.mjs && node build.mjs && REFUGE_SITE_PREBUILT=1 node --test test/widget/*.test.mjs test/pending/*.test.mjs && node test/bdd_runner.mjs && node test/analyze.mjs && node test/parse_maestro.mjs",
     "test:bdd": "node test/bdd_runner.mjs",
-    "test:widget": "node --test test/widget/*.test.mjs",
+    "test:widget": "node build.mjs && REFUGE_SITE_PREBUILT=1 node --test test/widget/*.test.mjs",
     "analyze": "node test/analyze.mjs",
     "parse:maestro": "node test/parse_maestro.mjs"
   },
