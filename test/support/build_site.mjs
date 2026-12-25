@@ -1,21 +1,28 @@
 import { execSync } from 'node:child_process';
-import { closeSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  linkSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
-function lockPath(root) {
+export function lockPath(root) {
   const key = createHash('sha1').update(root).digest('hex');
   return join(tmpdir(), `refuge-salesdemo-build-${key}.lock`);
 }
 
-function processAlive(pid) {
+export function processAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    return error?.code === 'EPERM';
   }
 }
 
@@ -23,32 +30,61 @@ function wait(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-export function buildSite(root) {
-  const lock = lockPath(root);
+function acquireLock(lock, timeoutMs = 30000) {
   const started = Date.now();
+  const payload = String(process.pid);
+  let attempt = 0;
+
   while (true) {
+    const tmp = `${lock}.${process.pid}.${++attempt}.tmp`;
+    writeFileSync(tmp, payload, { mode: 0o600 });
     try {
-      const fd = openSync(lock, 'wx');
-      writeFileSync(fd, String(process.pid));
-      closeSync(fd);
-      break;
+      linkSync(tmp, lock);
+      return;
     } catch (error) {
       if (error?.code !== 'EEXIST') throw error;
       try {
-        const pid = Number(readFileSync(lock, 'utf8'));
-        if (!processAlive(pid)) unlinkSync(lock);
+        const raw = readFileSync(lock, 'utf8').trim();
+        if (raw === '') {
+          // Defense-in-depth for any external non-atomic lock writer: allow a brief grace window.
+          const ageMs = Date.now() - statSync(lock).mtimeMs;
+          if (ageMs > 2000) unlinkSync(lock);
+        } else {
+          const pid = Number(raw);
+          if (!processAlive(pid)) unlinkSync(lock);
+        }
       } catch {
         // Another waiter may already have replaced or removed the lock.
       }
-      if (Date.now() - started > 30000) {
+      if (Date.now() - started > timeoutMs) {
         throw new Error('Timed out waiting to rebuild public/');
       }
       wait(50);
+    } finally {
+      try {
+        unlinkSync(tmp);
+      } catch {
+        // Temp file may already be gone.
+      }
     }
   }
+}
+
+export function buildSite(root, { env = process.env, runBuild } = {}) {
+  if (env.REFUGE_SITE_PREBUILT === '1' && existsSync(join(root, 'public', 'index.html'))) {
+    return false;
+  }
+
+  const lock = lockPath(root);
+  acquireLock(lock);
 
   try {
-    execSync('node build.mjs', { cwd: root, stdio: 'inherit' });
+    if (runBuild) {
+      runBuild(root);
+    } else {
+      execSync('node build.mjs', { cwd: root, stdio: 'inherit' });
+    }
+    return true;
   } finally {
     try {
       unlinkSync(lock);

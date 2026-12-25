@@ -4,13 +4,25 @@ url: http://127.0.0.1:4173/pricing/
 - launchApp
 - assertVisible: '\$49/mo \(proposed\) for a community or group\.'
 - assertVisible: "Nothing is for sale yet, and pricing may change."
+- scrollUntilVisible:
+    element: 'Events \(coming soon\)'
+    direction: DOWN
 - assertVisible: 'Events \(coming soon\)'
+- scrollUntilVisible:
+    element: 'Direct messages \(coming soon\)'
+    direction: DOWN
 - assertVisible: 'Direct messages \(coming soon\)'
 - tapOn: "Roadmap"
 - assertVisible: "Now, soon, and planned."
+- scrollUntilVisible:
+    element: "Direct messages"
+    direction: DOWN
 - assertVisible: "Direct messages"
 - assertVisible: "Events"
 - tapOn: "Compare"
+- scrollUntilVisible:
+    element: ".*Powered by GIPHY.*"
+    direction: DOWN
 - assertVisible:
     text: ".*Powered by GIPHY.*"
 - scrollUntilVisible:
