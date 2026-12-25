@@ -15,7 +15,7 @@ class ContactSoon extends StatelessComponent {
   const ContactSoon({super.key});
 
   @override
-  Component build(BuildContext context) => div(classes: 'coming-soon-card', [
+  Component build(BuildContext context) => const div(classes: 'coming-soon-card', [
     h2([.text('Contact is coming soon')]),
     p([.text('This site is not collecting messages yet. Nothing you click will be sent.')]),
     a(href: '/contact/', classes: 'btn js-contact-soon', [.text('Coming soon')]),
