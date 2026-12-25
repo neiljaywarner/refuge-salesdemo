@@ -8,4 +8,4 @@
    - Use expression bodies (`=>`) for single-expression Jaspr components and helpers.
    - Use Dart 3.10+ dot shorthands (such as `.text(...)`), switch expressions, and collection `if`/`for` wherever the static context type allows.
    - Format `contact/` at `page_width: 100` and verify `dart analyze --fatal-infos --fatal-warnings`.
-5. **Verification:** Run `npm test` (which rebuilds `public/`, validates honesty/CSP/accessibility checks, and analyzes `contact/`) and keep `public/` clean and in sync (`git diff --exit-code public/`).
+5. **Verification:** Run `npm test` (which rebuilds `public/`, validates honesty/CSP/accessibility checks, and analyzes `contact/` when `dart` is installed on `PATH` — Dart is required to run the `contact/` analysis check, otherwise `test/analyze.mjs` skips it) and keep `public/` clean and in sync (`git diff --exit-code public/`).
