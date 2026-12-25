@@ -9,3 +9,4 @@
    - Use Dart 3.10+ dot shorthands (such as `.text(...)`), switch expressions, and collection `if`/`for` wherever the static context type allows.
    - Format `contact/` at `page_width: 100` and verify `dart analyze --fatal-infos --fatal-warnings`.
 5. **Verification:** Run `npm test` (which rebuilds `public/`, validates honesty/CSP/accessibility checks, and analyzes `contact/` when `dart` is installed on `PATH` — Dart is required to run the `contact/` analysis check, otherwise `test/analyze.mjs` skips it) and keep `public/` clean and in sync (`git diff --exit-code public/`).
+6. **Local Ollama Routing:** See [`docs/local-ollama-workflow.md`](docs/local-ollama-workflow.md) for loopback-only (`http://127.0.0.1:11434`) model routing (`devstral`, `gemma3:27b`, `qwen2.5-coder:32b`/`7b`) and zero-secret prompt guardrails.
