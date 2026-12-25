@@ -7,8 +7,7 @@ import 'package:web/web.dart';
 
 void main() {
   final root = document.querySelector('#contact-root');
-  if (root == null) return;
-  if (root.querySelector('#contact-form') != null) return;
+  if (root == null || root.querySelector('#contact-form') != null) return;
   runApp(const ContactSoon(), attachTo: '#contact-root');
 }
 
@@ -16,18 +15,9 @@ class ContactSoon extends StatelessComponent {
   const ContactSoon({super.key});
 
   @override
-  Component build(BuildContext context) {
-    return div(classes: 'coming-soon-card', [
-      h2([Component.text('Contact is coming soon')]),
-      p([
-        Component.text(
-            'This site is not collecting messages yet. Nothing you click will be sent.'),
-      ]),
-      a(
-        href: '/contact/',
-        classes: 'btn js-contact-soon',
-        [Component.text('Coming soon')],
-      ),
-    ]);
-  }
+  Component build(BuildContext context) => div(classes: 'coming-soon-card', [
+    h2([.text('Contact is coming soon')]),
+    p([.text('This site is not collecting messages yet. Nothing you click will be sent.')]),
+    a(href: '/contact/', classes: 'btn js-contact-soon', [.text('Coming soon')]),
+  ]);
 }

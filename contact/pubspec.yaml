@@ -2,7 +2,7 @@ name: salesdemo_contact
 description: Optional Jaspr island. The live early-access form is static HTML plus site.js. This island does not replace #contact-form and lists no email address.
 publish_to: none
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.10.0
 dependencies:
   jaspr: ^0.23.0
   web: ^1.1.0
