@@ -21,9 +21,9 @@ curl -s http://127.0.0.1:11434/api/tags
 curl -s http://127.0.0.1:11434/api/generate \
   -d '{"model":"gemma3:27b","prompt":"Summarize this test log in 3 bullets: ...","stream":false}'
 
-# Draft a bounded widget test via the OpenAI-compatible loopback endpoint
+# Draft a bounded Dart widget test via the OpenAI-compatible loopback endpoint
 curl -s http://127.0.0.1:11434/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"devstral","messages":[{"role":"user","content":"Draft a node:test case for ..."}]}'
+  -d '{"model":"devstral","messages":[{"role":"user","content":"Draft a Flutter widget test for a HookWidget that ..."}]}'
 ```
 
 ## Guardrails
