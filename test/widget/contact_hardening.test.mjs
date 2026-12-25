@@ -50,6 +50,14 @@ test('contact API aborts chunked upload past 64KB drain cap with 413 Connection:
   });
   try {
     const result = await new Promise((resolve, reject) => {
+      let timer;
+      let settled = false;
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        fn(value);
+      };
       const req = httpRequest(
         {
           hostname: '127.0.0.1',
@@ -65,12 +73,17 @@ test('contact API aborts chunked upload past 64KB drain cap with 413 Connection:
         (res) => {
           const chunks = [];
           res.on('data', (c) => chunks.push(c));
+          res.on('error', (err) => finish(reject, err));
           res.on('end', () => {
-            resolve({
-              status: res.statusCode,
-              connection: res.headers.connection || '',
-              body: JSON.parse(Buffer.concat(chunks).toString('utf8')),
-            });
+            try {
+              finish(resolve, {
+                status: res.statusCode,
+                connection: res.headers.connection || '',
+                body: JSON.parse(Buffer.concat(chunks).toString('utf8')),
+              });
+            } catch (err) {
+              finish(reject, err);
+            }
           });
         },
       );
@@ -80,7 +93,11 @@ test('contact API aborts chunked upload past 64KB drain cap with 413 Connection:
       // Send >64KB without calling req.end() — server must still respond immediately.
       const block = 'a'.repeat(16384);
       for (let i = 0; i < 5; i++) req.write(block);
-      setTimeout(() => reject(new Error('server waited indefinitely for chunked upload')), 3000).unref();
+      timer = setTimeout(() => {
+        req.destroy();
+        finish(reject, new Error('server waited indefinitely for chunked upload'));
+      }, 3000);
+      timer.unref();
     });
 
     assert.equal(result.status, 413);
