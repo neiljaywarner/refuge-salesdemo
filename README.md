@@ -54,7 +54,8 @@ Pick **one** channel and put it in `/opt/refuge-salesdemo/deploy/.env` on the VP
 **Webhook (least setup).** Set `CONTACT_WEBHOOK_URL` to an HTTPS endpoint you control:
 
 - **ntfy:** install the ntfy app, subscribe to a long random topic (not a real word), and set the URL to that topic. Hosts on `ntfy.sh` are notified in plain text. Treat the topic name as a password.
-- **Slack or Discord:** use an incoming webhook URL. The default `CONTACT_WEBHOOK_FORMAT=json` sends both `text` (Slack) and `content` (Discord).
+- **Slack or generic JSON webhook:** use an incoming webhook URL with the default `CONTACT_WEBHOOK_FORMAT=json`, which sends both `text` and `content` plus structured fields.
+- **Discord:** use an incoming webhook URL and set `CONTACT_WEBHOOK_FORMAT=discord` so the server appends `?wait=true` (confirming delivery) and sets `allowed_mentions.parse: []` to prevent unintended pings.
 
 **Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
 

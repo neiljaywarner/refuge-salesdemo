@@ -25,6 +25,15 @@ const security = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'self'; form-action 'none'",
 };
 
+function directoryLocation(candidate) {
+  const segments = candidate
+    .slice(rootPrefix.length)
+    .split(sep)
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment));
+  return segments.length ? `/${segments.join('/')}/` : '/';
+}
+
 const port = Number(process.env.PORT || 4173);
 const preview = createServer((req, res) => {
   Promise.resolve().then(async () => {
@@ -46,7 +55,7 @@ const preview = createServer((req, res) => {
         try {
           const info = await stat(candidate);
           if (info.isDirectory()) {
-            res.writeHead(308, { Location: `${pathOnly}/`, ...security });
+            res.writeHead(308, { Location: directoryLocation(candidate), ...security });
             res.end();
             return;
           }

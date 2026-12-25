@@ -4,7 +4,7 @@ This page is for the person who receives requests from the Refuge sales demo. It
 
 ## What a visitor can do
 
-The home page, the product pages, and the pricing page offer **Request early access**. That opens the contact page. The waitlist address is the same page.
+On the home, product, and pricing pages, the **Start a pilot (Coming soon)** buttons show a short Coming soon toast, while the **Request early access** link and `/contact/` or `/waitlist/` paths open the dedicated contact page. The waitlist address is the same page.
 
 The page says a pilot is proposed at **$49 a month** per community. It also says nothing is for sale yet, and the form does not ask for a card.
 
