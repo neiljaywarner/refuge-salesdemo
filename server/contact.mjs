@@ -232,11 +232,12 @@ async function persist(config, entry) {
   await appendFile(config.storePath, `${JSON.stringify(entry)}\n`, 'utf8');
 }
 
-function send(res, status, body) {
+function send(res, status, body, extraHeaders = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders,
   });
   res.end(JSON.stringify(body));
 }
@@ -259,13 +260,28 @@ function clientIp(req, config) {
   return req.socket.remoteAddress || 'unknown';
 }
 
-function readBody(req, limit) {
+function readBody(req, limit, maxDrain = limit * 8) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     let tooLarge = false;
+    let settled = false;
+
+    function finishReject(error) {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    }
+
     req.on('data', (chunk) => {
+      if (settled) return;
       size += chunk.length;
+      if (size > maxDrain) {
+        chunks.length = 0;
+        req.pause();
+        finishReject(Object.assign(new Error('too large'), { status: 413, closeConnection: true }));
+        return;
+      }
       if (size > limit) {
         tooLarge = true;
         chunks.length = 0;
@@ -274,13 +290,15 @@ function readBody(req, limit) {
       chunks.push(chunk);
     });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       if (tooLarge) {
-        reject(Object.assign(new Error('too large'), { status: 413 }));
+        reject(Object.assign(new Error('too large'), { status: 413, closeConnection: false }));
         return;
       }
       resolve(Buffer.concat(chunks).toString('utf8'));
     });
-    req.on('error', reject);
+    req.on('error', finishReject);
   });
 }
 
@@ -345,7 +363,11 @@ export function createHandler(config, deps = {}) {
       raw = await readBody(req, 8192);
     } catch (error) {
       const status = error.status === 413 ? 413 : 400;
-      send(res, status, { ok: false, delivered: false, error: 'That request could not be read. Nothing was sent.' });
+      const headers = error.closeConnection ? { Connection: 'close' } : {};
+      send(res, status, { ok: false, delivered: false, error: 'That request could not be read. Nothing was sent.' }, headers);
+      if (error.closeConnection) {
+        res.once('finish', () => req.destroy());
+      }
       return;
     }
 
