@@ -6,10 +6,10 @@ Use local Ollama models on Apple Silicon (`http://127.0.0.1:11434`) for bounded 
 
 | Model | Best Fit | Notes |
 | :--- | :--- | :--- |
-| `devstral` | First-draft unit/widget tests and small bounded refactors | Strong `HookWidget` / Dart 3.10+ drafts; always verify imports and test assertions |
+| `devstral` | First-draft unit tests and small bounded refactors | Always verify imports, runtime assumptions, and test assertions |
 | `qwen2.5-coder:32b` | Second-opinion code review and small bounded refactors | Verify assertion counts and imports before committing |
-| `gemma3:27b` | CI / Maestro log summaries, CodeRabbit minor-nit triage, status notes | Best for prose/triage rather than complex widget lifecycle code |
-| `qwen2.5-coder:7b` | Fast verbose log compression when RAM is constrained | Log compression only; avoid using for Flutter `HookWidget` generation |
+| `gemma3:27b` | CI / Maestro log summaries, CodeRabbit minor-nit triage, status notes | Best for prose/triage rather than complex server logic |
+| `qwen2.5-coder:7b` | Fast verbose log compression when RAM is constrained | Log compression only; avoid using for test generation |
 
 ## Quick Usage (Loopback Only)
 
@@ -21,9 +21,9 @@ curl -s http://127.0.0.1:11434/api/tags
 curl -s http://127.0.0.1:11434/api/generate \
   -d '{"model":"gemma3:27b","prompt":"Summarize this test log in 3 bullets: ...","stream":false}'
 
-# Draft a bounded Dart widget test via the OpenAI-compatible loopback endpoint
+# Draft a bounded node:test case via the OpenAI-compatible loopback endpoint
 curl -s http://127.0.0.1:11434/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"devstral","messages":[{"role":"user","content":"Draft a Flutter widget test for a HookWidget that ..."}]}'
+  -d '{"model":"devstral","messages":[{"role":"user","content":"Draft a Node.js node:test case for server/contact.mjs that verifies ..."}]}'
 ```
 
 ## Guardrails
