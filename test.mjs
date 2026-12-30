@@ -153,6 +153,12 @@ for (const slug of ['communities', 'video', 'courses', 'groups']) {
 }
 check(compare.includes('table-scroll-hint') && compare.includes('aria-label="Feature comparison table"'), 'compare page missing accessible table scroll hint');
 check(styleCss.includes('min-height:2.5rem'), 'style.css missing 40px minimum touch target on hero playground buttons');
+const pilotHtml = read('public/pilot/index.html');
+check(pilotHtml.includes('aria-label="On this page"') && pilotHtml.includes('class="pilot-toc"'), 'pilot page missing sticky section TOC');
+for (const anchor of ['#how-pilots-work', '#organizer-faq', '#where-we-are-going', '#partners', '#investors', '#share']) {
+  check(pilotHtml.includes(`href="${anchor}"`), `pilot TOC missing link to ${anchor}`);
+}
+check(styleCss.includes('.pilot-toc') && styleCss.includes('min-height:2.75rem'), 'style.css missing .pilot-toc sticky or 44px touch-target rules');
 
 // New organizer, partner, and investor clarity checks (#17, #7, #14).
 check(/rhythm-card/.test(home), 'home is missing visual rhythm-first preview cards');
