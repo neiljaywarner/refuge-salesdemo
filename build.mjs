@@ -484,7 +484,7 @@ ${products.map((p) => `  <article class="card"><h2><a href="/products/${p.slug}/
 </div></section>`;
 
 const productPage = (p) => `
-<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
+<section class="hero small"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/products/">&larr; All Refuge products</a></nav><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
 <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
@@ -632,7 +632,8 @@ const rivals = [
 const comparePage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Comparisons</p><h1>How Refuge compares, fairly.</h1><p class="lead">Each tool below is good at something. Refuge is not live for public sign-ups yet, so for many groups today the right choice is one of them.</p></div></section>
 <section class="wrap block"><h2>What Refuge focuses on</h2><div class="card"><ul>${refugeFocus.map((f) => `<li>${f}</li>`).join('')}</ul></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table"><table class="compare-table">
+<p class="table-scroll-hint">Swipe sideways on narrow screens to compare every column.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Feature comparison table"><table class="compare-table">
   <thead><tr><th>What organizers care about</th><th>Typical chat &amp; creator tools</th><th>Refuge direction</th></tr></thead>
   <tbody>
     <tr><td><strong>Weekly group rhythm</strong></td><td>Buried under chat messages or general activity feeds</td><td>Pinned this-week card at the top for studies, runs, golf, and listening parties</td></tr>

@@ -115,6 +115,10 @@ h3{margin:0 0 .4rem;font-size:1.15rem}
 .step-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
 .step-card{background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:1.15rem 1.25rem}
 .step-num{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;border-radius:99px;background:var(--navy);color:#fff;font-weight:800;font-size:.92rem;margin-bottom:.55rem}
+.table-scroll-hint{display:none;font-size:.86rem;color:var(--muted);margin:.75rem 0 .25rem}
+@media (max-width:760px){.table-scroll-hint{display:block}}
+.breadcrumb{margin:0 0 .85rem;font-size:.92rem}
+.breadcrumb a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 .table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:.75rem;margin-top:1rem}
 .compare-table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:34rem}
 .compare-table th,.compare-table td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
@@ -153,7 +157,7 @@ button.btn:disabled{opacity:.65;cursor:wait}
 .palette-playground .rhythm-row{background:var(--pg-surface);border-color:var(--pg-border);color:var(--pg-ink)}
 .palette-playground .rhythm-pill.open{background:var(--pg-badge-bg);color:var(--pg-badge-ink)}
 .palette-controls{display:flex;flex-wrap:wrap;gap:.38rem;margin:.45rem 0 0}
-.palette-btn,.intent-btn,.care-btn{font:inherit;font-size:.82rem;font-weight:700;padding:.34rem .68rem;border-radius:99px;border:1.5px solid var(--pg-border);background:var(--pg-surface);color:var(--pg-ink);cursor:pointer}
+.palette-btn,.intent-btn,.care-btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;font:inherit;font-size:.84rem;font-weight:700;padding:.42rem .82rem;border-radius:99px;border:1.5px solid var(--pg-border);background:var(--pg-surface);color:var(--pg-ink);cursor:pointer}
 .palette-btn[aria-pressed="true"],.intent-btn[aria-pressed="true"],.care-btn.is-active{background:var(--pg-accent);color:var(--pg-accent-ink);border-color:var(--pg-accent)}
 .intent-panel{margin:.65rem 0 0;padding:.75rem .85rem;border-radius:.6rem;background:var(--pg-surface);border:1px solid var(--pg-border);color:var(--pg-ink)}
 .intent-panel-title{margin:0 0 .25rem;font-size:.93rem;font-weight:700}

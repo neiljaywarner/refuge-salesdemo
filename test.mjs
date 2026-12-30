@@ -149,7 +149,10 @@ for (const slug of ['communities', 'video', 'courses', 'groups']) {
   check(product.includes('js-contact-soon'), `${slug} page is missing the coming-soon CTA class`);
   check(product.includes(toastAttr), `${slug} toast is not wired to the JSON snackbar`);
   check(!/Join the waitlist/.test(product), `${slug} page still has a Join the waitlist CTA`);
+  check(product.includes('aria-label="Breadcrumb"') && product.includes('href="/products/"'), `${slug} page is missing product breadcrumb navigation`);
 }
+check(compare.includes('table-scroll-hint') && compare.includes('aria-label="Feature comparison table"'), 'compare page missing accessible table scroll hint');
+check(styleCss.includes('min-height:2.5rem'), 'style.css missing 40px minimum touch target on hero playground buttons');
 
 // New organizer, partner, and investor clarity checks (#17, #7, #14).
 check(/rhythm-card/.test(home), 'home is missing visual rhythm-first preview cards');
