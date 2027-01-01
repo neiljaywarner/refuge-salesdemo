@@ -8,15 +8,22 @@ import { createMockContactApi } from '../support/contact_api.mjs';
 import { SalesDemoSession } from '../support/session.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const SALES_MAILTO = 'mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry';
 
-describe('Early-access form widget', () => {
+describe('Early-access email CTA widget', () => {
   let server;
   let session;
+  let apiCalls;
 
   before(async () => {
     buildSite(ROOT);
+    apiCalls = 0;
+    const mockApi = createMockContactApi({ enabled: true, delivered: true });
     server = await startStaticServer(join(ROOT, 'public'), {
-      contactApi: createMockContactApi({ enabled: true, delivered: true }),
+      contactApi: (req, res) => {
+        apiCalls += 1;
+        return mockApi(req, res);
+      },
     });
     session = new SalesDemoSession(server.origin);
   });
@@ -26,34 +33,24 @@ describe('Early-access form widget', () => {
     await server.close();
   });
 
-  it('reveals the form when the contact API is enabled', async () => {
+  it('shows the sales mailto CTA on /contact/ with no form and no /api/contact request', async () => {
     await session.open('/contact/');
-    await session.waitForContactForm();
-    assert.equal(session.document.getElementById('contact-soon').hidden, true);
-    assert.equal(session.sees('Role or interest'), true);
-    assert.equal(session.sees('Reply email'), true);
+    assert.equal(session.document.getElementById('contact-form'), null);
+    assert.equal(session.document.querySelector('form'), null);
+    assert.equal(session.sees('Role or interest'), false);
+    const cta = session.document.querySelector(`#contact-soon a[href="${SALES_MAILTO}"]`);
+    assert.ok(cta, 'Missing sales mailto CTA inside #contact-soon');
+    assert.equal(cta.textContent.trim(), 'Email sales@refugesite.com');
+    assert.equal(apiCalls, 0);
   });
 
-  it('rejects an empty request without claiming a send', async () => {
+  it('shows the sales mailto CTA and role links on /waitlist/ without calling /api/contact', async () => {
     await session.open('/waitlist/');
-    await session.waitForContactForm();
-    session.submitContactForm();
-    await session.waitForText('Enter your name.');
-    assert.equal(session.sees('Nothing was sent.'), true);
-    assert.equal(session.sees('Request received'), false);
-  });
-
-  it('accepts a fictional request and keeps the destination inbox off the page', async () => {
-    await session.open('/contact/');
-    await session.waitForContactForm();
-    session.fillField('contact-name', 'Alex Rivera');
-    session.fillField('contact-role', 'Study circle organizer');
-    session.fillField('contact-community', 'Oak Park Study Circle');
-    session.fillField('contact-email', 'person@example.com');
-    session.submitContactForm();
-    await session.waitForText('Request received');
-    assert.equal(session.sees('Nothing was charged.'), true);
-    assert.equal(session.document.body.textContent.includes('CONTACT_TO'), false);
-    assert.equal(session.sees('person@example.com'), false);
+    assert.equal(session.document.getElementById('contact-form'), null);
+    assert.equal(session.document.querySelector('form'), null);
+    assert.ok(session.document.querySelector(`a[href="${SALES_MAILTO}"]`));
+    assert.ok(session.document.querySelector('a[href="mailto:sales@refugesite.com"]'));
+    assert.ok(session.document.querySelector('a[href="mailto:support@refugesite.com"]'));
+    assert.equal(apiCalls, 0);
   });
 });

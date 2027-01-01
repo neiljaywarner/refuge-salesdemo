@@ -24,26 +24,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-node maestro/sink.mjs > maestro/results/sink.log 2>&1 &
-pids+=($!)
-for _ in 1 2 3 4 5 10 11 12 13 14 15 16 17 18 19 20; do
-  if [[ -f maestro/results/ports.json ]]; then
-    break
-  fi
-  sleep 0.1
-done
-if [[ ! -f maestro/results/ports.json ]]; then
-  echo "sink did not start" >&2
-  cat maestro/results/sink.log >&2 || true
-  exit 1
-fi
-
-webhook_port="$(node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync('maestro/results/ports.json','utf8')).webhook))")"
-resend_port="$(node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync('maestro/results/ports.json','utf8')).resend))")"
-topic="local-topic-not-a-real-inbox"
-destination="inbox@example.com"
-printf '%s\n' "{\"topic\":\"${topic}\",\"destination\":\"${destination}\"}" > maestro/results/expected.json
-
 start_site() {
   local port="$1"
   shift
@@ -56,37 +36,28 @@ start_site() {
 }
 
 start_site 4173
-start_site 4174 \
-  CONTACT_WEBHOOK_URL="http://127.0.0.1:${webhook_port}/hook/${topic}" \
-  CONTACT_WEBHOOK_FORMAT=json \
-  RESEND_API_KEY=re_test_key_not_a_real_secret \
-  RESEND_API_URL="http://127.0.0.1:${resend_port}" \
-  CONTACT_FROM="Refuge Demo <early-access@example.com>" \
-  CONTACT_TO="$destination" \
-  CONTACT_MIN_FILL_MS=0 \
-  CONTACT_STORE="$PWD/maestro/results/submissions.jsonl"
-start_site 4175 \
-  CONTACT_WEBHOOK_URL="http://127.0.0.1:9/hook" \
-  CONTACT_MIN_FILL_MS=0
-start_site 4176 \
-  CONTACT_WEBHOOK_URL="http://127.0.0.1:${webhook_port}/hook/${topic}" \
-  CONTACT_MIN_FILL_MS=120000
 
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  if curl -sf -o /dev/null "http://127.0.0.1:4173/contact/" \
-    && curl -sf -o /dev/null "http://127.0.0.1:4174/api/contact" \
-    && curl -sf -o /dev/null "http://127.0.0.1:4175/contact/" \
-    && curl -sf -o /dev/null "http://127.0.0.1:4176/contact/"; then
+  if curl -sf -o /dev/null "http://127.0.0.1:4173/contact/"; then
     break
   fi
   sleep 0.15
 done
 
-export CONTACT_TO="$destination"
-export WEBHOOK_TOPIC="$topic"
+node --input-type=module -e '
+const base = "http://127.0.0.1:4173";
+const mailto = "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry";
+for (const path of ["/", "/contact/", "/waitlist/"]) {
+  const html = await (await fetch(base + path)).text();
+  if (!html.includes(`href="${mailto}"`)) throw new Error(`${path} missing sales mailto CTA`);
+  if (/<form\b/i.test(html) || html.includes("/api/contact")) throw new Error(`${path} must not render form or /api/contact`);
+}
+const siteJs = await (await fetch(base + "/assets/site.js")).text();
+if (siteJs.includes("/api/contact")) throw new Error("site.js must not reference /api/contact");
+'
+
 maestro test --headless --screen-size 1280x1800 \
   --test-output-dir maestro/results/maestro \
   --debug-output maestro/results/debug \
-  maestro/flows
-node maestro/check-delivery.mjs
-echo "maestro flows and delivery check passed"
+  maestro/flows/coming-soon.yaml
+echo "maestro mailto contact flow passed"

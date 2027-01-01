@@ -156,14 +156,20 @@ export function createSteps() {
     session.origin = session.enabledOrigin;
   });
 
-  define(steps, /^the early-access form should stay hidden$/, async (session) => {
-    const form = session.document.getElementById('contact-form');
+  define(steps, /^the early-access form should not be rendered$/, async (session) => {
+    const form = session.document.getElementById('contact-form') || session.document.querySelector('form');
     const soon = session.document.getElementById('contact-soon');
-    assert.ok(form, 'Missing early-access form');
-    assert.ok(soon, 'Missing coming-soon card');
-    assert.equal(form.hidden, true);
+    assert.equal(form, null, 'Expected no contact form to render');
+    assert.ok(soon, 'Missing email CTA card');
     assert.equal(soon.hidden, false);
     assert.equal(session.sees('Role or interest'), false);
+  });
+
+  define(steps, /^the site toast should be a polite live region$/, async (session) => {
+    const toast = session.document.getElementById('site-toast');
+    assert.ok(toast);
+    assert.equal(toast.getAttribute('role'), 'status');
+    assert.equal(toast.getAttribute('aria-live'), 'polite');
   });
 
   define(steps, /^the early-access form should be visible$/, async (session) => {

@@ -15,14 +15,12 @@ Feature: Landing and onboarding
   Scenario: Home page offers honest next steps
     Then I should see a link "Try the live demo" pointing to "https://demo.refugesite.com"
     And I should see a link "How pilots & direction work" pointing to "/pilot/"
-    And I should see a link "Request early access" pointing to "/contact/"
+    And I should see a link "Request early access" pointing to "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry"
     And I should see "Proposed $49/mo per community."
     And I should see "Zero paid customers or made-up metrics."
 
-  Scenario: Coming soon call to action never pretends a message was sent
-    When I click "Start a pilot (Coming soon)"
-    Then the coming-soon toast should be visible
-    And I should see "Contact is coming soon. Thanks for your interest!"
+  Scenario: Pilot call to action routes to sales email without pretending a message was sent
+    Then I should see a link "Start a pilot (Coming soon)" pointing to "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry"
     And I should not see "nothing was sent or saved"
 
   Scenario: Visitor can open the before-and-after story
