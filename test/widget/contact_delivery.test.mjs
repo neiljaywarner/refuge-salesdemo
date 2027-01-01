@@ -289,7 +289,7 @@ describe('Contact API delivery paths (sociable)', () => {
 
     const deliveries = [];
     const server = await startServer({
-      config: readConfig({ CONTACT_TEST_MODE: '1', CONTACT_MIN_FILL_MS: '0' }),
+      config: readConfig({ CONTACT_TEST_MODE: '1', CONTACT_MIN_FILL_MS: '10000' }),
       deliveries,
       log: () => {},
     });
@@ -299,10 +299,31 @@ describe('Contact API delivery paths (sociable)', () => {
         { code: 'CONFIRM_REQUIRED' },
       );
 
+      await assert.rejects(
+        () =>
+          checkEndpoint({
+            origin: server.url,
+            submitTest: true,
+            confirm: true,
+            filledMs: 25 * 60 * 60 * 1000,
+          }),
+        { code: 'INVALID_ARGS' },
+      );
+
+      const defaultTooFast = await checkEndpoint({
+        origin: server.url,
+        submitTest: true,
+        confirm: true,
+      });
+      assert.equal(defaultTooFast.ok, false);
+      assert.equal(defaultTooFast.submitStatus, 400);
+      assert.equal(deliveries.length, 0);
+
       const smoke = await checkEndpoint({
         origin: server.url,
         submitTest: true,
         confirm: true,
+        filledMs: 12_000,
       });
       assert.equal(smoke.ok, true);
       assert.equal(smoke.getStatus, 200);

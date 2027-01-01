@@ -55,10 +55,26 @@ function normalizeOrigin(origin) {
   return parsed.origin;
 }
 
+const DEFAULT_FILLED_MS = 5000;
+const MAX_FILLED_MS = 24 * 60 * 60 * 1000;
+
+function parseFilledMs(value) {
+  if (value == null || value === '') return DEFAULT_FILLED_MS;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > MAX_FILLED_MS) {
+    throw Object.assign(
+      new Error(`--filled-ms must be a number between 0 and ${MAX_FILLED_MS}.`),
+      { code: 'INVALID_ARGS' },
+    );
+  }
+  return Math.round(parsed);
+}
+
 export async function checkEndpoint({
   origin,
   submitTest = false,
   confirm = false,
+  filledMs = DEFAULT_FILLED_MS,
   fetchImpl = globalThis.fetch,
 }) {
   if (submitTest && !confirm) {
@@ -67,6 +83,7 @@ export async function checkEndpoint({
       { code: 'CONFIRM_REQUIRED' },
     );
   }
+  const normalizedFilledMs = parseFilledMs(filledMs);
   const base = normalizeOrigin(origin);
   const endpoint = `${base}/api/contact`;
   const getRes = await fetchImpl(endpoint, {
@@ -113,7 +130,7 @@ export async function checkEndpoint({
       email: 'role-test@example.com',
       contact_hp: '',
       page: '/contact/',
-      filledMs: 5000,
+      filledMs: normalizedFilledMs,
     }),
   });
   let postBody = {};
@@ -135,12 +152,32 @@ export async function checkEndpoint({
 }
 
 function parseArgs(argv) {
-  const flags = { checkEnv: false, submitTest: false, confirm: false, origin: '' };
-  for (const arg of argv) {
+  const flags = {
+    checkEnv: false,
+    submitTest: false,
+    confirm: false,
+    filledMs: DEFAULT_FILLED_MS,
+    origin: '',
+  };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
     if (arg === '--check-env') flags.checkEnv = true;
     else if (arg === '--submit-test') flags.submitTest = true;
     else if (arg === '--confirm') flags.confirm = true;
-    else if (!arg.startsWith('--') && !flags.origin) flags.origin = arg;
+    else if (arg === '--filled-ms') {
+      const next = argv[i + 1];
+      if (next == null || next.startsWith('--')) {
+        throw Object.assign(new Error('--filled-ms requires a numeric value.'), {
+          code: 'INVALID_ARGS',
+        });
+      }
+      flags.filledMs = parseFilledMs(next);
+      i += 1;
+    } else if (arg.startsWith('--filled-ms=')) {
+      flags.filledMs = parseFilledMs(arg.slice('--filled-ms='.length));
+    } else if (!arg.startsWith('--') && !flags.origin) {
+      flags.origin = arg;
+    }
   }
   return flags;
 }
@@ -149,13 +186,21 @@ function usage() {
   console.error(
     'Usage:\n' +
       '  node tool/check_contact_endpoint.mjs --check-env\n' +
-      '  node tool/check_contact_endpoint.mjs <origin> [--submit-test --confirm]',
+      '  node tool/check_contact_endpoint.mjs <origin> ' +
+      '[--submit-test --confirm [--filled-ms <ms>]]',
   );
 }
 
 const entry = process.argv[1];
 if (entry && import.meta.url === pathToFileURL(entry).href) {
-  const flags = parseArgs(process.argv.slice(2));
+  let flags;
+  try {
+    flags = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    usage();
+    process.exit(2);
+  }
   if (flags.checkEnv) {
     const report = inspectEnv(process.env);
     console.log(
@@ -187,6 +232,7 @@ if (entry && import.meta.url === pathToFileURL(entry).href) {
     process.exit(result.ok ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
-    process.exit(error?.code === 'CONFIRM_REQUIRED' ? 2 : 1);
+    const badArgs = error?.code === 'CONFIRM_REQUIRED' || error?.code === 'INVALID_ARGS';
+    process.exit(badArgs ? 2 : 1);
   }
 }
