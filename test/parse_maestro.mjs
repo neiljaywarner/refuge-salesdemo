@@ -8,6 +8,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ACTIVE_DIR = join(ROOT, '.maestro');
 const PENDING_DIR = join(ROOT, 'test/pending/maestro');
 const confidentialDenylist = loadConfidentialDenylist();
+if (confidentialDenylist.length === 0) {
+  console.log('note: confidential partner denylist not configured; skipped private partner name checks in Maestro flows');
+}
 
 const ALLOWED_COMMANDS = new Set([
   'launchApp',
@@ -69,7 +72,7 @@ function validateFlow(file, { pending }) {
       if (!ALLOWED_COMMANDS.has(name)) errors.push(`unsupported or unknown Maestro command: ${name}`);
     }
   }
-  if (hasDenylistedTerm(source, confidentialDenylist)) errors.push('flow exposes a denylisted private partner or production community name');
+  if (confidentialDenylist.length > 0 && hasDenylistedTerm(source, confidentialDenylist)) errors.push('flow exposes a denylisted private partner or production community name');
   const emails = source.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
   const allowed = new Set(['sales@refugesite.com', 'support@refugesite.com']);
   for (const email of emails) {

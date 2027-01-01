@@ -24,7 +24,12 @@ export function parseDenylist(raw) {
   if (!trimmed) return [];
   let entries;
   if (trimmed.startsWith('[')) {
-    const parsed = JSON.parse(trimmed);
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      throw new Error('Confidential partner denylist JSON must be a valid JSON array of strings');
+    }
     if (!Array.isArray(parsed)) {
       throw new Error('Confidential partner denylist JSON must be an array of strings');
     }
@@ -50,17 +55,30 @@ export function compileDenylist(terms) {
 
 export function loadConfidentialDenylist(env = process.env) {
   const terms = [];
-  if (env.CONFIDENTIAL_PARTNER_DENYLIST) {
-    terms.push(...parseDenylist(env.CONFIDENTIAL_PARTNER_DENYLIST));
-  }
+  const rawEnv = typeof env.CONFIDENTIAL_PARTNER_DENYLIST === 'string'
+    ? env.CONFIDENTIAL_PARTNER_DENYLIST.trim()
+    : '';
   const filePath = env.CONFIDENTIAL_PARTNER_DENYLIST_FILE?.trim();
+  const configured = Boolean(rawEnv || filePath);
+
+  if (rawEnv) {
+    terms.push(...parseDenylist(rawEnv));
+  }
   if (filePath) {
     if (!existsSync(filePath)) {
       throw new Error(`CONFIDENTIAL_PARTNER_DENYLIST_FILE does not exist: ${filePath}`);
     }
     terms.push(...parseDenylist(readFileSync(filePath, 'utf8')));
   }
-  return compileDenylist(terms);
+  const patterns = compileDenylist(terms);
+  if (configured && patterns.length === 0) {
+    throw new Error('Confidential partner denylist configuration produced no terms');
+  }
+  const required = env.REQUIRE_CONFIDENTIAL_DENYLIST === '1' || env.REQUIRE_CONFIDENTIAL_DENYLIST === 'true';
+  if (required && patterns.length === 0) {
+    throw new Error('Confidential partner denylist is required when REQUIRE_CONFIDENTIAL_DENYLIST is enabled');
+  }
+  return patterns;
 }
 
 export function hasDenylistedTerm(text, patterns) {

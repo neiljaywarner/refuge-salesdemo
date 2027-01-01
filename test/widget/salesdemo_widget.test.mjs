@@ -154,6 +154,26 @@ describe('Sales demo widget interactions', () => {
       () => loadConfidentialDenylist({ CONFIDENTIAL_PARTNER_DENYLIST_FILE: join(tmpdir(), 'does-not-exist-denylist.txt') }),
       /CONFIDENTIAL_PARTNER_DENYLIST_FILE does not exist/,
     );
+
+    assert.throws(
+      () => loadConfidentialDenylist({ CONFIDENTIAL_PARTNER_DENYLIST: '["SyntheticSecretName",]' }),
+      (error) => {
+        assert.match(error.message, /valid JSON array of strings/);
+        assert.equal(error.message.includes('SyntheticSecretName'), false);
+        assert.equal(error.cause, undefined);
+        return true;
+      },
+    );
+
+    assert.throws(
+      () => loadConfidentialDenylist({ CONFIDENTIAL_PARTNER_DENYLIST: '[]' }),
+      /produced no terms/,
+    );
+
+    assert.throws(
+      () => loadConfidentialDenylist({ REQUIRE_CONFIDENTIAL_DENYLIST: '1' }),
+      /REQUIRE_CONFIDENTIAL_DENYLIST/,
+    );
   });
 
   it('keeps Refuge branding, skip link, and noindex on the contact coming-soon card', async () => {

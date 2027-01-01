@@ -8,6 +8,9 @@ execSync('node build.mjs', { stdio: 'inherit' });
 
 const read = (path) => readFileSync(path, 'utf8');
 const confidentialDenylist = loadConfidentialDenylist();
+if (confidentialDenylist.length === 0) {
+  console.log('note: confidential partner denylist not configured; skipped private partner name checks (set CONFIDENTIAL_PARTNER_DENYLIST or CONFIDENTIAL_PARTNER_DENYLIST_FILE)');
+}
 const failures = [];
 const check = (cond, msg) => { if (!cond) failures.push(msg); };
 
@@ -312,7 +315,9 @@ check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
 if (existsSync('.coderabbit.yaml')) {
   const cr = read('.coderabbit.yaml');
   check(cr.includes('"!public/**"') && cr.includes('"!src/contact.js"'), '.coderabbit.yaml must filter out public/** and src/contact.js (#19)');
-  check(!hasDenylistedTerm(cr, confidentialDenylist), '.coderabbit.yaml exposes a denylisted private partner or production name');
+  if (confidentialDenylist.length > 0) {
+    check(!hasDenylistedTerm(cr, confidentialDenylist), '.coderabbit.yaml exposes a denylisted private partner or production name');
+  }
 }
 check(existsSync('firebase.json'), 'missing firebase.json (#19)');
 if (existsSync('firebase.json')) {
@@ -489,7 +494,9 @@ for (const file of htmlOnlyFiles) {
 
 for (const file of publicFiles) {
   const text = read(file);
-  check(!hasDenylistedTerm(text, confidentialDenylist), `${file} exposes a denylisted private partner or production name`);
+  if (confidentialDenylist.length > 0) {
+    check(!hasDenylistedTerm(text, confidentialDenylist), `${file} exposes a denylisted private partner or production name`);
+  }
   check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
   // Public role addresses are required on this sales demo. The early-access form
