@@ -51,27 +51,36 @@ The contact page, the waitlist page, and the footer list sales@refugesite.com an
 
 Pick **one** channel and put it in `/opt/refuge-salesdemo/deploy/.env` on the VPS (see [`deploy/.env.example`](deploy/.env.example)). That file is gitignored. Do not commit it, and do not paste it into the site.
 
-**Webhook (least setup).** Set `CONTACT_WEBHOOK_URL` to an HTTPS endpoint you control:
+**Webhook (least setup).** Set `CONTACT_WEBHOOK_URL` to an HTTPS endpoint you control (and optionally `CONTACT_WEBHOOK_TOKEN` if the endpoint expects an `Authorization: Bearer` header):
 
 - **ntfy:** install the ntfy app, subscribe to a long random topic (not a real word), and set the URL to that topic. Hosts on `ntfy.sh` are notified in plain text. Treat the topic name as a password.
 - **Slack or generic JSON webhook:** use an incoming webhook URL with the default `CONTACT_WEBHOOK_FORMAT=json`, which sends both `text` and `content` plus structured fields.
 - **Discord:** use an incoming webhook URL and set `CONTACT_WEBHOOK_FORMAT=discord` so the server appends `?wait=true` (confirming delivery) and sets `allowed_mentions.parse: []` to prevent unintended pings.
 
-**Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO`. `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
+**Email (Resend).** Set `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO` (with optional `RESEND_API_URL` override). `CONTACT_TO` is the inbox that receives requests. `CONTACT_FROM` must be a sender Resend has already verified. The browser never sees these values. If both the webhook and Resend are set, the form reports success only when **both** accept the request. If the webhook accepts the request and email does not, the page tells the visitor not to send it again, and that attempt does not call the webhook a second time. Prefer one channel.
 
 The form stays on Coming soon until at least one channel is set. After a successful delivery, the server tries to append the request to `/data/submissions.jsonl` inside the `refuge-salesdemo-contact` container (Docker volume `contact_data`). That write is best-effort: if it fails, the visitor still sees a successful delivery. The file contains reply addresses. It is not on the website.
 
-Spam controls: honeypot field, a 2 second minimum before submit (`CONTACT_MIN_FILL_MS`), at most 5 submissions per hour per IP, and server-side validation. The page does not ask for a card.
+Spam controls: honeypot field, a 2 second minimum before submit (`CONTACT_MIN_FILL_MS`), at most 5 submissions per hour per IP (`CONTACT_RATE_LIMIT`, `CONTACT_RATE_WINDOW_MS`, returning HTTP 429 with `Retry-After`), delivery timeout (`CONTACT_DELIVERY_TIMEOUT_MS`), and server-side validation. The page does not ask for a card.
 
-Try the Coming soon state locally with no channel set:
+Try the Coming soon state locally with no channel set, or use `CONTACT_TEST_MODE=1` (local/CI only, never set in production) to exercise the live form and real server handler without external credentials:
 
 ```bash
 node build.mjs
-node server/dev.mjs
+node server/dev.mjs                     # Coming soon (enabled: false)
+CONTACT_TEST_MODE=1 node server/dev.mjs # Local test mode (enabled: true, no outbound network)
 # open http://127.0.0.1:4173/contact/
 ```
 
-`server/dev.mjs` is only that preview. Production is Caddy plus `server/contact.mjs`. To preview a real delivery, point `CONTACT_WEBHOOK_URL` at a local HTTP listener and set `CONTACT_MIN_FILL_MS=0`.
+Preflight env var names (never prints values) and smoke-test a running endpoint:
+
+```bash
+node tool/check_contact_endpoint.mjs --check-env
+node tool/check_contact_endpoint.mjs http://127.0.0.1:4173
+node tool/check_contact_endpoint.mjs http://127.0.0.1:4173 --submit-test --confirm
+```
+
+`server/dev.mjs` is only that preview. Production is Caddy plus `server/contact.mjs`. To preview a real webhook delivery, point `CONTACT_WEBHOOK_URL` at a local HTTP listener and set `CONTACT_MIN_FILL_MS=0`.
 
 ### Deploy from your Mac
 
