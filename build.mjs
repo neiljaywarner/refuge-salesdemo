@@ -24,7 +24,6 @@ const site = {
 };
 
 const SALES_MAILTO = 'mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry';
-const ENABLE_CONTACT_FORM = process.env.ENABLE_CONTACT_FORM === '1';
 
 const nav = [
   ['/', 'Home'],
@@ -941,26 +940,6 @@ const pilotPage = `
   </article>
 </section>`;
 
-const contactFormMarkup = ENABLE_CONTACT_FORM ? `
-  <form id="contact-form" hidden class="card form-card contact-form" novalidate>
-    <h2>Request early access</h2>
-    <p>A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. <span class="chip">Proposed</span> ${esc(offer.disclaimer)} We do not collect a card.</p>
-    <label for="contact-name">Name</label>
-    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
-    <label for="contact-role">Role or interest</label>
-    <input id="contact-role" name="role" type="text" autocomplete="organization-title" maxlength="120" required>
-    <label for="contact-community">Community name</label>
-    <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
-    <label for="contact-email">Reply email</label>
-    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
-    <button class="btn" id="contact-submit" type="submit">Request early access</button>
-    <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
-    <div class="hp-field">
-      <label for="contact-hp" class="hp-label" aria-hidden="true">Website</label>
-      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
-    </div>
-  </form>` : '';
-
 const earlyAccessPage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. ${esc(offer.disclaimer)}</p><p>For a pilot or pricing, write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a>. For help, write to <a href="mailto:support@refugesite.com">support@refugesite.com</a>.</p></div></section>
 <section class="wrap block"><div id="contact-root">
@@ -968,7 +947,7 @@ const earlyAccessPage = `
     <h2>Email us about a pilot</h2>
     <p>Early-access inquiries are handled by email while Refuge is in development. This site is not collecting form submissions yet.</p>
     <p><a class="btn" href="${SALES_MAILTO}">Email sales@refugesite.com</a></p>
-  </div>${contactFormMarkup}
+  </div>
 </div></section>`;
 const contactPage = earlyAccessPage;
 const waitlistPage = earlyAccessPage;

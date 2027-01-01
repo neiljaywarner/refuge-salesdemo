@@ -91,19 +91,21 @@ check(/Direct messages \(coming soon\)/.test(pricing), 'pricing Starter tier doe
 check(/Group video and guest links \(coming soon\)/.test(pricing), 'pricing Community tier does not mark group video as coming soon');
 
 const SALES_MAILTO = 'mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry';
+const mainOf = (html) => (html.match(/<main id="main">([\s\S]*?)<\/main>/) || ['', ''])[1];
 
 check(existsSync('public/waitlist/index.html'), 'public/waitlist/index.html was not built');
 for (const [name, html] of [['contact', contact], ['waitlist', waitlist]]) {
+  const main = mainOf(html);
   check(/Request early access/.test(html), `${name} page is missing the early-access heading`);
   check(html.includes(offer.priceLabel), `${name} page does not show the proposed price`);
   check(/Nothing is for sale yet/i.test(html), `${name} page dropped "Nothing is for sale yet"`);
   check(/Email us about a pilot/i.test(html), `${name} page is missing the email-us heading`);
   check(/not collecting form submissions yet/i.test(html), `${name} page is missing the visitor-facing email-only copy`);
   check(!/This deploy/.test(html), `${name} page still uses deploy wording`);
-  check(/id="contact-soon"/.test(html), `${name} page is missing the email CTA card`);
-  check(html.includes(`href="${SALES_MAILTO}"`), `${name} page is missing the sales mailto CTA`);
-  check(/mailto:sales@refugesite.com/.test(html), `${name} page is missing the sales address`);
-  check(/mailto:support@refugesite.com/.test(html), `${name} page is missing the support address`);
+  check(/id="contact-soon"/.test(main), `${name} page is missing the email CTA card`);
+  check(main.includes(`<a class="btn" href="${SALES_MAILTO}">Email sales@refugesite.com</a>`), `${name} page main content is missing the sales mailto CTA`);
+  check(/mailto:sales@refugesite.com/.test(main), `${name} page is missing the sales address`);
+  check(/mailto:support@refugesite.com/.test(main), `${name} page is missing the support address`);
   check(/for a pilot or pricing/i.test(html), `${name} page does not say sales@ is for a pilot or pricing`);
   check(/for help/i.test(html), `${name} page does not say support@ is for help`);
   check(!/<form\b/i.test(html) && !/id="contact-form"/.test(html), `${name} page must not render a contact form by default`);
@@ -123,23 +125,29 @@ check(clickHandler.includes('if (!target || !MESSAGE) return;') && clickHandler.
 const toastAttr = `data-message="${offer.comingSoonSnackbar}"`;
 check(home.includes(toastAttr), 'home toast is not wired to the JSON snackbar');
 check(home.includes(offer.pilotCtaLabel), 'home is missing the pilot CTA from the JSON');
-check(home.includes(`<a class="btn" href="${SALES_MAILTO}">${offer.pilotCtaLabel}</a>`), 'home pilot CTA does not link to sales mailto');
-check(home.includes(`<a class="btn ghost" href="${SALES_MAILTO}">Request early access</a>`), 'home hero early-access CTA does not link to sales mailto');
-check(new RegExp(`id="coming-soon"[\\s\\S]*${SALES_MAILTO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(home), 'home #coming-soon section is missing the sales mailto CTA');
+check(mainOf(home).includes(`<a class="btn" href="${SALES_MAILTO}">${offer.pilotCtaLabel}</a>`), 'home pilot CTA does not link to sales mailto');
+check(mainOf(home).includes(`<a class="btn ghost" href="${SALES_MAILTO}">Request early access</a>`), 'home hero early-access CTA does not link to sales mailto');
+check(new RegExp(`id="coming-soon"[\\s\\S]*${SALES_MAILTO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(mainOf(home)), 'home #coming-soon section is missing the sales mailto CTA');
 check(!/js-contact-soon/.test(home), 'home mailto CTAs must not be intercepted by js-contact-soon');
 check(!/Join the waitlist/.test(home), 'home still has a Join the waitlist CTA');
 check(!/href="\/waitlist\/"/.test(home), 'home still links CTAs to /waitlist/ instead of sales mailto');
 check(/noindex/.test(home) && /Demo, not live yet/.test(home), 'home lost noindex or the demo banner');
 
-for (const [name, html] of [['contact', contact], ['waitlist', waitlist], ['pricing', pricing], ['use-cases', useCases], ['roadmap', roadmap]]) {
+for (const [name, html, cta] of [
+  ['contact', contact, `<a class="btn" href="${SALES_MAILTO}">Email sales@refugesite.com</a>`],
+  ['waitlist', waitlist, `<a class="btn" href="${SALES_MAILTO}">Email sales@refugesite.com</a>`],
+  ['pricing', pricing, `<a class="btn" href="${SALES_MAILTO}">${offer.pilotCtaLabel}</a>`],
+  ['use-cases', useCases, `<a class="btn" href="${SALES_MAILTO}">Contact us</a>`],
+  ['roadmap', roadmap, `<a href="${SALES_MAILTO}">Tell us about it</a>`],
+]) {
   check(html.includes(toastAttr), `${name} toast is not wired to the JSON snackbar`);
-  check(html.includes(`href="${SALES_MAILTO}"`), `${name} page is missing the sales mailto CTA`);
+  check(mainOf(html).includes(cta), `${name} page main content is missing the expected sales mailto CTA`);
   check(!/js-contact-soon/.test(html), `${name} page mailto CTAs must not be intercepted by js-contact-soon`);
 }
 for (const slug of ['communities', 'video', 'courses', 'groups']) {
   const product = read(`public/products/${slug}/index.html`);
   check(product.includes(offer.pilotCtaLabel), `${slug} page is missing the pilot CTA`);
-  check(product.includes(`href="${SALES_MAILTO}"`), `${slug} page is missing the sales mailto CTA`);
+  check(mainOf(product).includes(`<a class="btn" href="${SALES_MAILTO}">${offer.pilotCtaLabel}</a>`), `${slug} page main content is missing the sales mailto pilot CTA`);
   check(!/js-contact-soon/.test(product), `${slug} page mailto CTAs must not be intercepted by js-contact-soon`);
   check(product.includes(toastAttr), `${slug} toast is not wired to the JSON snackbar`);
   check(!/Join the waitlist/.test(product), `${slug} page still has a Join the waitlist CTA`);
@@ -222,7 +230,7 @@ if (existsSync('public/pilot/index.html')) {
   const pilot = read('public/pilot/index.html');
   check(/noindex/.test(pilot) && /Demo, not live yet/.test(pilot), 'pilot page lost noindex or demo banner');
   check(pilot.includes(offer.priceLabel) && pilot.includes(offer.disclaimer), 'pilot page missing proposed offer copy');
-  check(pilot.includes(offer.pilotCtaLabel) && pilot.includes(`href="${SALES_MAILTO}"`) && pilot.includes(toastAttr), 'pilot page missing mailto pilot CTA or toast');
+  check(pilot.includes(offer.pilotCtaLabel) && mainOf(pilot).includes(`<a class="btn" href="${SALES_MAILTO}">${offer.pilotCtaLabel}</a>`) && pilot.includes(toastAttr), 'pilot page missing mailto pilot CTA or toast');
   check(/20-minute/i.test(pilot) && /white-glove/i.test(pilot), 'pilot page missing 20-minute white-glove guide');
   for (const id of ['how-pilots-work', 'organizer-faq', 'where-we-are-going', 'partners', 'partner-chapters', 'demo-script', 'investors', 'investor-milestones', 'share']) {
     check(pilot.includes(`id="${id}"`), `pilot page missing #${id} section`);
