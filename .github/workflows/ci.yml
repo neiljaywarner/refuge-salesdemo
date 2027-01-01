@@ -17,7 +17,15 @@ jobs:
           cache: npm
       - uses: dart-lang/setup-dart@v1
       - run: npm ci
-      - run: npm test
+      - name: Warn when fork PR skips confidential denylist check
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          # Fork PRs cannot read repository secrets; a maintainer run is required to validate private partner names before merge.
+          echo "::warning::Fork PR cannot access CONFIDENTIAL_PARTNER_DENYLIST secret; skipping private partner name checks (maintainer run required before merge)."
+      - name: Run test suite
+        run: npm test
         env:
           CONFIDENTIAL_PARTNER_DENYLIST: ${{ secrets.CONFIDENTIAL_PARTNER_DENYLIST }}
+          # Require confidential denylist on pushes to main and same-repo PRs; fork PRs cannot read secrets and require a maintainer run.
+          REQUIRE_CONFIDENTIAL_DENYLIST: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
       - run: git diff --exit-code public/

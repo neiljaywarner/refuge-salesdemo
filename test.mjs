@@ -310,6 +310,8 @@ if (existsSync('.github/workflows/ci.yml')) {
   check(ci.includes('npm test') && ci.includes('git diff --exit-code public/'), 'ci.yml must run npm test and git diff --exit-code public/ (#19)');
   check(ci.includes('npm ci'), 'ci.yml must install locked test dependencies with npm ci');
   check(ci.includes('CONFIDENTIAL_PARTNER_DENYLIST') && ci.includes('secrets.CONFIDENTIAL_PARTNER_DENYLIST'), 'ci.yml must wire CONFIDENTIAL_PARTNER_DENYLIST from private CI secrets');
+  check(ci.includes('REQUIRE_CONFIDENTIAL_DENYLIST') && ci.includes('head.repo.full_name == github.repository'), 'ci.yml must require CONFIDENTIAL_PARTNER_DENYLIST on pushes and same-repo PRs');
+  check(ci.includes('::warning::') && /maintainer run/i.test(ci), 'ci.yml must warn on fork PRs that a maintainer run is required');
 }
 check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
 if (existsSync('.coderabbit.yaml')) {

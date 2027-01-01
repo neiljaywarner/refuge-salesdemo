@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSite } from '../support/build_site.mjs';
-import { hasDenylistedTerm, loadConfidentialDenylist } from '../support/denylist.mjs';
+import { compileDenylist, hasDenylistedTerm, loadConfidentialDenylist } from '../support/denylist.mjs';
 import { startStaticServer } from '../support/static_server.mjs';
 import { SalesDemoSession } from '../support/session.mjs';
+import { parse as parseYaml } from 'yaml';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -174,6 +175,63 @@ describe('Sales demo widget interactions', () => {
       () => loadConfidentialDenylist({ REQUIRE_CONFIDENTIAL_DENYLIST: '1' }),
       /REQUIRE_CONFIDENTIAL_DENYLIST/,
     );
+
+    assert.equal(
+      loadConfidentialDenylist({ REQUIRE_CONFIDENTIAL_DENYLIST: '0', CONFIDENTIAL_PARTNER_DENYLIST: '' }).length,
+      0,
+    );
+
+    const requiredWithSecret = loadConfidentialDenylist({
+      REQUIRE_CONFIDENTIAL_DENYLIST: '1',
+      CONFIDENTIAL_PARTNER_DENYLIST: 'SyntheticRequiredPartner',
+    });
+    assert.equal(hasDenylistedTerm('Contains SyntheticRequiredPartner term', requiredWithSecret), true);
+
+    for (const payload of [
+      JSON.stringify([{ name: 'SyntheticSecretObj' }]),
+      JSON.stringify(['ValidTerm', 12345]),
+      JSON.stringify(['ValidTerm', null]),
+      JSON.stringify(['ValidTerm', true]),
+      JSON.stringify([['SyntheticNested']]),
+    ]) {
+      assert.throws(
+        () => loadConfidentialDenylist({ CONFIDENTIAL_PARTNER_DENYLIST: payload }),
+        (error) => {
+          assert.match(error.message, /array of strings/);
+          assert.equal(error.message.includes('Synthetic'), false);
+          assert.equal(error.message.includes('ValidTerm'), false);
+          assert.equal(error.message.includes('12345'), false);
+          return true;
+        },
+      );
+    }
+
+    assert.throws(
+      () => compileDenylist([{ secret: 'SyntheticDirectObj' }]),
+      (error) => {
+        assert.match(error.message, /entries must be strings/);
+        assert.equal(error.message.includes('SyntheticDirectObj'), false);
+        return true;
+      },
+    );
+  });
+
+  it('enforces confidential denylist in CI for pushes/same-repo PRs and warns on fork PRs', () => {
+    const workflow = parseYaml(readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8'));
+    const steps = workflow?.jobs?.verify?.steps || [];
+    const testStep = steps.find((step) => step.run === 'npm test');
+    assert.ok(testStep, 'ci.yml verify job must have an npm test step');
+    assert.equal(testStep.env?.CONFIDENTIAL_PARTNER_DENYLIST, '${{ secrets.CONFIDENTIAL_PARTNER_DENYLIST }}');
+    assert.match(
+      String(testStep.env?.REQUIRE_CONFIDENTIAL_DENYLIST || ''),
+      /github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository/,
+    );
+    const forkStep = steps.find(
+      (step) => typeof step.if === 'string' && step.if.includes('head.repo.full_name != github.repository'),
+    );
+    assert.ok(forkStep, 'ci.yml verify job must warn when running on fork PRs without repository secrets');
+    assert.match(String(forkStep.run || ''), /::warning::/);
+    assert.match(String(forkStep.run || ''), /maintainer run/i);
   });
 
   it('keeps Refuge branding, skip link, and noindex on the contact coming-soon card', async () => {

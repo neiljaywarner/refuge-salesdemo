@@ -8,7 +8,10 @@ function dedupeTerms(entries) {
   const seen = new Set();
   const result = [];
   for (const raw of entries) {
-    const entry = String(raw ?? '').trim();
+    if (typeof raw !== 'string') {
+      throw new Error('Confidential partner denylist entries must be strings');
+    }
+    const entry = raw.trim();
     if (!entry) continue;
     const key = entry.toLowerCase();
     if (seen.has(key)) continue;
@@ -30,7 +33,7 @@ export function parseDenylist(raw) {
     } catch {
       throw new Error('Confidential partner denylist JSON must be a valid JSON array of strings');
     }
-    if (!Array.isArray(parsed)) {
+    if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== 'string')) {
       throw new Error('Confidential partner denylist JSON must be an array of strings');
     }
     entries = parsed;
