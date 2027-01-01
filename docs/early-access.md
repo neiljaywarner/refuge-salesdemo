@@ -30,11 +30,17 @@ Set these in `/opt/refuge-salesdemo/deploy/.env` on the server. Names are listed
 | --- | --- |
 | `CONTACT_WEBHOOK_URL` | HTTPS endpoint you control. `ntfy.sh` topics are sent as plain text. Slack and Discord use JSON (`text` and `content`). |
 | `CONTACT_WEBHOOK_FORMAT` | `json` (default), `text`, `discord`, or `ntfy`. |
+| `CONTACT_WEBHOOK_TOKEN` | Optional Bearer token sent as `Authorization: Bearer <token>` on webhook requests. Stays on the server. |
 | `RESEND_API_KEY` | Optional. Resend API key. Stays on the server. Not configured. |
+| `RESEND_API_URL` | Optional. Overrides the Resend API base URL (defaults to `https://api.resend.com`). |
 | `CONTACT_FROM` | Sender Resend has verified. |
 | `CONTACT_TO` | Inbox that receives mail. Stays on the server. |
 | `CONTACT_MIN_FILL_MS` | Rejects submits faster than this. Default 2000. The browser sends elapsed time from a monotonic clock, not the device's wall clock. |
+| `CONTACT_RATE_LIMIT` | Maximum valid submissions per IP per window before returning HTTP 429 (`Retry-After`). Default 5. |
+| `CONTACT_RATE_WINDOW_MS` | Rate-limit sliding window in milliseconds. Default 3600000 (1 hour). |
+| `CONTACT_DELIVERY_TIMEOUT_MS` | Outbound delivery fetch timeout in milliseconds. Default 10000. |
 | `CONTACT_STORE` | Set by Compose to `/data/submissions.jsonl`. |
+| `CONTACT_TEST_MODE` | Local / CI only (`1` or `true`). Enables `/api/contact` with a local no-network test transport and ignores external channel vars. Never set in production. |
 
 The form is enabled when the webhook URL is usable, or when the Resend key, from-address, and destination are all set. Prefer one channel. If both are set, success requires both. If the webhook accepts and email fails, the response is `partial: true`, the visitor is told not to resend, and that attempt does not call the webhook again.
 
@@ -62,10 +68,18 @@ Caddy on the salesdemo container proxies `/api/*` to `contact:8787` and serves t
 
 ```bash
 node build.mjs
-node server/dev.mjs
+node server/dev.mjs                     # Coming soon (enabled: false)
+CONTACT_TEST_MODE=1 node server/dev.mjs # Local test mode (enabled: true, no outbound network)
 ```
 
 Open `http://127.0.0.1:4173/contact/`. With no channel set, the page stays on Coming soon. `/waitlist` redirects to `/waitlist/`.
+
+Run the env preflight (prints variable names only, never values) or smoke-check a running instance:
+
+```bash
+node tool/check_contact_endpoint.mjs --check-env
+node tool/check_contact_endpoint.mjs http://127.0.0.1:4173 --submit-test --confirm
+```
 
 ## Tests
 
