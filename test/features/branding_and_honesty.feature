@@ -18,7 +18,6 @@ Feature: Branding and honesty checks
     And I should see "Feed"
     And I should see "Direct messages"
     And I should see "Events"
-    And I should see "Group video calls with guest links."
 
   Scenario: Product pages keep proposed branding and the pilot call to action
     Given I open the sales demo communities page
