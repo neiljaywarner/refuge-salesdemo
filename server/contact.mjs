@@ -43,20 +43,25 @@ function httpUrl(value, { allowLocalHttp }) {
 }
 
 export function readConfig(env = process.env) {
+  const testMode = /^(1|true)$/i.test((env.CONTACT_TEST_MODE || '').trim());
   const webhookUrl = (env.CONTACT_WEBHOOK_URL || '').trim();
+  const webhookToken = (env.CONTACT_WEBHOOK_TOKEN || '').trim();
   const webhook = httpUrl(webhookUrl, { allowLocalHttp: true });
   const to = (env.CONTACT_TO || '').trim();
   const from = (env.CONTACT_FROM || '').trim();
   const resendKey = (env.RESEND_API_KEY || '').trim();
   const resendCandidate = (env.RESEND_API_URL || 'https://api.resend.com').trim();
   const resendBase = httpUrl(resendCandidate, { allowLocalHttp: true });
-  const webhookOk = Boolean(webhook);
-  const resendOk = Boolean(resendKey && emailOk(to) && emailOk(from) && resendBase);
+  const webhookOk = !testMode && Boolean(webhook);
+  const resendOk = !testMode && Boolean(resendKey && emailOk(to) && emailOk(from) && resendBase);
   const channels = [];
+  if (testMode) channels.push('test');
   if (webhookOk) channels.push('webhook');
   if (resendOk) channels.push('resend');
   return {
+    testMode,
     webhookUrl: webhookOk ? webhook.href : '',
+    webhookToken: webhookOk ? webhookToken : '',
     webhookFormat: (env.CONTACT_WEBHOOK_FORMAT || 'json').trim().toLowerCase(),
     to: resendOk ? to : '',
     from: resendOk ? from : '',
@@ -190,6 +195,9 @@ async function deliverWebhook(config, entry, fetchImpl) {
       receivedAt: entry.receivedAt,
     });
   }
+  if (config.webhookToken) {
+    headers.Authorization = `Bearer ${config.webhookToken}`;
+  }
   const res = await deliveryFetch(fetchImpl, webhookPostUrl(config), {
     config,
     method: 'POST',
@@ -200,6 +208,21 @@ async function deliverWebhook(config, entry, fetchImpl) {
     if (!res.ok) throw Object.assign(new Error('webhook failed'), { channel: 'webhook', status: res.status });
   } finally {
     await releaseResponse(res);
+  }
+}
+
+async function deliverTest(config, entry, deps) {
+  if (typeof deps.transport === 'function') {
+    try {
+      await deps.transport({ channel: 'test', entry, config });
+    } catch (error) {
+      const wrapped = error instanceof Error ? error : new Error('test delivery failed');
+      throw Object.assign(wrapped, { channel: 'test' });
+    }
+    return;
+  }
+  if (Array.isArray(deps.deliveries)) {
+    deps.deliveries.push(entry);
   }
 }
 
@@ -316,16 +339,22 @@ export function createHandler(config, deps = {}) {
     }
   }
 
-  function limited(ip, at) {
+  function checkRateLimit(ip, at) {
     pruneHits(at);
     const recent = hits.get(ip) || [];
     if (recent.length >= config.rateLimit) {
       hits.set(ip, recent);
-      return true;
+      const oldest = recent[0];
+      const remainingMs =
+        oldest == null ? config.rateWindowMs : oldest + config.rateWindowMs - at;
+      return {
+        limited: true,
+        retryAfter: Math.max(1, Math.ceil(remainingMs / 1000)),
+      };
     }
     recent.push(at);
     hits.set(ip, recent);
-    return false;
+    return { limited: false, retryAfter: 0 };
   }
 
   return async function handler(req, res) {
@@ -388,8 +417,14 @@ export function createHandler(config, deps = {}) {
       send(res, 400, { ok: false, delivered: false, error: result.error });
       return;
     }
-    if (limited(clientIp(req, config), now())) {
-      send(res, 429, { ok: false, delivered: false, error: 'Too many requests. Nothing was sent.' });
+    const rate = checkRateLimit(clientIp(req, config), now());
+    if (rate.limited) {
+      send(
+        res,
+        429,
+        { ok: false, delivered: false, error: 'Too many requests. Nothing was sent.' },
+        { 'Retry-After': String(rate.retryAfter) },
+      );
       return;
     }
 
@@ -402,6 +437,10 @@ export function createHandler(config, deps = {}) {
 
     const accepted = [];
     try {
+      if (config.channels.includes('test')) {
+        await deliverTest(config, entry, deps);
+        accepted.push('test');
+      }
       if (config.channels.includes('webhook')) {
         await deliverWebhook(config, entry, fetchImpl);
         accepted.push('webhook');
@@ -443,8 +482,25 @@ export function createHandler(config, deps = {}) {
   };
 }
 
-export function startServer({ config = readConfig(), port = 0, host = '127.0.0.1', fetchImpl, log, now, hits } = {}) {
-  const handler = createHandler(config, { fetch: fetchImpl, log, now, hits });
+export function startServer({
+  config = readConfig(),
+  port = 0,
+  host = '127.0.0.1',
+  fetchImpl,
+  transport,
+  deliveries,
+  log,
+  now,
+  hits,
+} = {}) {
+  const handler = createHandler(config, {
+    fetch: fetchImpl,
+    transport,
+    deliveries,
+    log,
+    now,
+    hits,
+  });
   const server = createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) {
