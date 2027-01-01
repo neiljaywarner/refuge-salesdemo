@@ -484,14 +484,14 @@ ${products.map((p) => `  <article class="card"><h2><a href="/products/${p.slug}/
 </div></section>`;
 
 const productPage = (p) => `
-<section class="hero small"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/products/">&larr; All Refuge products</a></nav><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
+<div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/products/">Products</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav></div>
+<section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
 <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
 ${p.features.map(([t, d]) => `  <article class="card"><h3>${t}</h3><p>${d}</p></article>`).join('\n')}
 </div>
-<p class="note">Proposed scope. Features described here are drawn from what the Refuge project is building or exploring, and are not a promise of availability.</p>
-<p><a href="/products/">&larr; All products</a></p></section>`;
+<p class="note">Proposed scope. Features described here are drawn from what the Refuge project is building or exploring, and are not a promise of availability.</p></section>`;
 
 const pricing = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Proposed pricing</p><h1>${esc(offer.headline)}</h1><p class="lead">${esc(offer.disclaimer)}</p></div></section>
