@@ -10,5 +10,13 @@ url: http://127.0.0.1:4173
 - assertVisible: 'Start a pilot \(Coming soon\)'
 - assertVisible: "Request early access"
 - assertVisible: "Refuge"
+- scrollUntilVisible:
+    element: "sales@refugesite.com"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "sales@refugesite.com"
+- scrollUntilVisible:
+    element: "support@refugesite.com"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "support@refugesite.com"
