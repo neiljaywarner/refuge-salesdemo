@@ -2,14 +2,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
-import { hasDenylistedTerm, loadConfidentialDenylist } from './support/denylist.mjs';
+import { formatDenylistSkipNotice, hasDenylistedTerm, loadConfidentialDenylist } from './support/denylist.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ACTIVE_DIR = join(ROOT, '.maestro');
 const PENDING_DIR = join(ROOT, 'test/pending/maestro');
 const confidentialDenylist = loadConfidentialDenylist();
 if (confidentialDenylist.length === 0) {
-  console.log('note: confidential partner denylist not configured; skipped private partner name checks in Maestro flows');
+  console.log(formatDenylistSkipNotice());
 }
 
 const ALLOWED_COMMANDS = new Set([

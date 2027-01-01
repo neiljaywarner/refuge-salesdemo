@@ -2,14 +2,14 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { hasDenylistedTerm, loadConfidentialDenylist } from './test/support/denylist.mjs';
+import { formatDenylistSkipNotice, hasDenylistedTerm, loadConfidentialDenylist } from './test/support/denylist.mjs';
 
 execSync('node build.mjs', { stdio: 'inherit' });
 
 const read = (path) => readFileSync(path, 'utf8');
 const confidentialDenylist = loadConfidentialDenylist();
 if (confidentialDenylist.length === 0) {
-  console.log('note: confidential partner denylist not configured; skipped private partner name checks (set CONFIDENTIAL_PARTNER_DENYLIST or CONFIDENTIAL_PARTNER_DENYLIST_FILE)');
+  console.log(formatDenylistSkipNotice());
 }
 const failures = [];
 const check = (cond, msg) => { if (!cond) failures.push(msg); };
@@ -310,8 +310,8 @@ if (existsSync('.github/workflows/ci.yml')) {
   check(ci.includes('npm test') && ci.includes('git diff --exit-code public/'), 'ci.yml must run npm test and git diff --exit-code public/ (#19)');
   check(ci.includes('npm ci'), 'ci.yml must install locked test dependencies with npm ci');
   check(ci.includes('CONFIDENTIAL_PARTNER_DENYLIST') && ci.includes('secrets.CONFIDENTIAL_PARTNER_DENYLIST'), 'ci.yml must wire CONFIDENTIAL_PARTNER_DENYLIST from private CI secrets');
-  check(ci.includes('REQUIRE_CONFIDENTIAL_DENYLIST') && ci.includes('head.repo.full_name == github.repository'), 'ci.yml must require CONFIDENTIAL_PARTNER_DENYLIST on pushes and same-repo PRs');
-  check(ci.includes('::warning::') && /maintainer run/i.test(ci), 'ci.yml must warn on fork PRs that a maintainer run is required');
+  check(ci.includes('REQUIRE_CONFIDENTIAL_DENYLIST') && ci.includes("github.event_name != 'pull_request'"), 'ci.yml must fail closed on push to main and deploy/release runs when CONFIDENTIAL_PARTNER_DENYLIST is missing');
+  check(ci.includes('::warning::') && ci.includes('::error::'), 'ci.yml must warn on PR CI and error on push/deploy/release when CONFIDENTIAL_PARTNER_DENYLIST is missing');
 }
 check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
 if (existsSync('.coderabbit.yaml')) {

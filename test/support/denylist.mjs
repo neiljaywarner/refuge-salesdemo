@@ -8,11 +8,10 @@ function dedupeTerms(entries) {
   const seen = new Set();
   const result = [];
   for (const raw of entries) {
-    if (typeof raw !== 'string') {
-      throw new Error('Confidential partner denylist entries must be strings');
+    if (typeof raw !== 'string' || raw.trim().length === 0) {
+      throw new Error('Confidential partner denylist entries must be non-empty strings');
     }
     const entry = raw.trim();
-    if (!entry) continue;
     const key = entry.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -33,8 +32,11 @@ export function parseDenylist(raw) {
     } catch {
       throw new Error('Confidential partner denylist JSON must be a valid JSON array of strings');
     }
-    if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== 'string')) {
+    if (!Array.isArray(parsed)) {
       throw new Error('Confidential partner denylist JSON must be an array of strings');
+    }
+    if (parsed.some((item) => typeof item !== 'string' || item.trim().length === 0)) {
+      throw new Error('Confidential partner denylist entries must be non-empty strings');
     }
     entries = parsed;
   } else {
@@ -43,6 +45,9 @@ export function parseDenylist(raw) {
       .map((line) => line.trim())
       .filter((line) => line && !line.startsWith('#'))
       .flatMap((line) => line.split(/[,;]/));
+    if (entries.some((item) => item.trim().length === 0)) {
+      throw new Error('Confidential partner denylist entries must be non-empty strings');
+    }
   }
   return dedupeTerms(entries);
 }
@@ -86,4 +91,9 @@ export function loadConfidentialDenylist(env = process.env) {
 
 export function hasDenylistedTerm(text, patterns) {
   return patterns.some((pattern) => pattern.test(text));
+}
+
+export function formatDenylistSkipNotice(env = process.env) {
+  const message = 'CONFIDENTIAL_PARTNER_DENYLIST secret is missing or empty; skipping confidential partner denylist check.';
+  return env.GITHUB_ACTIONS === 'true' ? `::warning::${message}` : `note: ${message}`;
 }
