@@ -33,7 +33,7 @@ Feature: Accessibility semantics
     Given I open the sales demo use cases page
     Then every content image should have descriptive alternative text
 
-  Scenario: Coming-soon toast is a polite live region
+  Scenario: Pricing page keeps a polite status region and sales mailto CTA
     Given I open the sales demo pricing page
-    When I click "Start a pilot (Coming soon)"
-    Then the coming-soon toast should be visible
+    Then the site toast should be a polite live region
+    And I should see a link "Start a pilot (Coming soon)" pointing to "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry"

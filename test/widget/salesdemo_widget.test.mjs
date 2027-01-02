@@ -70,25 +70,23 @@ describe('Sales demo widget interactions', () => {
     assert.equal(status.textContent, 'Care reaction cleared.');
   });
 
-  it('shows the coming-soon toast without navigating away or claiming a send', async () => {
+  it('links pilot and early-access CTAs directly to sales@refugesite.com without intercepting clicks', async () => {
     await session.open('/');
-    const cta = session.document.querySelector('.js-contact-soon');
+    const salesMailto = 'mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry';
+    const cta = session.document.querySelector(`.hero a[href="${salesMailto}"]`);
+    assert.ok(cta, 'Missing sales mailto CTA in home hero');
     const event = new session.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
-    cta.dispatchEvent(event);
-    const toast = session.document.getElementById('site-toast');
-    assert.equal(event.defaultPrevented, true);
-    assert.equal(toast.classList.contains('is-visible'), true);
-    assert.equal(toast.textContent, 'Contact is coming soon. Thanks for your interest!');
-    assert.equal(session.window.location.pathname, '/');
-  });
-
-  it('does not swallow modified clicks on the coming-soon control', async () => {
-    await session.open('/');
-    const cta = session.document.querySelector('.js-contact-soon');
-    const event = new session.window.MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true, button: 0 });
     cta.dispatchEvent(event);
     assert.equal(event.defaultPrevented, false);
     assert.equal(session.document.getElementById('site-toast').classList.contains('is-visible'), false);
+  });
+
+  it('keeps the polite toast helper available via data-message', async () => {
+    await session.open('/');
+    const toast = session.document.getElementById('site-toast');
+    assert.equal(toast.getAttribute('role'), 'status');
+    assert.equal(toast.getAttribute('aria-live'), 'polite');
+    assert.equal(toast.getAttribute('data-message'), 'Contact is coming soon. Thanks for your interest!');
   });
 
   it('opens and closes the mobile menu with aria-expanded and Escape', async () => {
@@ -283,12 +281,13 @@ describe('Sales demo widget interactions', () => {
     assert.equal(secretPresent.stdout.includes('SyntheticCiPartner'), false);
   });
 
-  it('keeps Refuge branding, skip link, and noindex on the contact coming-soon card', async () => {
+  it('keeps Refuge branding, skip link, noindex, and email-only CTA on the contact page', async () => {
     await session.open('/contact/');
     assert.equal(session.document.querySelector('.brand span').textContent, 'Refuge');
     assert.equal(session.document.querySelector('a.skip').getAttribute('href'), '#main');
     assert.match(session.document.querySelector('meta[name="robots"]').getAttribute('content'), /noindex/);
-    assert.equal(session.document.getElementById('contact-form').hidden, true);
+    assert.equal(session.document.getElementById('contact-form'), null);
+    assert.equal(session.document.querySelector('form'), null);
     assert.equal(session.document.querySelector('a[href="mailto:sales@refugesite.com"]').textContent, 'sales@refugesite.com');
     assert.equal(session.document.querySelector('a[href="mailto:support@refugesite.com"]').textContent, 'support@refugesite.com');
   });

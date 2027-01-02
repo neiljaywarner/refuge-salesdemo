@@ -37,14 +37,15 @@ Feature: Branding and honesty checks
     And I should see "still preview"
     And I should see "animated text"
 
-  Scenario: Contact and waitlist pages stay coming soon and list only role addresses
+  Scenario: Contact and waitlist pages use email CTAs and list only role addresses
     Given I open the sales demo contact page
     Then I should see "Request early access"
-    And I should see "Contact is coming soon"
-    And I should see "This site is not collecting messages yet. Nothing you submit will be sent."
-    And the early-access form should stay hidden
+    And I should see "Email us about a pilot"
+    And I should see a link "Email sales@refugesite.com" pointing to "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry"
+    And the early-access form should not be rendered
     And the page should list only the role email addresses
     Given I open the sales demo waitlist page
-    Then I should see "Contact is coming soon"
-    And the early-access form should stay hidden
+    Then I should see "Email us about a pilot"
+    And I should see a link "Email sales@refugesite.com" pointing to "mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry"
+    And the early-access form should not be rendered
     And the page should list only the role email addresses

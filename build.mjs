@@ -23,6 +23,8 @@ const site = {
   banner: 'Demo, not live yet. This is a demonstration site. Nothing here is for sale, and all products shown are proposed.',
 };
 
+const SALES_MAILTO = 'mailto:sales@refugesite.com?subject=Refuge%20pilot%20inquiry';
+
 const nav = [
   ['/', 'Home'],
   ['/products/', 'Products'],
@@ -319,7 +321,7 @@ ${body}
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>Demo, not live yet.</strong> Refuge Sales Demo is a demonstration site. Products and pricing are proposed and may change. No customers, testimonials, or metrics are shown because there are none to show.</p>
-    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="/contact/">Contact us</a></p>
+    <p><a href="https://demo.refugesite.com">Try the live community demo</a> &middot; <a href="/use-cases/">See club demos</a> &middot; <a href="/pilot/">Pilots &amp; partners</a> &middot; <a href="${SALES_MAILTO}">Contact us</a></p>
     <p><a href="mailto:sales@refugesite.com">sales@refugesite.com</a> for pilots and pricing &middot; <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help</p>
   </div>
 </footer>
@@ -338,7 +340,7 @@ const home = `
     <p class="eyebrow">A calm home for your community</p>
     <h1>A quiet, members-only home built around your group's weekly rhythm.</h1>
     <p class="lead">Refuge is a community and app platform in active development for faith groups, study circles, running clubs, music clubs, and local clubs. Spaces and a feed are in the live demo now. Messages, events, and group video are coming soon, in one place that feels quiet and safe.</p>
-    <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/contact/">Request early access</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
+    <p class="cta"><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="${SALES_MAILTO}">Request early access</a> <a class="btn ghost" href="https://demo.refugesite.com">Try the live demo</a> <a class="btn ghost" href="/pilot/">How pilots &amp; direction work</a></p>
     <p class="hero-note"><strong>Honest status:</strong> Proposed ${esc(offer.priceLabel)} per community. Not open for sale yet. Zero paid customers or made-up metrics.</p>
   </div>
   <aside class="hero-card palette-playground js-palette-playground theme-clean-slate" aria-label="Interactive calm community preview">
@@ -473,8 +475,8 @@ ${products.map((p) => `  <article class="card"><h3><a href="/products/${p.slug}/
 <section class="wrap block" id="coming-soon"><div class="soon">
   <h2>${esc(offer.comingSoonLabel)}</h2>
   <p class="big">Not live yet.</p>
-  <p>Refuge is in development. The contact page stays on Coming soon until a delivery inbox is configured. Then it asks for a name, role, community, and reply email. Nothing is for sale yet. You can also write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a> about a pilot, or <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help. In the meantime, open the <a href="https://demo.refugesite.com">live community demo</a> to see how it feels.</p>
-  <p><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
+  <p>Refuge is in development. Nothing is for sale yet. Write to <a href="${SALES_MAILTO}">sales@refugesite.com</a> about a pilot or pricing, or <a href="mailto:support@refugesite.com">support@refugesite.com</a> for help. In the meantime, open the <a href="https://demo.refugesite.com">live community demo</a> to see how it feels.</p>
+  <p><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a></p>
 </div></section>`;
 
 const productsIndex = `
@@ -485,7 +487,7 @@ ${products.map((p) => `  <article class="card"><h2><a href="/products/${p.slug}/
 
 const productPage = (p) => `
 <section class="hero small"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/products/">&larr; All Refuge products</a></nav><p class="eyebrow">${proposed} product</p><h1>${p.name}</h1><p class="lead">${p.lead}</p>
-<p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
+<p class="cta"><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div></section>
 <section class="wrap block"><h2>What it would include</h2>
 <div class="grid2">
 ${p.features.map(([t, d]) => `  <article class="card"><h3>${t}</h3><p>${d}</p></article>`).join('\n')}
@@ -509,7 +511,7 @@ ${tiers.map((t) => `  <article class="card tier"><h2>${t.name}</h2><p class="mut
   <p>Busy leaders should not have to fight settings pages. When pilots open, we plan to offer optional hands-on setup (name, colors, spaces, past-post import, and custom weekly rhythm cards for clubs, music clubs, or study groups) without enterprise agency bills.</p>
   <p class="mb-0"><a href="/pilot/">Read the 4-step pilot walkthrough &amp; partner guide</a></p>
 </div>
-<p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p></section>`;
+<p class="center"><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a></p></section>`;
 
 const useCases = [
   {
@@ -614,7 +616,7 @@ const useCasesPage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">${proposed} use cases</p><h1>Made for groups shaped by a weekly rhythm.</h1><p class="lead">These are honest illustrations of how different groups can use Refuge. Each line shows what is in the live demo today, what works in our core codebase, and what is coming soon.</p><p class="cta"><a class="btn" href="https://refuge-runclub-demo.web.app">Running club demo</a> <a class="btn ghost" href="https://refuge-golfclub-demo.web.app">Golf club demo</a> <a class="btn ghost" href="https://demo.refugesite.com">Community demo</a> <a class="btn ghost" href="/use-cases/#music">Music clubs</a> <a class="btn ghost" href="/pilot/">How white-glove setup works</a></p><p>Three clickable browser demos using fictional clubs, made-up guest names, and sample data. Music clubs, including the K-pop Listening Club, are illustrated here from the core app; their public clickable demo is not live yet.</p></div></section>
 ${useCases.map((u) => `<section class="wrap block" id="${u.id}"><h2>${u.name}</h2><p class="lead dark">${u.lead}</p><div class="card"><ul>${u.items.map(([text, st]) => `<li>${text} ${statusBadge[st]}</li>`).join('')}</ul></div>${u.demo ? `<p class="cta-dark"><a class="btn" href="${u.demo[0]}">${u.demo[1]}</a></p><p class="muted">${u.demo[2]} Live shared demo with made-up guest names; resets nightly.</p>` : ''}${u.proofId ? renderLiveProofCard(liveProofById[u.proofId], 'proof-card-inline') : ''}${u.extra || ''}</section>`).join('\n')}
 <section class="wrap block"><p class="note">Proposed scope. Every badge above reflects what is live in the web demo today vs. built in our core app or coming soon; see the <a href="/roadmap/">roadmap</a> or <a href="/pilot/">pilot overview</a> for details.</p>
-<p class="cta-dark"><a class="btn" href="/contact/">Contact us</a></p></section>`;
+<p class="cta-dark"><a class="btn" href="${SALES_MAILTO}">Contact us</a></p></section>`;
 
 const refugeFocus = [
   'Rhythm-first home: your group\'s weekly study, run schedule, tee sheet, or listening-party tracklist sits front and center instead of getting buried in chat.',
@@ -663,7 +665,7 @@ const roadmapPage = `
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
 </div>
-<p class="note">Have a feature your group needs? <a href="/contact/">Tell us about it</a>.</p></section>`;
+<p class="note">Have a feature your group needs? <a href="${SALES_MAILTO}">Tell us about it</a>.</p></section>`;
 
 const organizerFaqs = [
   {
@@ -766,7 +768,7 @@ const pilotPage = `
   <p class="eyebrow">Proposed pilots &amp; where we are going</p>
   <h1>Plain answers for organizers, partners, and investors.</h1>
   <p class="lead">${esc(offer.headline)} ${esc(offer.disclaimer)} Here is how pilots would work once open, what is already built, and where Refuge is headed.</p>
-  <p class="cta"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#share">1-page summary</a> <a class="btn ghost" href="#investors">Investor view</a></p>
+  <p class="cta"><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a> <a class="btn ghost" href="#where-we-are-going">See progress snapshot</a> <a class="btn ghost" href="#share">1-page summary</a> <a class="btn ghost" href="#investors">Investor view</a></p>
 </div></section>
 <nav class="pilot-toc" aria-label="On this page"><div class="wrap pilot-toc-inner">
   <a href="#how-pilots-work">How pilots work</a>
@@ -903,7 +905,7 @@ const pilotPage = `
     </ol>
   </div>
 
-  <p class="center"><a class="btn js-contact-soon" href="/waitlist/">${esc(offer.pilotCtaLabel)}</a></p>
+  <p class="center"><a class="btn" href="${SALES_MAILTO}">${esc(offer.pilotCtaLabel)}</a></p>
 </section>
 
 <section class="wrap block share-summary-section" id="share">
@@ -942,28 +944,10 @@ const earlyAccessPage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Early access</p><h1>Request early access</h1><p class="lead">Tell us about your community. A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. ${esc(offer.disclaimer)}</p><p>For a pilot or pricing, write to <a href="mailto:sales@refugesite.com">sales@refugesite.com</a>. For help, write to <a href="mailto:support@refugesite.com">support@refugesite.com</a>.</p></div></section>
 <section class="wrap block"><div id="contact-root">
   <div class="card form-card coming-soon-card" id="contact-soon">
-    <h2>Contact is coming soon</h2>
-    <p>This site is not collecting messages yet. Nothing you submit will be sent.</p>
-    <button type="button" class="btn js-contact-soon">${esc(offer.comingSoonLabel)}</button>
+    <h2>Email us about a pilot</h2>
+    <p>Early-access inquiries are handled by email while Refuge is in development. This site is not collecting form submissions yet.</p>
+    <p><a class="btn" href="${SALES_MAILTO}">Email sales@refugesite.com</a></p>
   </div>
-  <form id="contact-form" hidden class="card form-card contact-form" novalidate>
-    <h2>Request early access</h2>
-    <p>A proposed pilot is <strong>${esc(offer.priceLabel)}</strong> per community. <span class="chip">Proposed</span> ${esc(offer.disclaimer)} We do not collect a card.</p>
-    <label for="contact-name">Name</label>
-    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required>
-    <label for="contact-role">Role or interest</label>
-    <input id="contact-role" name="role" type="text" autocomplete="organization-title" maxlength="120" required>
-    <label for="contact-community">Community name</label>
-    <input id="contact-community" name="community" type="text" autocomplete="organization" maxlength="120" required>
-    <label for="contact-email">Reply email</label>
-    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="120" required>
-    <button class="btn" id="contact-submit" type="submit">Request early access</button>
-    <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
-    <div class="hp-field">
-      <label for="contact-hp" class="hp-label" aria-hidden="true">Website</label>
-      <input id="contact-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
-    </div>
-  </form>
 </div></section>`;
 const contactPage = earlyAccessPage;
 const waitlistPage = earlyAccessPage;

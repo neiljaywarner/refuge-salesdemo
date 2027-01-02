@@ -8,6 +8,15 @@ url: http://127.0.0.1:4173
     text: ".*quiet, members-only home built around your group's weekly rhythm.*"
 - assertVisible: "Try the live demo"
 - assertVisible: 'Start a pilot \(Coming soon\)'
+- assertVisible: "Request early access"
 - assertVisible: "Refuge"
-- tapOn: 'Start a pilot \(Coming soon\)'
-- assertVisible: "Contact is coming soon. Thanks for your interest!"
+- scrollUntilVisible:
+    element: "sales@refugesite.com"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "sales@refugesite.com"
+- scrollUntilVisible:
+    element: "support@refugesite.com"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "support@refugesite.com"
