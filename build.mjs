@@ -209,15 +209,15 @@ const progressStages = [
     cls: 'stage-code',
     chip: 'chip-built',
     label: 'Built & tested',
-    title: 'Core pieces verified in our open codebase',
-    text: 'Separate private database box per community (with automated two-client sync & isolation tests), pre-launch server templates & operator runbook, per-group feature switches, shared club sign-ups, and calm GIPHY tools.',
+    title: 'Core pieces verified in automated checks',
+    text: 'Each community stays in its own private data box, verified by automated checks that keep devices in sync without mixing groups, plus repeatable hosting setup with step-by-step launch guides, per-group feature controls, shared club sign-ups, and calm GIPHY tools.',
   },
   {
     cls: 'stage-next',
     chip: 'chip-soon',
     label: 'Finishing next',
-    title: 'Connecting offline catch-up in the app & video audio',
-    text: 'Finishing real offline catch-up sync in the shared client app, polishing two-way audio on 10-person guest video rooms (no 40-minute limit), and preparing pre-launch server rollout.',
+    title: 'Offline catch-up across devices & video audio',
+    text: 'Finishing offline catch-up across phones and browsers, polishing two-way audio on 10-person guest video rooms (no 40-minute limit), and preparing hosted rollout for early pilot groups.',
   },
   {
     cls: 'stage-plan',
@@ -418,7 +418,7 @@ const home = `
       <p class="muted mb-0"><span class="chip chip-built">Working in our core app</span> Planned for the shared white-label platform.</p>
     </article>
     <article class="calm-gif-card">
-      <p class="rhythm-kicker">Interactive Preview (HTML/CSS Only)</p>
+      <p class="rhythm-kicker">Interactive Preview (Stays Still Until Tapped)</p>
       <h3>Calm tap-to-play GIPHY &amp; Animated Text</h3>
       <p class="muted">GIFs and custom text stickers stay still in the reading feed so sensitive readers never get startled by flashing motion.</p>
       <details class="calm-gif-demo">
@@ -646,20 +646,20 @@ const comparePage = `
 ${rivals.map((r) => `<section class="wrap block" id="${r.id}"><h2>Refuge vs ${r.name}</h2><div class="grid2"><article class="card"><h3>What ${r.name} says on its site</h3><ul>${r.says.map((x) => `<li>${x}</li>`).join('')}</ul><p class="muted">Source: <a href="${r.src}" rel="noopener">${r.src.replace('https://', '')}</a></p></article><article class="card"><h3>Where each fits</h3><p><strong>Choose ${r.name} if:</strong> ${r.pick}</p><p><strong>Where Refuge differs:</strong> ${r.diff}</p></article></div></section>`).join('\n')}`;
 
 const roadmap = {
-  Now: [...offer.roadmapNow, 'A live community demo you can open in your browser at demo.refugesite.com.', 'Core community app foundation already running every week for a real faith-based community with calm, sensory-friendly themes.', 'Small club demos: a running club schedule and a golf tee-time sheet.', 'K-pop Listening Club safety and moderation built in the core app, including invite-only entry, club rules, reporting, and an organizer audit log. The public clickable demo is not on the public demo website yet.'],
-  Soon: [...offer.roadmapSoon, 'Group video calls with guest links.', 'Automatic nightly backups, tested so they can actually be restored.', 'Sample members and conversations in the demo, so it feels lived in.', 'Safe video-call links for visitors trying the demo.', 'Guided tours and a leader view in the demo.', 'Better phone layouts and accessibility.', 'A public clickable K-pop Listening Club demo, after the public demo website is updated.'],
+  Now: offer.roadmapNow,
+  Soon: offer.roadmapSoon,
   Planned: ['Courses for teaching in sequence, usable by any community.', 'Use the app even with a weak or no signal, and catch up when you reconnect.', 'Your own colors, logo, and name for each community.', 'Pricing and pilot groups, once the product is ready. Nothing is for sale today.'],
 };
 const roadmapPage = `
 <section class="hero small"><div class="wrap"><p class="eyebrow">Roadmap</p><h1>Now, soon, and planned.</h1><p class="lead">Honest snapshot as of December 15, 2026. Plans may change.</p></div></section>
-<section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
+<section class="wrap block"><div class="grid3">${Object.entries(roadmap).map(([k, v]) => `<article class="card col-${k.toLowerCase()}"><h2>${k}</h2><ul>${v.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></article>`).join('')}</div>
 <div class="card card-navy mt-2">
-  <h2>Already built behind the scenes vs. in progress (honest engineering snapshot)</h2>
-  <p>We separate what is already verified in code from active work in progress and items still waiting on owner deployment and device testing:</p>
+  <h2>Already built behind the scenes vs. in progress (honest progress snapshot)</h2>
+  <p>We separate what is already verified in automated checks from active work in progress and items still waiting on launch rollout and device checks:</p>
   <ul>
-    <li><strong>Built in code &amp; automated tests (not live production yet):</strong> Separate private community data boxes, zero third-party vendor lock-in (a self-owned open-source database and sync engine), secure sign-in token handoff, atomic writes that block cross-group edits, automated two-client sync and data-isolation verification tests, pre-launch server deployment templates with an operator runbook, and per-group feature switches.</li>
-    <li><strong>In progress (pending verification):</strong> Real offline client app sync wiring in active review, config-only multi-chapter starter packs (zero separate code branches), porting our four live calm reading themes with large-text overflow safety into the new shared codebase, member profile directory, and feed authoring polish.</li>
-    <li><strong>Pending owner deploy &amp; device QA:</strong> Hosted server rollout of the pre-launch sync server stack, phone emulator test recordings, and opening early white-glove onboarding &amp; early-access intake (<a href="/pilot/#investor-milestones">details on Pilots</a>).</li>
+    <li><strong>Verified in automated checks (not live production yet):</strong> Separate private community data boxes, a self-owned foundation with zero third-party vendor lock-in, secure member sign-in, strict per-community safeguards that prevent one group from changing another group's data, automated checks proving devices stay in sync while communities stay separate, repeatable hosting setup with step-by-step launch guides, and per-group feature controls.</li>
+    <li><strong>In progress (pending verification):</strong> Offline catch-up so members can read and post across weak connections and reconnect cleanly, reusable starter packs so multi-chapter networks can launch new local chapters without custom builds, bringing our four live calm reading themes and comfortable large-text layouts into the shared app, a member directory, and smoother post writing.</li>
+    <li><strong>Waiting on launch rollout &amp; device checks:</strong> Launching the hosted service for pilot groups, recording phone walkthroughs to verify everyday use, and opening early white-glove onboarding &amp; early-access intake (<a href="/pilot/#investor-milestones">details on Pilots</a>).</li>
   </ul>
   <p class="mb-0"><a href="/pilot/#where-we-are-going">See the full December 2026 organizer, partner &amp; investor breakdown</a></p>
 </div>
@@ -726,33 +726,33 @@ const investorMilestones = [
   {
     cls: 'ms-code',
     badge: 'chip-built',
-    label: 'Built in code & automated tests (not live production yet)',
-    text: 'Self-owned open-source database and offline sync foundation with zero third-party vendor lock-in, secure sign-in token exchange, atomic group writes that block cross-community leaks, automated two-client sync and data-isolation verification tests, pre-launch server deployment templates with an operator runbook, and a shared web/iPhone/Android shell.',
+    label: 'Verified in automated checks (not live production yet)',
+    text: 'Self-owned foundation with zero third-party vendor lock-in, secure member sign-in, strict per-community safeguards that prevent cross-group leaks, automated checks proving devices stay in sync while communities stay separate, repeatable hosting setup with step-by-step launch guides, and one shared app experience across web, iPhone, and Android.',
   },
   {
     cls: 'ms-wip',
     badge: 'chip-soon',
     label: 'In progress (pending verification)',
-    text: 'Real offline client app sync wiring in active review, config-only starter packs for new chapters (zero separate code copies), porting our four live calm themes with large-text overflow safety into the new shared codebase, member profile directory, and feed authoring polish.',
+    text: 'Offline catch-up across weak connections, reusable starter packs so networks can launch new local chapters without custom builds, bringing our four live calm reading themes and comfortable large-text layouts into the shared app, a member directory, and smoother post writing.',
   },
   {
     cls: 'ms-gated',
     badge: 'chip-planned',
-    label: 'Pending owner deploy & device QA',
-    text: 'Hosted server rollout of the pre-launch sync server stack, phone emulator test recordings, and opening early white-glove onboarding & early-access intake.',
+    label: 'Waiting on launch rollout & device checks',
+    text: 'Launching the hosted service for pilot groups, recording phone walkthroughs to verify everyday use, and opening early white-glove onboarding & early-access intake.',
   },
 ];
 
 const nextThreeMilestones = [
   {
     step: 'Milestone 1',
-    title: 'Real offline client app sync verified',
-    outcome: 'Observable check: open offline client app sync wiring merges with automated tests proving two devices stay in sync across offline periods.',
+    title: 'Offline catch-up verified across devices',
+    outcome: 'Observable check: automated checks confirm two member devices stay in sync after going offline and reconnecting.',
   },
   {
     step: 'Milestone 2',
-    title: 'Pre-launch server rollout & phone QA recordings',
-    outcome: 'Observable check: owner rolls out the pre-launch server stack and publishes phone emulator walkthroughs of calm themes and member profiles.',
+    title: 'Hosted launch rollout & phone walkthrough recordings',
+    outcome: 'Observable check: hosted pilot service goes live and phone walkthrough recordings verify calm reading themes and member profiles.',
   },
   {
     step: 'Milestone 3',
@@ -878,14 +878,14 @@ const pilotPage = `
       <ul>
         <li><strong>Current stage:</strong> Pre-revenue product build. Zero paying pilot customers yet; proposed ${esc(offer.priceLabel)} pricing is not final and nothing is for sale today.</li>
         <li><strong>The gap in the market:</strong> Groups sit stuck between noisy free ad-supported chats and $1,000 to $2,400+/yr creator-funnel subscriptions plus separate video call bills.</li>
-        <li><strong>Lean hosting economics:</strong> Self-owned open-source database and sync engine with zero third-party vendor lock-in, plus web-first delivery that avoids per-member markups and 30% app-store fees on web sign-ups, targeting single-digit-dollar/mo baseline hosting per small community.</li>
+        <li><strong>Lean hosting economics:</strong> Self-owned hosting foundation with zero third-party vendor lock-in, plus web-first delivery that avoids per-member markups and 30% app-store fees on web sign-ups, targeting single-digit-dollar/mo baseline hosting per small community.</li>
       </ul>
     </article>
     <article class="card">
       <h3>Why the technical risk is already falling</h3>
       <ul>
         <li><strong>Running in our own home community:</strong> Our core community platform runs weekly for the community it was built with. It has no outside paying customers yet.</li>
-        <li><strong>One shared foundation:</strong> Web, iPhone, and Android share the same codebase, so new rhythm modules ship across every group at once.</li>
+        <li><strong>One shared foundation:</strong> Web, iPhone, and Android share one app foundation, so new rhythm modules reach every group at once.</li>
         <li><strong>Verified boundaries:</strong> Automated tests prove strict data separation per community, giving partners a clear path to white-label groups safely.</li>
       </ul>
     </article>

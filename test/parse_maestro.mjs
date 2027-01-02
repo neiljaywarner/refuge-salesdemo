@@ -2,10 +2,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
+import { formatDenylistSkipNotice, hasDenylistedTerm, loadConfidentialDenylist } from './support/denylist.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ACTIVE_DIR = join(ROOT, '.maestro');
 const PENDING_DIR = join(ROOT, 'test/pending/maestro');
+const confidentialDenylist = loadConfidentialDenylist();
+if (confidentialDenylist.length === 0) {
+  console.log(formatDenylistSkipNotice());
+}
 
 const ALLOWED_COMMANDS = new Set([
   'launchApp',
@@ -67,7 +72,7 @@ function validateFlow(file, { pending }) {
       if (!ALLOWED_COMMANDS.has(name)) errors.push(`unsupported or unknown Maestro command: ${name}`);
     }
   }
-  if (/\b(belong|auxano)\b/i.test(source)) errors.push('flow exposes a private partner or production community name');
+  if (confidentialDenylist.length > 0 && hasDenylistedTerm(source, confidentialDenylist)) errors.push('flow exposes a denylisted private partner or production community name');
   const emails = source.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
   const allowed = new Set(['sales@refugesite.com', 'support@refugesite.com']);
   for (const email of emails) {

@@ -17,5 +17,23 @@ jobs:
           cache: npm
       - uses: dart-lang/setup-dart@v1
       - run: npm ci
-      - run: npm test
+      - name: Check confidential denylist secret availability
+        env:
+          CONFIDENTIAL_PARTNER_DENYLIST: ${{ secrets.CONFIDENTIAL_PARTNER_DENYLIST }}
+          # Fail-closed on push to main and deploy/release runs; PR CI warns loudly and skips when the secret is missing.
+          REQUIRE_CONFIDENTIAL_DENYLIST: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target') && '1' || '0' }}
+        run: |
+          if [ -z "${CONFIDENTIAL_PARTNER_DENYLIST//[[:space:]]/}" ]; then
+            if [ "$REQUIRE_CONFIDENTIAL_DENYLIST" = "1" ]; then
+              echo "::error::CONFIDENTIAL_PARTNER_DENYLIST secret is required on push to main and deploy/release runs."
+              exit 1
+            fi
+            echo "::warning::CONFIDENTIAL_PARTNER_DENYLIST secret is missing or empty; skipping confidential partner denylist check on this PR run."
+          fi
+      - name: Run test suite
+        run: npm test
+        env:
+          CONFIDENTIAL_PARTNER_DENYLIST: ${{ secrets.CONFIDENTIAL_PARTNER_DENYLIST }}
+          # Fail-closed on push to main and deploy/release runs; PR CI warns loudly and skips when the secret is missing.
+          REQUIRE_CONFIDENTIAL_DENYLIST: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target') && '1' || '0' }}
       - run: git diff --exit-code public/

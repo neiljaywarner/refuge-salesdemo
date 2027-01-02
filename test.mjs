@@ -2,10 +2,15 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { formatDenylistSkipNotice, hasDenylistedTerm, loadConfidentialDenylist } from './test/support/denylist.mjs';
 
 execSync('node build.mjs', { stdio: 'inherit' });
 
 const read = (path) => readFileSync(path, 'utf8');
+const confidentialDenylist = loadConfidentialDenylist();
+if (confidentialDenylist.length === 0) {
+  console.log(formatDenylistSkipNotice());
+}
 const failures = [];
 const check = (cond, msg) => { if (!cond) failures.push(msg); };
 
@@ -63,9 +68,12 @@ check(pricingTitle && !/tbd/i.test(pricingTitle[1]), 'pricing title still says T
 
 const nowCol = roadmap.match(/class="card col-now"[\s\S]*?<\/article>/);
 const soonCol = roadmap.match(/class="card col-soon"[\s\S]*?<\/article>/);
+const extractListItems = (html) => [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
 check(!!nowCol, 'could not find the Now column');
 check(!!soonCol, 'could not find the Soon column');
 if (nowCol) {
+  const nowItems = extractListItems(nowCol[0]);
+  check(JSON.stringify(nowItems) === JSON.stringify(offer.roadmapNow), `Now column must render src/proposed_offer.json roadmapNow unchanged (got ${JSON.stringify(nowItems)})`);
   for (const item of offer.roadmapNow) check(nowCol[0].includes(`<li>${item}</li>`), `Now column is missing the JSON item ${item}`);
   for (const item of offer.roadmapSoon) check(!nowCol[0].includes(`<li>${item}</li>`), `Now column lists the Soon item ${item}`);
   check(!/direct messages/i.test(nowCol[0]), 'Now column still mentions direct messages');
@@ -74,11 +82,11 @@ if (nowCol) {
   check(!/being tested with a real community/i.test(nowCol[0]), 'Now column still claims a real-community video test');
 }
 if (soonCol) {
+  const soonItems = extractListItems(soonCol[0]);
+  check(JSON.stringify(soonItems) === JSON.stringify(offer.roadmapSoon), `Soon column must render src/proposed_offer.json roadmapSoon unchanged (got ${JSON.stringify(soonItems)})`);
   for (const item of offer.roadmapSoon) check(soonCol[0].includes(`<li>${item}</li>`), `Soon column is missing the JSON item ${item}`);
   check(/direct messages/i.test(soonCol[0]), 'Soon column is missing direct messages');
   check(/\bevents\b/i.test(soonCol[0]), 'Soon column is missing events');
-  check(soonCol[0].includes('Group video calls with guest links.'), 'Soon column group video / guest links note was changed');
-  check(/group video/i.test(soonCol[0]), 'Soon column is missing group video');
   check(!/being tested with a real community/i.test(soonCol[0]), 'Soon column still claims a real-community video test');
 }
 check(/<h2>Now<\/h2>/.test(roadmap) && /<h2>Soon<\/h2>/.test(roadmap) && /<h2>Planned<\/h2>/.test(roadmap), 'roadmap lost a Now, Soon, or Planned column');
@@ -259,9 +267,9 @@ if (existsSync('public/pilot/index.html')) {
   check(!!investorsMatch, 'pilot page missing #investors section');
   if (investorsMatch) {
     check(/Pre-revenue/i.test(investorsMatch[0]) && /illustrative/i.test(investorsMatch[0]) && /zero paying customers/i.test(investorsMatch[0]), 'pilot #investor-milestones missing pre-revenue illustrative disclaimer (#31)');
-    check(/single-digit/i.test(investorsMatch[0]) && /30%/.test(investorsMatch[0]) && /vendor lock-in/i.test(investorsMatch[0]) && /open-source database/i.test(investorsMatch[0]), 'pilot #investor-milestones missing unit economics & zero lock-in thesis (#31)');
-    check(/Built in code/i.test(investorsMatch[0]) && /In progress/i.test(investorsMatch[0]) && /Pending owner deploy/i.test(investorsMatch[0]), 'pilot #investor-milestones missing honest 3-tier forecast separation (#31)');
-    check(/two-client sync/i.test(investorsMatch[0]) && /operator runbook/i.test(investorsMatch[0]), 'pilot #investor-milestones missing verified two-client sync & operator runbook status');
+    check(/single-digit/i.test(investorsMatch[0]) && /30%/.test(investorsMatch[0]) && /vendor lock-in/i.test(investorsMatch[0]) && /self-owned/i.test(investorsMatch[0]), 'pilot #investor-milestones missing unit economics & zero lock-in thesis (#31)');
+    check(/not live production yet/i.test(investorsMatch[0]) && /In progress/i.test(investorsMatch[0]) && /Waiting on launch rollout/i.test(investorsMatch[0]), 'pilot #investor-milestones missing honest 3-tier status separation (#31)');
+    check(/devices stay in sync/i.test(investorsMatch[0]) && /communities stay separate/i.test(investorsMatch[0]) && /step-by-step launch guides/i.test(investorsMatch[0]), 'pilot #investor-milestones missing verified sync, separation, and launch-readiness outcomes');
     const nextMsMatch = investorsMatch[0].match(/<ol class="script-list next-milestones">[\s\S]*?<\/ol>/);
     check(!!nextMsMatch, 'pilot #investor-milestones missing ordered next 3 verifiable milestones list (#31)');
     if (nextMsMatch) {
@@ -271,7 +279,7 @@ if (existsSync('public/pilot/index.html')) {
       }
     }
   }
-  check(/vendor lock-in/i.test(roadmap) && /open-source database/i.test(roadmap) && /in progress/i.test(roadmap) && /pending owner deploy/i.test(roadmap) && /porting our four live calm reading themes/i.test(roadmap) && /two-client sync/i.test(roadmap) && /operator runbook/i.test(roadmap), 'roadmap missing zero lock-in, honest forecast separation, or verified main sync items');
+  check(/vendor lock-in/i.test(roadmap) && /self-owned/i.test(roadmap) && /not live production yet/i.test(roadmap) && /in progress/i.test(roadmap) && /waiting on launch rollout/i.test(roadmap) && /four live calm reading themes/i.test(roadmap) && /devices stay in sync/i.test(roadmap) && /step-by-step launch guides/i.test(roadmap), 'roadmap missing zero lock-in, honest 3-tier status separation, or plain user outcomes');
   check(/<a href="\/pilot\/" aria-current="page">Pilots<\/a>/.test(pilot), 'pilot page top nav does not mark Pilots as current (#22)');
   const shareMatch = pilot.match(/<section[^>]*id="share"[\s\S]*?<\/section>/);
   check(!!shareMatch, 'pilot page missing share section (#23)');
@@ -301,12 +309,17 @@ if (existsSync('.github/workflows/ci.yml')) {
   const ci = read('.github/workflows/ci.yml');
   check(ci.includes('npm test') && ci.includes('git diff --exit-code public/'), 'ci.yml must run npm test and git diff --exit-code public/ (#19)');
   check(ci.includes('npm ci'), 'ci.yml must install locked test dependencies with npm ci');
+  check(ci.includes('CONFIDENTIAL_PARTNER_DENYLIST') && ci.includes('secrets.CONFIDENTIAL_PARTNER_DENYLIST'), 'ci.yml must wire CONFIDENTIAL_PARTNER_DENYLIST from private CI secrets');
+  check(ci.includes('REQUIRE_CONFIDENTIAL_DENYLIST') && ci.includes("github.event_name != 'pull_request'"), 'ci.yml must fail closed on push to main and deploy/release runs when CONFIDENTIAL_PARTNER_DENYLIST is missing');
+  check(ci.includes('::warning::') && ci.includes('::error::'), 'ci.yml must warn on PR CI and error on push/deploy/release when CONFIDENTIAL_PARTNER_DENYLIST is missing');
 }
 check(existsSync('.coderabbit.yaml'), 'missing .coderabbit.yaml (#19)');
 if (existsSync('.coderabbit.yaml')) {
   const cr = read('.coderabbit.yaml');
   check(cr.includes('"!public/**"') && cr.includes('"!src/contact.js"'), '.coderabbit.yaml must filter out public/** and src/contact.js (#19)');
-  check(!/\bbelong\b/i.test(cr) && !/\bauxano\b/i.test(cr), '.coderabbit.yaml exposes private partner or production names');
+  if (confidentialDenylist.length > 0) {
+    check(!hasDenylistedTerm(cr, confidentialDenylist), '.coderabbit.yaml exposes a denylisted private partner or production name');
+  }
 }
 check(existsSync('firebase.json'), 'missing firebase.json (#19)');
 if (existsSync('firebase.json')) {
@@ -345,8 +358,108 @@ check(existsSync('maestro/flows/coming-soon.yaml') && existsSync('maestro/flows/
 check(existsSync('.github/workflows/contact-form.yml'), 'contact form workflow is missing');
 
 check(!/\.style\./.test(sitejs), 'site.js mutates element.style directly (CSP / pure-CSS rule)');
-for (const hook of ['js-theme-btn', 'js-intent-btn', 'js-care-btn', 'js-nav-toggle', 'js-print-summary']) {
-  check(sitejs.includes(hook), `site.js missing handler for ${hook}`);
+
+let JSDOM = null;
+try {
+  ({ JSDOM } = await import('jsdom'));
+} catch (error) {
+  if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+  console.log('note: jsdom not installed; skipped DOM control checks in test.mjs');
+}
+if (JSDOM) {
+  const runSiteJs = (html, url) => {
+    const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
+    dom.window.fetch = () => Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
+    let printCalls = 0;
+    dom.window.print = () => { printCalls += 1; };
+    dom.window.eval(sitejs);
+    return { dom, getPrintCalls: () => printCalls };
+  };
+
+  const { dom: homeDom } = runSiteJs(home, 'https://salesdemo.refugesite.com/');
+  try {
+    const doc = homeDom.window.document;
+    check(doc.documentElement.classList.contains('js'), 'site.js did not mark documentElement with .js');
+
+    const playground = doc.querySelector('.js-palette-playground');
+    const sageBtn = doc.querySelector('.js-theme-btn[data-theme="sage"]');
+    const cleanBtn = doc.querySelector('.js-theme-btn[data-theme="clean-slate"]');
+    sageBtn?.click();
+    check(
+      Boolean(playground?.classList.contains('theme-sage') && !playground?.classList.contains('theme-clean-slate')),
+      'site.js theme button did not switch playground theme class to theme-sage',
+    );
+    check(
+      sageBtn?.getAttribute('aria-pressed') === 'true' && cleanBtn?.getAttribute('aria-pressed') === 'false',
+      'site.js theme button did not update aria-pressed state',
+    );
+    check(
+      doc.querySelector('.js-playground-status')?.textContent === 'Previewing Sage reading theme.',
+      'site.js theme button did not update playground live status',
+    );
+
+    const prayerBtn = doc.querySelector('.js-intent-btn[data-intent="prayer"]');
+    const comfortPanel = doc.querySelector('[data-intent-panel="comfort"]');
+    const prayerPanel = doc.querySelector('[data-intent-panel="prayer"]');
+    prayerBtn?.click();
+    check(
+      Boolean(comfortPanel?.hidden === true && prayerPanel?.hidden === false && prayerBtn?.getAttribute('aria-pressed') === 'true'),
+      'site.js intent button did not switch intent panels and aria-pressed state',
+    );
+
+    const careBtn = prayerPanel?.querySelector('.js-care-btn');
+    careBtn?.click();
+    check(
+      Boolean(careBtn?.classList.contains('is-active') && careBtn?.getAttribute('aria-pressed') === 'true' && careBtn?.textContent === 'Praying noted'),
+      'site.js care button did not toggle active state and label',
+    );
+    careBtn?.click();
+    check(
+      Boolean(!careBtn?.classList.contains('is-active') && careBtn?.getAttribute('aria-pressed') === 'false' && careBtn?.textContent === 'I am praying'),
+      'site.js care button did not reset back to idle state',
+    );
+
+    const navToggle = doc.querySelector('.js-nav-toggle');
+    const siteNav = doc.getElementById('site-nav');
+    navToggle?.click();
+    check(
+      Boolean(siteNav?.classList.contains('is-open') && navToggle?.getAttribute('aria-expanded') === 'true' && navToggle?.textContent === 'Close'),
+      'site.js nav toggle did not open mobile navigation',
+    );
+    doc.dispatchEvent(new homeDom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    check(
+      Boolean(!siteNav?.classList.contains('is-open') && navToggle?.getAttribute('aria-expanded') === 'false' && navToggle?.textContent === 'Menu'),
+      'site.js nav toggle did not close mobile navigation on Escape',
+    );
+
+    const soonCta = doc.querySelector('.js-contact-soon');
+    const clickEvent = new homeDom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    soonCta?.dispatchEvent(clickEvent);
+    const toastEl = doc.getElementById('site-toast');
+    check(
+      Boolean(clickEvent.defaultPrevented && toastEl?.classList.contains('is-visible') && toastEl?.textContent === offer.comingSoonSnackbar),
+      'site.js coming-soon CTA did not show the configured toast message',
+    );
+  } finally {
+    homeDom.window.close();
+  }
+
+  const { dom: pilotDom, getPrintCalls } = runSiteJs(pilotHtml, 'https://salesdemo.refugesite.com/pilot/');
+  try {
+    const doc = pilotDom.window.document;
+    doc.querySelector('.js-print-summary')?.click();
+    check(
+      doc.body.classList.contains('print-summary-only') && getPrintCalls() === 1,
+      'site.js print summary control did not enable print-summary-only and call window.print()',
+    );
+    pilotDom.window.dispatchEvent(new pilotDom.window.Event('afterprint'));
+    check(
+      !doc.body.classList.contains('print-summary-only'),
+      'site.js print summary control did not clear print-summary-only on afterprint',
+    );
+  } finally {
+    pilotDom.window.close();
+  }
 }
 
 check(/js-palette-playground[\s\S]*theme-clean-slate|theme-clean-slate[\s\S]*js-palette-playground/.test(home), 'home missing .js-palette-playground with default theme-clean-slate (#21)');
@@ -370,20 +483,22 @@ check(/ba-before/.test(home) && /ba-after/.test(home), 'home #before-after missi
 check(/illustrative example/i.test(home) && home.includes('href="/pilot/#share"'), 'home #before-after missing illustrative honesty note or /pilot/#share link (#23)');
 
 const jargonRe = /\b(synergy|leverage|utilize|paradigm|flywheel|seamless|cutting-edge|game-changer|next-gen|revolutionary|directus|mux|getstream|supabase|appwrite|firestore|serverpod|powersync|postgres|postgresql|docker|caddy|forgejo|jwks|wasm|multi-tenant|saas)\b/i;
+const implJargonRe = /\b(HTML\/CSS Only|atomic (?:group )?writes|two-client sync|client app sync wiring|sync wiring|operator runbook|token (?:handoff|exchange)|config-only|overflow safety|server stack|sync engine|open-source database|phone emulator)\b/i;
 
 for (const file of htmlOnlyFiles) {
   const text = read(file);
   check(/<nav id="site-nav"[\s\S]*?<a href="\/pilot\/"[^>]*>Pilots<\/a>[\s\S]*?<\/nav>/.test(text), `${file} top nav missing Pilots (/pilot/) link (#22)`);
   check(/<button[^>]*class="[^"]*\bjs-nav-toggle\b[^"]*"[^>]*aria-expanded="false"[^>]*aria-controls="site-nav"|<button[^>]*aria-controls="site-nav"[^>]*aria-expanded="false"[^>]*class="[^"]*\bjs-nav-toggle\b/.test(text), `${file} missing accessible .js-nav-toggle button (#22)`);
   check(!/\sstyle="/i.test(text), `${file} contains an inline style attribute (violates style-src 'self')`);
-  const jargonMatch = text.match(jargonRe);
+  const jargonMatch = text.match(jargonRe) || text.match(implJargonRe);
   check(!jargonMatch, `${file} contains non-friendly jargon or buzzword: ${jargonMatch?.[0]}`);
 }
 
 for (const file of publicFiles) {
   const text = read(file);
-  check(!/\bbelong\b/i.test(text), `${file} exposes private/production community name "Belong"`);
-  check(!/\bauxano\b/i.test(text), `${file} exposes private partner name "Auxano"`);
+  if (confidentialDenylist.length > 0) {
+    check(!hasDenylistedTerm(text, confidentialDenylist), `${file} exposes a denylisted private partner or production name`);
+  }
   check(!/github\.com\/neiljaywarner\/refuge(?:["'/?#]|$)/i.test(text), `${file} links directly to the production repo`);
   check(!/Pricing TBD/i.test(text) && !/Pricing \(TBD\)/i.test(text), `${file} still says Pricing TBD`);
   // Public role addresses are required on this sales demo. The early-access form
